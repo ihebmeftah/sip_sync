@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -298,9 +298,8 @@ class _BuildingConfigurationViewState
                     try {
                       final saved = await ref
                           .read(
-                            buildingFormViewModelProvider(
-                              widget.buildingId,
-                            ).notifier,
+                            buildingFormViewModelProvider(widget.buildingId)
+                                .notifier,
                           )
                           .saveConfiguration(
                             tableMultiOrder: _tableMultiOrder,

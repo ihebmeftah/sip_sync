@@ -119,7 +119,7 @@ class OpenCustomerOrder extends _$OpenCustomerOrder {
 
   void _applyDetail(CustomerOrderView order) {
     final detail = customerOrderDetailProvider(order.id.uuid);
-    if (ref.exists(detail)) {
+    if (ref.read(detail.exists)) {
       ref.read(detail.notifier).apply(order);
     }
   }

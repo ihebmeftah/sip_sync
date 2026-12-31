@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -35,8 +35,8 @@ class _ReservationsListViewState extends ConsumerState<ReservationsListView> {
     super.initState();
     refreshCachedListOnAppear(
       this,
-      providerAlreadyAlive: ref.exists(
-        reservationsViewModelProvider(widget.buildingId),
+      providerAlreadyAlive: ref.read(
+        reservationsViewModelProvider(widget.buildingId).exists,
       ),
       refresh: () => ref
           .read(reservationsViewModelProvider(widget.buildingId).notifier)
@@ -131,9 +131,8 @@ class _ReservationsListViewState extends ConsumerState<ReservationsListView> {
                       tooltip: l10n.reservationPreviousDay,
                       onPressed: () => ref
                           .read(
-                            reservationsViewModelProvider(
-                              widget.buildingId,
-                            ).notifier,
+                            reservationsViewModelProvider(widget.buildingId)
+                                .notifier,
                           )
                           .shiftDay(-1),
                       icon: const Icon(Icons.chevron_left),
@@ -155,9 +154,8 @@ class _ReservationsListViewState extends ConsumerState<ReservationsListView> {
                       tooltip: l10n.reservationNextDay,
                       onPressed: () => ref
                           .read(
-                            reservationsViewModelProvider(
-                              widget.buildingId,
-                            ).notifier,
+                            reservationsViewModelProvider(widget.buildingId)
+                                .notifier,
                           )
                           .shiftDay(1),
                       icon: const Icon(Icons.chevron_right),
@@ -439,9 +437,8 @@ class _StatusChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelLarge?.copyWith(color: foreground),
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: foreground),
         ),
       ),
     );

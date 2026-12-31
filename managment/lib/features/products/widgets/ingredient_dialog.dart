@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -19,9 +19,8 @@ Future<bool> openIngredientForm(
   required String buildingId,
 }) async {
   if (!useFormDialog(context)) {
-    final result = await IngredientCreateRoute(
-      buildingId: buildingId,
-    ).push<bool>(context);
+    final result = await IngredientCreateRoute(buildingId: buildingId)
+        .push<bool>(context);
     return result ?? false;
   }
   return showIngredientDialog(context, buildingId: buildingId);

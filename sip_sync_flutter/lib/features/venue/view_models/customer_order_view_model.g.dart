@@ -11,12 +11,12 @@ part of 'customer_order_view_model.dart';
 /// Sends the cart for one venue and clears it when the server accepts.
 
 @ProviderFor(OrderPass)
-const orderPassProvider = OrderPassFamily._();
+final orderPassProvider = OrderPassFamily._();
 
 /// Sends the cart for one venue and clears it when the server accepts.
 final class OrderPassProvider extends $AsyncNotifierProvider<OrderPass, void> {
   /// Sends the cart for one venue and clears it when the server accepts.
-  const OrderPassProvider._({
+  OrderPassProvider._({
     required OrderPassFamily super.from,
     required String super.argument,
   }) : super(
@@ -65,7 +65,7 @@ final class OrderPassFamily extends $Family
           FutureOr<void>,
           String
         > {
-  const OrderPassFamily._()
+  OrderPassFamily._()
     : super(
         retry: null,
         name: r'orderPassProvider',
@@ -92,8 +92,7 @@ abstract class _$OrderPass extends $AsyncNotifier<void> {
   FutureOr<void> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<void>, void>;
     final element =
         ref.element
@@ -103,7 +102,7 @@ abstract class _$OrderPass extends $AsyncNotifier<void> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, null);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
@@ -113,7 +112,7 @@ abstract class _$OrderPass extends $AsyncNotifier<void> {
 /// stream, so the visit unlocks without a refresh.
 
 @ProviderFor(OpenCustomerOrder)
-const openCustomerOrderProvider = OpenCustomerOrderProvider._();
+final openCustomerOrderProvider = OpenCustomerOrderProvider._();
 
 /// The customer's open order, kept live while they are signed in.
 ///
@@ -125,7 +124,7 @@ final class OpenCustomerOrderProvider
   ///
   /// Staff status changes, payment, and cancellation arrive on the same
   /// stream, so the visit unlocks without a refresh.
-  const OpenCustomerOrderProvider._()
+  OpenCustomerOrderProvider._()
     : super(
         from: null,
         argument: null,
@@ -155,8 +154,7 @@ abstract class _$OpenCustomerOrder extends $AsyncNotifier<CustomerOrderView?> {
   FutureOr<CustomerOrderView?> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<CustomerOrderView?>, CustomerOrderView?>;
     final element =
@@ -167,20 +165,20 @@ abstract class _$OpenCustomerOrder extends $AsyncNotifier<CustomerOrderView?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
 
 /// The receipt for an order this customer placed.
 
 @ProviderFor(CustomerOrderDetail)
-const customerOrderDetailProvider = CustomerOrderDetailFamily._();
+final customerOrderDetailProvider = CustomerOrderDetailFamily._();
 
 /// The receipt for an order this customer placed.
 final class CustomerOrderDetailProvider
     extends $AsyncNotifierProvider<CustomerOrderDetail, CustomerOrderView> {
   /// The receipt for an order this customer placed.
-  const CustomerOrderDetailProvider._({
+  CustomerOrderDetailProvider._({
     required CustomerOrderDetailFamily super.from,
     required String super.argument,
   }) : super(
@@ -230,7 +228,7 @@ final class CustomerOrderDetailFamily extends $Family
           FutureOr<CustomerOrderView>,
           String
         > {
-  const CustomerOrderDetailFamily._()
+  CustomerOrderDetailFamily._()
     : super(
         retry: null,
         name: r'customerOrderDetailProvider',
@@ -257,8 +255,7 @@ abstract class _$CustomerOrderDetail extends $AsyncNotifier<CustomerOrderView> {
   FutureOr<CustomerOrderView> build(String orderId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<CustomerOrderView>, CustomerOrderView>;
     final element =
@@ -269,6 +266,6 @@ abstract class _$CustomerOrderDetail extends $AsyncNotifier<CustomerOrderView> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

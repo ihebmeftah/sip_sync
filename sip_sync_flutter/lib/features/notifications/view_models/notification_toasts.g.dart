@@ -8,16 +8,16 @@ part of 'notification_toasts.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Live alerts shown as stacked snackbars. The inbox keeps the history.
+/// Live alerts piled at the top of the screen. The inbox keeps the history.
 
 @ProviderFor(NotificationToasts)
-const notificationToastsProvider = NotificationToastsProvider._();
+final notificationToastsProvider = NotificationToastsProvider._();
 
-/// Live alerts shown as stacked snackbars. The inbox keeps the history.
+/// Live alerts piled at the top of the screen. The inbox keeps the history.
 final class NotificationToastsProvider
     extends $NotifierProvider<NotificationToasts, List<AppNotificationView>> {
-  /// Live alerts shown as stacked snackbars. The inbox keeps the history.
-  const NotificationToastsProvider._()
+  /// Live alerts piled at the top of the screen. The inbox keeps the history.
+  NotificationToastsProvider._()
     : super(
         from: null,
         argument: null,
@@ -45,17 +45,16 @@ final class NotificationToastsProvider
 }
 
 String _$notificationToastsHash() =>
-    r'076b83c9f09361ffe773ad207de17546fd8d20af';
+    r'568e87a28eecd67169f1cd16e6dc24b0b6b0698d';
 
-/// Live alerts shown as stacked snackbars. The inbox keeps the history.
+/// Live alerts piled at the top of the screen. The inbox keeps the history.
 
 abstract class _$NotificationToasts
     extends $Notifier<List<AppNotificationView>> {
   List<AppNotificationView> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<List<AppNotificationView>, List<AppNotificationView>>;
     final element =
@@ -66,6 +65,6 @@ abstract class _$NotificationToasts
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

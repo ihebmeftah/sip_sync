@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -221,9 +221,8 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                             }
                             final saved = await ref
                                 .read(
-                                  employeeFormViewModelProvider(
-                                    _employeeKey,
-                                  ).notifier,
+                                  employeeFormViewModelProvider(_employeeKey)
+                                      .notifier,
                                 )
                                 .save(
                                   password: _password.text,

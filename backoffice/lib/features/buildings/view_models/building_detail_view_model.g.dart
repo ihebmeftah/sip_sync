@@ -11,14 +11,14 @@ part of 'building_detail_view_model.dart';
 /// One venue for the backoffice detail screen.
 
 @ProviderFor(BuildingDetailViewModel)
-const buildingDetailViewModelProvider = BuildingDetailViewModelFamily._();
+final buildingDetailViewModelProvider = BuildingDetailViewModelFamily._();
 
 /// One venue for the backoffice detail screen.
 final class BuildingDetailViewModelProvider
     extends
         $AsyncNotifierProvider<BuildingDetailViewModel, AdminBuildingDetail> {
   /// One venue for the backoffice detail screen.
-  const BuildingDetailViewModelProvider._({
+  BuildingDetailViewModelProvider._({
     required BuildingDetailViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -69,7 +69,7 @@ final class BuildingDetailViewModelFamily extends $Family
           FutureOr<AdminBuildingDetail>,
           String
         > {
-  const BuildingDetailViewModelFamily._()
+  BuildingDetailViewModelFamily._()
     : super(
         retry: null,
         name: r'buildingDetailViewModelProvider',
@@ -97,8 +97,7 @@ abstract class _$BuildingDetailViewModel
   FutureOr<AdminBuildingDetail> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<AdminBuildingDetail>, AdminBuildingDetail>;
     final element =
@@ -109,6 +108,6 @@ abstract class _$BuildingDetailViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

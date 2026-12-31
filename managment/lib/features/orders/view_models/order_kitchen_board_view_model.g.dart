@@ -11,13 +11,13 @@ part of 'order_kitchen_board_view_model.dart';
 /// Floor board for one building. History is the stream, not a poll.
 
 @ProviderFor(OrderKitchenBoard)
-const orderKitchenBoardProvider = OrderKitchenBoardFamily._();
+final orderKitchenBoardProvider = OrderKitchenBoardFamily._();
 
 /// Floor board for one building. History is the stream, not a poll.
 final class OrderKitchenBoardProvider
     extends $AsyncNotifierProvider<OrderKitchenBoard, KitchenBoardState> {
   /// Floor board for one building. History is the stream, not a poll.
-  const OrderKitchenBoardProvider._({
+  OrderKitchenBoardProvider._({
     required OrderKitchenBoardFamily super.from,
     required String super.argument,
   }) : super(
@@ -66,7 +66,7 @@ final class OrderKitchenBoardFamily extends $Family
           FutureOr<KitchenBoardState>,
           String
         > {
-  const OrderKitchenBoardFamily._()
+  OrderKitchenBoardFamily._()
     : super(
         retry: null,
         name: r'orderKitchenBoardProvider',
@@ -93,8 +93,7 @@ abstract class _$OrderKitchenBoard extends $AsyncNotifier<KitchenBoardState> {
   FutureOr<KitchenBoardState> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<KitchenBoardState>, KitchenBoardState>;
     final element =
@@ -105,6 +104,6 @@ abstract class _$OrderKitchenBoard extends $AsyncNotifier<KitchenBoardState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

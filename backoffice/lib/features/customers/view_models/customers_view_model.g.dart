@@ -11,13 +11,13 @@ part of 'customers_view_model.dart';
 /// Platform owner and customer lists for the backoffice console.
 
 @ProviderFor(CustomersViewModel)
-const customersViewModelProvider = CustomersViewModelProvider._();
+final customersViewModelProvider = CustomersViewModelProvider._();
 
 /// Platform owner and customer lists for the backoffice console.
 final class CustomersViewModelProvider
     extends $AsyncNotifierProvider<CustomersViewModel, PlatformDirectoryState> {
   /// Platform owner and customer lists for the backoffice console.
-  const CustomersViewModelProvider._()
+  CustomersViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -46,8 +46,7 @@ abstract class _$CustomersViewModel
   FutureOr<PlatformDirectoryState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<PlatformDirectoryState>, PlatformDirectoryState>;
@@ -62,6 +61,6 @@ abstract class _$CustomersViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

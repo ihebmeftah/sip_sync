@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_tokens.dart';
@@ -78,6 +78,34 @@ abstract final class AppTheme {
     scaffold: const Color(0xFF1C1E1A),
   );
 
+  /// Applies a Google font to every style in [theme].
+  ///
+  /// The `GoogleFonts.*TextTheme` helpers in google_fonts 8 use the Material
+  /// types from the Flutter SDK, not the ones from `material_ui`. google_fonts 9
+  /// fixes that, but serverpod_auth_idp_flutter still requires version 8.
+  static TextTheme _withFont(
+    TextTheme theme,
+    TextStyle Function({TextStyle? textStyle}) font,
+  ) {
+    return TextTheme(
+      displayLarge: font(textStyle: theme.displayLarge),
+      displayMedium: font(textStyle: theme.displayMedium),
+      displaySmall: font(textStyle: theme.displaySmall),
+      headlineLarge: font(textStyle: theme.headlineLarge),
+      headlineMedium: font(textStyle: theme.headlineMedium),
+      headlineSmall: font(textStyle: theme.headlineSmall),
+      titleLarge: font(textStyle: theme.titleLarge),
+      titleMedium: font(textStyle: theme.titleMedium),
+      titleSmall: font(textStyle: theme.titleSmall),
+      bodyLarge: font(textStyle: theme.bodyLarge),
+      bodyMedium: font(textStyle: theme.bodyMedium),
+      bodySmall: font(textStyle: theme.bodySmall),
+      labelLarge: font(textStyle: theme.labelLarge),
+      labelMedium: font(textStyle: theme.labelMedium),
+      labelSmall: font(textStyle: theme.labelSmall),
+    );
+  }
+
   static ThemeData _build({
     required Brightness brightness,
     required ColorScheme scheme,
@@ -86,8 +114,8 @@ abstract final class AppTheme {
     final base = brightness == Brightness.light
         ? ThemeData.light(useMaterial3: true)
         : ThemeData.dark(useMaterial3: true);
-    final body = GoogleFonts.ibmPlexSansTextTheme(base.textTheme);
-    final display = GoogleFonts.syneTextTheme(base.textTheme);
+    final body = _withFont(base.textTheme, GoogleFonts.ibmPlexSans);
+    final display = _withFont(base.textTheme, GoogleFonts.syne);
     final text = body
         .copyWith(
           displayLarge: display.displayLarge?.copyWith(

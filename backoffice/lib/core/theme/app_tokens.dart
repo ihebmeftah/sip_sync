@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Light zinc tokens aligned with shadcn/ui. Dark values stay defined for a later theme switch.
 abstract final class AppColors {

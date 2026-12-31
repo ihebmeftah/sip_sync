@@ -11,7 +11,7 @@ part of 'categories_view_model.dart';
 /// Full category catalog for forms and the order wizard.
 
 @ProviderFor(categoryCatalog)
-const categoryCatalogProvider = CategoryCatalogFamily._();
+final categoryCatalogProvider = CategoryCatalogFamily._();
 
 /// Full category catalog for forms and the order wizard.
 
@@ -26,7 +26,7 @@ final class CategoryCatalogProvider
         $FutureModifier<List<MenuCategoryView>>,
         $FutureProvider<List<MenuCategoryView>> {
   /// Full category catalog for forms and the order wizard.
-  const CategoryCatalogProvider._({
+  CategoryCatalogProvider._({
     required CategoryCatalogFamily super.from,
     required String super.argument,
   }) : super(
@@ -76,7 +76,7 @@ String _$categoryCatalogHash() => r'4e3bd52bd7e8e2fa38bf9ce6d0d165abc1bec65b';
 
 final class CategoryCatalogFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<MenuCategoryView>>, String> {
-  const CategoryCatalogFamily._()
+  CategoryCatalogFamily._()
     : super(
         retry: null,
         name: r'categoryCatalogProvider',
@@ -95,11 +95,11 @@ final class CategoryCatalogFamily extends $Family
 }
 
 @ProviderFor(CategoriesViewModel)
-const categoriesViewModelProvider = CategoriesViewModelFamily._();
+final categoriesViewModelProvider = CategoriesViewModelFamily._();
 
 final class CategoriesViewModelProvider
     extends $AsyncNotifierProvider<CategoriesViewModel, MenuCategoryPage> {
-  const CategoriesViewModelProvider._({
+  CategoriesViewModelProvider._({
     required CategoriesViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -147,7 +147,7 @@ final class CategoriesViewModelFamily extends $Family
           FutureOr<MenuCategoryPage>,
           String
         > {
-  const CategoriesViewModelFamily._()
+  CategoriesViewModelFamily._()
     : super(
         retry: null,
         name: r'categoriesViewModelProvider',
@@ -170,8 +170,7 @@ abstract class _$CategoriesViewModel extends $AsyncNotifier<MenuCategoryPage> {
   FutureOr<MenuCategoryPage> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<MenuCategoryPage>, MenuCategoryPage>;
     final element =
@@ -182,6 +181,6 @@ abstract class _$CategoriesViewModel extends $AsyncNotifier<MenuCategoryPage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

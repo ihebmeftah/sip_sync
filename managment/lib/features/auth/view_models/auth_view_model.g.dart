@@ -10,12 +10,12 @@ part of 'auth_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(signedInActorId)
-const signedInActorIdProvider = SignedInActorIdProvider._();
+final signedInActorIdProvider = SignedInActorIdProvider._();
 
 final class SignedInActorIdProvider
     extends $FunctionalProvider<UuidValue?, UuidValue?, UuidValue?>
     with $Provider<UuidValue?> {
-  const SignedInActorIdProvider._()
+  SignedInActorIdProvider._()
     : super(
         from: null,
         argument: null,
@@ -51,11 +51,11 @@ final class SignedInActorIdProvider
 String _$signedInActorIdHash() => r'3347da39e4180c57dc6e16b3e3f7fb9c9c813bf8';
 
 @ProviderFor(AuthViewModel)
-const authViewModelProvider = AuthViewModelProvider._();
+final authViewModelProvider = AuthViewModelProvider._();
 
 final class AuthViewModelProvider
     extends $NotifierProvider<AuthViewModel, AuthState> {
-  const AuthViewModelProvider._()
+  AuthViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -88,8 +88,7 @@ abstract class _$AuthViewModel extends $Notifier<AuthState> {
   AuthState build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AuthState, AuthState>;
     final element =
         ref.element
@@ -99,6 +98,6 @@ abstract class _$AuthViewModel extends $Notifier<AuthState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

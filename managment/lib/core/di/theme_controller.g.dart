@@ -11,13 +11,13 @@ part of 'theme_controller.dart';
 /// Light/dark for the operations shell. Default follows the platform.
 
 @ProviderFor(ThemeController)
-const themeControllerProvider = ThemeControllerProvider._();
+final themeControllerProvider = ThemeControllerProvider._();
 
 /// Light/dark for the operations shell. Default follows the platform.
 final class ThemeControllerProvider
     extends $NotifierProvider<ThemeController, ThemeMode> {
   /// Light/dark for the operations shell. Default follows the platform.
-  const ThemeControllerProvider._()
+  ThemeControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -52,8 +52,7 @@ abstract class _$ThemeController extends $Notifier<ThemeMode> {
   ThemeMode build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<ThemeMode, ThemeMode>;
     final element =
         ref.element
@@ -63,6 +62,6 @@ abstract class _$ThemeController extends $Notifier<ThemeMode> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

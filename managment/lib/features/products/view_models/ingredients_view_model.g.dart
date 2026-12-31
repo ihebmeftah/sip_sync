@@ -11,13 +11,13 @@ part of 'ingredients_view_model.dart';
 /// When true, the ingredient list shows only rows with no current stock.
 
 @ProviderFor(IngredientListFilter)
-const ingredientListFilterProvider = IngredientListFilterFamily._();
+final ingredientListFilterProvider = IngredientListFilterFamily._();
 
 /// When true, the ingredient list shows only rows with no current stock.
 final class IngredientListFilterProvider
     extends $NotifierProvider<IngredientListFilter, bool> {
   /// When true, the ingredient list shows only rows with no current stock.
-  const IngredientListFilterProvider._({
+  IngredientListFilterProvider._({
     required IngredientListFilterFamily super.from,
     required String super.argument,
   }) : super(
@@ -68,7 +68,7 @@ String _$ingredientListFilterHash() =>
 
 final class IngredientListFilterFamily extends $Family
     with $ClassFamilyOverride<IngredientListFilter, bool, bool, bool, String> {
-  const IngredientListFilterFamily._()
+  IngredientListFilterFamily._()
     : super(
         retry: null,
         name: r'ingredientListFilterProvider',
@@ -95,8 +95,7 @@ abstract class _$IngredientListFilter extends $Notifier<bool> {
   bool build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -106,14 +105,14 @@ abstract class _$IngredientListFilter extends $Notifier<bool> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
 /// Full ingredient catalog for recipe editors.
 
 @ProviderFor(ingredientCatalog)
-const ingredientCatalogProvider = IngredientCatalogFamily._();
+final ingredientCatalogProvider = IngredientCatalogFamily._();
 
 /// Full ingredient catalog for recipe editors.
 
@@ -128,7 +127,7 @@ final class IngredientCatalogProvider
         $FutureModifier<List<IngredientView>>,
         $FutureProvider<List<IngredientView>> {
   /// Full ingredient catalog for recipe editors.
-  const IngredientCatalogProvider._({
+  IngredientCatalogProvider._({
     required IngredientCatalogFamily super.from,
     required String super.argument,
   }) : super(
@@ -178,7 +177,7 @@ String _$ingredientCatalogHash() => r'68deeea6a1bb89bdd7a4d81b638422e7d678abdb';
 
 final class IngredientCatalogFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<IngredientView>>, String> {
-  const IngredientCatalogFamily._()
+  IngredientCatalogFamily._()
     : super(
         retry: null,
         name: r'ingredientCatalogProvider',
@@ -197,11 +196,11 @@ final class IngredientCatalogFamily extends $Family
 }
 
 @ProviderFor(IngredientsViewModel)
-const ingredientsViewModelProvider = IngredientsViewModelFamily._();
+final ingredientsViewModelProvider = IngredientsViewModelFamily._();
 
 final class IngredientsViewModelProvider
     extends $AsyncNotifierProvider<IngredientsViewModel, IngredientPage> {
-  const IngredientsViewModelProvider._({
+  IngredientsViewModelProvider._({
     required IngredientsViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -249,7 +248,7 @@ final class IngredientsViewModelFamily extends $Family
           FutureOr<IngredientPage>,
           String
         > {
-  const IngredientsViewModelFamily._()
+  IngredientsViewModelFamily._()
     : super(
         retry: null,
         name: r'ingredientsViewModelProvider',
@@ -272,8 +271,7 @@ abstract class _$IngredientsViewModel extends $AsyncNotifier<IngredientPage> {
   FutureOr<IngredientPage> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<IngredientPage>, IngredientPage>;
     final element =
         ref.element
@@ -283,20 +281,20 @@ abstract class _$IngredientsViewModel extends $AsyncNotifier<IngredientPage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
 /// Ingredients with nothing left. Products and Ingredients show this count.
 
 @ProviderFor(OutOfStockIngredientCount)
-const outOfStockIngredientCountProvider = OutOfStockIngredientCountFamily._();
+final outOfStockIngredientCountProvider = OutOfStockIngredientCountFamily._();
 
 /// Ingredients with nothing left. Products and Ingredients show this count.
 final class OutOfStockIngredientCountProvider
     extends $AsyncNotifierProvider<OutOfStockIngredientCount, int> {
   /// Ingredients with nothing left. Products and Ingredients show this count.
-  const OutOfStockIngredientCountProvider._({
+  OutOfStockIngredientCountProvider._({
     required OutOfStockIngredientCountFamily super.from,
     required String super.argument,
   }) : super(
@@ -347,7 +345,7 @@ final class OutOfStockIngredientCountFamily extends $Family
           FutureOr<int>,
           String
         > {
-  const OutOfStockIngredientCountFamily._()
+  OutOfStockIngredientCountFamily._()
     : super(
         retry: null,
         name: r'outOfStockIngredientCountProvider',
@@ -374,8 +372,7 @@ abstract class _$OutOfStockIngredientCount extends $AsyncNotifier<int> {
   FutureOr<int> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<int>, int>;
     final element =
         ref.element
@@ -385,6 +382,6 @@ abstract class _$OutOfStockIngredientCount extends $AsyncNotifier<int> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

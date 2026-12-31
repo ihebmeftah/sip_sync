@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -40,7 +40,9 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
   @override
   void initState() {
     super.initState();
-    final alive = ref.exists(ingredientsViewModelProvider(widget.buildingId));
+    final alive = ref.read(
+      ingredientsViewModelProvider(widget.buildingId).exists,
+    );
     final filterChanged =
         ref.read(ingredientListFilterProvider(widget.buildingId)) !=
         widget.outOfStockOnly;
@@ -198,9 +200,8 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                 onSelected: (selected) {
                   ref
                       .read(
-                        ingredientListFilterProvider(
-                          widget.buildingId,
-                        ).notifier,
+                        ingredientListFilterProvider(widget.buildingId)
+                            .notifier,
                       )
                       .setOutOfStockOnly(selected);
                   IngredientsRoute(
@@ -224,9 +225,8 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                     TextButton(
                       onPressed: () => ref
                           .read(
-                            ingredientsViewModelProvider(
-                              widget.buildingId,
-                            ).notifier,
+                            ingredientsViewModelProvider(widget.buildingId)
+                                .notifier,
                           )
                           .refresh(),
                       child: Text(l10n.retry),
@@ -426,16 +426,14 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                         offset: page.offset,
                         onPrevious: () => ref
                             .read(
-                              ingredientsViewModelProvider(
-                                widget.buildingId,
-                              ).notifier,
+                              ingredientsViewModelProvider(widget.buildingId)
+                                  .notifier,
                             )
                             .previousPage(),
                         onNext: () => ref
                             .read(
-                              ingredientsViewModelProvider(
-                                widget.buildingId,
-                              ).notifier,
+                              ingredientsViewModelProvider(widget.buildingId)
+                                  .notifier,
                             )
                             .nextPage(),
                       ),

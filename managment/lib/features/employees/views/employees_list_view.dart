@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
@@ -52,9 +52,9 @@ class EmployeesListView extends ConsumerWidget {
                       child: TextButton(
                         onPressed: profilesLocked
                             ? null
-                            : () => AccessProfilesRoute(
-                                buildingId: buildingId,
-                              ).go(context),
+                            : () =>
+                                  AccessProfilesRoute(buildingId: buildingId)
+                                      .go(context),
                         child: Text(l10n.navAccessProfiles),
                       ),
                     ),
@@ -67,9 +67,9 @@ class EmployeesListView extends ConsumerWidget {
                         ),
                         onPressed: addLocked
                             ? null
-                            : () => EmployeeCreateRoute(
-                                buildingId: buildingId,
-                              ).go(context),
+                            : () =>
+                                  EmployeeCreateRoute(buildingId: buildingId)
+                                      .go(context),
                         icon: const Icon(Icons.add),
                         label: AppButtonLabel(l10n.addEmployee),
                       ),

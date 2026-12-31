@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import 'error_mapper.dart';
@@ -38,9 +38,8 @@ SnackBar buildAppSnackBar(
     closeIconColor: foreground,
     content: Text(
       message,
-      style: Theme.of(
-        context,
-      ).textTheme.bodyMedium?.copyWith(color: foreground),
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: foreground),
     ),
   );
 }

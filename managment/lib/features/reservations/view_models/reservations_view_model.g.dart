@@ -11,13 +11,13 @@ part of 'reservations_view_model.dart';
 /// Staff list of reservations. The server enforces who may open it.
 
 @ProviderFor(ReservationsViewModel)
-const reservationsViewModelProvider = ReservationsViewModelFamily._();
+final reservationsViewModelProvider = ReservationsViewModelFamily._();
 
 /// Staff list of reservations. The server enforces who may open it.
 final class ReservationsViewModelProvider
     extends $AsyncNotifierProvider<ReservationsViewModel, ReservationDay> {
   /// Staff list of reservations. The server enforces who may open it.
-  const ReservationsViewModelProvider._({
+  ReservationsViewModelProvider._({
     required ReservationsViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -67,7 +67,7 @@ final class ReservationsViewModelFamily extends $Family
           FutureOr<ReservationDay>,
           String
         > {
-  const ReservationsViewModelFamily._()
+  ReservationsViewModelFamily._()
     : super(
         retry: null,
         name: r'reservationsViewModelProvider',
@@ -94,8 +94,7 @@ abstract class _$ReservationsViewModel extends $AsyncNotifier<ReservationDay> {
   FutureOr<ReservationDay> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<ReservationDay>, ReservationDay>;
     final element =
         ref.element
@@ -105,20 +104,20 @@ abstract class _$ReservationsViewModel extends $AsyncNotifier<ReservationDay> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
 /// Open customer requests for one venue. Owners and reservation staff only.
 
 @ProviderFor(PendingReservationCount)
-const pendingReservationCountProvider = PendingReservationCountFamily._();
+final pendingReservationCountProvider = PendingReservationCountFamily._();
 
 /// Open customer requests for one venue. Owners and reservation staff only.
 final class PendingReservationCountProvider
     extends $AsyncNotifierProvider<PendingReservationCount, int> {
   /// Open customer requests for one venue. Owners and reservation staff only.
-  const PendingReservationCountProvider._({
+  PendingReservationCountProvider._({
     required PendingReservationCountFamily super.from,
     required String super.argument,
   }) : super(
@@ -169,7 +168,7 @@ final class PendingReservationCountFamily extends $Family
           FutureOr<int>,
           String
         > {
-  const PendingReservationCountFamily._()
+  PendingReservationCountFamily._()
     : super(
         retry: null,
         name: r'pendingReservationCountProvider',
@@ -196,8 +195,7 @@ abstract class _$PendingReservationCount extends $AsyncNotifier<int> {
   FutureOr<int> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<int>, int>;
     final element =
         ref.element
@@ -207,6 +205,6 @@ abstract class _$PendingReservationCount extends $AsyncNotifier<int> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

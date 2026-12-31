@@ -11,13 +11,13 @@ part of 'order_screen_mode.dart';
 /// Remembers the orders screen choice for this session.
 
 @ProviderFor(OrderScreenModeController)
-const orderScreenModeControllerProvider = OrderScreenModeControllerProvider._();
+final orderScreenModeControllerProvider = OrderScreenModeControllerProvider._();
 
 /// Remembers the orders screen choice for this session.
 final class OrderScreenModeControllerProvider
     extends $NotifierProvider<OrderScreenModeController, OrderScreenMode> {
   /// Remembers the orders screen choice for this session.
-  const OrderScreenModeControllerProvider._()
+  OrderScreenModeControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -53,8 +53,7 @@ abstract class _$OrderScreenModeController extends $Notifier<OrderScreenMode> {
   OrderScreenMode build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<OrderScreenMode, OrderScreenMode>;
     final element =
         ref.element
@@ -64,6 +63,6 @@ abstract class _$OrderScreenModeController extends $Notifier<OrderScreenMode> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

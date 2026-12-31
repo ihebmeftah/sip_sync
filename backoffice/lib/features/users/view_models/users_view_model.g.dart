@@ -11,13 +11,13 @@ part of 'users_view_model.dart';
 /// Backoffice user list plus create, update, enable, and delete.
 
 @ProviderFor(UsersViewModel)
-const usersViewModelProvider = UsersViewModelProvider._();
+final usersViewModelProvider = UsersViewModelProvider._();
 
 /// Backoffice user list plus create, update, enable, and delete.
 final class UsersViewModelProvider
     extends $AsyncNotifierProvider<UsersViewModel, SuperAdminPage> {
   /// Backoffice user list plus create, update, enable, and delete.
-  const UsersViewModelProvider._()
+  UsersViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -44,8 +44,7 @@ abstract class _$UsersViewModel extends $AsyncNotifier<SuperAdminPage> {
   FutureOr<SuperAdminPage> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<SuperAdminPage>, SuperAdminPage>;
     final element =
         ref.element
@@ -55,6 +54,6 @@ abstract class _$UsersViewModel extends $AsyncNotifier<SuperAdminPage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
@@ -116,9 +116,8 @@ class BuildingsListView extends ConsumerWidget {
                               onTap: () {
                                 getIt<BuildingSession>().upsert(building);
                                 getIt<BuildingSession>().select(building.id);
-                                DashboardRoute(
-                                  buildingId: building.id.uuid,
-                                ).go(context);
+                                DashboardRoute(buildingId: building.id.uuid)
+                                    .go(context);
                               },
                             ),
                           ),

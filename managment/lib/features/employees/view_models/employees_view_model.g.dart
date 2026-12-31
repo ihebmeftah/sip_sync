@@ -10,11 +10,11 @@ part of 'employees_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(EmployeesViewModel)
-const employeesViewModelProvider = EmployeesViewModelFamily._();
+final employeesViewModelProvider = EmployeesViewModelFamily._();
 
 final class EmployeesViewModelProvider
     extends $AsyncNotifierProvider<EmployeesViewModel, EmployeePage> {
-  const EmployeesViewModelProvider._({
+  EmployeesViewModelProvider._({
     required EmployeesViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -62,7 +62,7 @@ final class EmployeesViewModelFamily extends $Family
           FutureOr<EmployeePage>,
           String
         > {
-  const EmployeesViewModelFamily._()
+  EmployeesViewModelFamily._()
     : super(
         retry: null,
         name: r'employeesViewModelProvider',
@@ -85,8 +85,7 @@ abstract class _$EmployeesViewModel extends $AsyncNotifier<EmployeePage> {
   FutureOr<EmployeePage> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<EmployeePage>, EmployeePage>;
     final element =
         ref.element
@@ -96,6 +95,6 @@ abstract class _$EmployeesViewModel extends $AsyncNotifier<EmployeePage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

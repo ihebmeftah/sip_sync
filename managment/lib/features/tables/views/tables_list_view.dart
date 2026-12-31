@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -44,8 +44,8 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
     super.initState();
     refreshCachedListOnAppear(
       this,
-      providerAlreadyAlive: ref.exists(
-        tablesViewModelProvider(widget.buildingId),
+      providerAlreadyAlive: ref.read(
+        tablesViewModelProvider(widget.buildingId).exists,
       ),
       refresh: () => ref
           .read(tablesViewModelProvider(widget.buildingId).notifier)
@@ -210,9 +210,8 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
                         onPressed: () {
                           ref
                               .read(
-                                orderDraftViewModelProvider(
-                                  widget.buildingId,
-                                ).notifier,
+                                orderDraftViewModelProvider(widget.buildingId)
+                                    .notifier,
                               )
                               .cancelPicking();
                         },
@@ -321,9 +320,8 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
                             label: _filterLabel(l10n, chip),
                             onSelected: (_) => ref
                                 .read(
-                                  tablesViewModelProvider(
-                                    widget.buildingId,
-                                  ).notifier,
+                                  tablesViewModelProvider(widget.buildingId)
+                                      .notifier,
                                 )
                                 .setFilter(chip),
                           ),
@@ -348,9 +346,8 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
                       TextButton(
                         onPressed: () => ref
                             .read(
-                              tablesViewModelProvider(
-                                widget.buildingId,
-                              ).notifier,
+                              tablesViewModelProvider(widget.buildingId)
+                                  .notifier,
                             )
                             .refresh(),
                         child: Text(l10n.retry),

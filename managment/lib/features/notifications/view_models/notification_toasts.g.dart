@@ -11,13 +11,13 @@ part of 'notification_toasts.dart';
 /// Live alerts piled at the top of the screen. The inbox keeps the history.
 
 @ProviderFor(NotificationToasts)
-const notificationToastsProvider = NotificationToastsProvider._();
+final notificationToastsProvider = NotificationToastsProvider._();
 
 /// Live alerts piled at the top of the screen. The inbox keeps the history.
 final class NotificationToastsProvider
     extends $NotifierProvider<NotificationToasts, List<AppNotificationView>> {
   /// Live alerts piled at the top of the screen. The inbox keeps the history.
-  const NotificationToastsProvider._()
+  NotificationToastsProvider._()
     : super(
         from: null,
         argument: null,
@@ -54,8 +54,7 @@ abstract class _$NotificationToasts
   List<AppNotificationView> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<List<AppNotificationView>, List<AppNotificationView>>;
     final element =
@@ -66,6 +65,6 @@ abstract class _$NotificationToasts
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

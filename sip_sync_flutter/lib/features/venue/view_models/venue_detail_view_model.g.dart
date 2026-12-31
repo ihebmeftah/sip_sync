@@ -11,13 +11,13 @@ part of 'venue_detail_view_model.dart';
 /// Public venue page: free tables and the busiest categories and articles.
 
 @ProviderFor(VenueDetailViewModel)
-const venueDetailViewModelProvider = VenueDetailViewModelFamily._();
+final venueDetailViewModelProvider = VenueDetailViewModelFamily._();
 
 /// Public venue page: free tables and the busiest categories and articles.
 final class VenueDetailViewModelProvider
     extends $AsyncNotifierProvider<VenueDetailViewModel, CustomerVenueDetail> {
   /// Public venue page: free tables and the busiest categories and articles.
-  const VenueDetailViewModelProvider._({
+  VenueDetailViewModelProvider._({
     required VenueDetailViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -67,7 +67,7 @@ final class VenueDetailViewModelFamily extends $Family
           FutureOr<CustomerVenueDetail>,
           String
         > {
-  const VenueDetailViewModelFamily._()
+  VenueDetailViewModelFamily._()
     : super(
         retry: null,
         name: r'venueDetailViewModelProvider',
@@ -95,8 +95,7 @@ abstract class _$VenueDetailViewModel
   FutureOr<CustomerVenueDetail> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<CustomerVenueDetail>, CustomerVenueDetail>;
     final element =
@@ -107,6 +106,6 @@ abstract class _$VenueDetailViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

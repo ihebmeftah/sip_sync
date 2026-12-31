@@ -11,7 +11,7 @@ part of 'country_stats_view_model.dart';
 /// Venue counts per country for the map screen.
 
 @ProviderFor(CountryStatsViewModel)
-const countryStatsViewModelProvider = CountryStatsViewModelProvider._();
+final countryStatsViewModelProvider = CountryStatsViewModelProvider._();
 
 /// Venue counts per country for the map screen.
 final class CountryStatsViewModelProvider
@@ -21,7 +21,7 @@ final class CountryStatsViewModelProvider
           List<CountryBuildingStat>
         > {
   /// Venue counts per country for the map screen.
-  const CountryStatsViewModelProvider._()
+  CountryStatsViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -50,8 +50,7 @@ abstract class _$CountryStatsViewModel
   FutureOr<List<CountryBuildingStat>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -69,6 +68,6 @@ abstract class _$CountryStatsViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

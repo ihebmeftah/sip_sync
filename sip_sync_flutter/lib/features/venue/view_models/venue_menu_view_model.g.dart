@@ -11,13 +11,13 @@ part of 'venue_menu_view_model.dart';
 /// Customer menu for one building, loaded in catalog order.
 
 @ProviderFor(VenueMenuViewModel)
-const venueMenuViewModelProvider = VenueMenuViewModelFamily._();
+final venueMenuViewModelProvider = VenueMenuViewModelFamily._();
 
 /// Customer menu for one building, loaded in catalog order.
 final class VenueMenuViewModelProvider
     extends $AsyncNotifierProvider<VenueMenuViewModel, VenueMenuState> {
   /// Customer menu for one building, loaded in catalog order.
-  const VenueMenuViewModelProvider._({
+  VenueMenuViewModelProvider._({
     required VenueMenuViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -67,7 +67,7 @@ final class VenueMenuViewModelFamily extends $Family
           FutureOr<VenueMenuState>,
           String
         > {
-  const VenueMenuViewModelFamily._()
+  VenueMenuViewModelFamily._()
     : super(
         retry: null,
         name: r'venueMenuViewModelProvider',
@@ -94,8 +94,7 @@ abstract class _$VenueMenuViewModel extends $AsyncNotifier<VenueMenuState> {
   FutureOr<VenueMenuState> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<VenueMenuState>, VenueMenuState>;
     final element =
         ref.element
@@ -105,6 +104,6 @@ abstract class _$VenueMenuViewModel extends $AsyncNotifier<VenueMenuState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

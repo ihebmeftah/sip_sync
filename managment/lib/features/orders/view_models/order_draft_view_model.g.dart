@@ -10,11 +10,11 @@ part of 'order_draft_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(OrderDraftViewModel)
-const orderDraftViewModelProvider = OrderDraftViewModelFamily._();
+final orderDraftViewModelProvider = OrderDraftViewModelFamily._();
 
 final class OrderDraftViewModelProvider
     extends $NotifierProvider<OrderDraftViewModel, OrderDraftState> {
-  const OrderDraftViewModelProvider._({
+  OrderDraftViewModelProvider._({
     required OrderDraftViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -70,7 +70,7 @@ final class OrderDraftViewModelFamily extends $Family
           OrderDraftState,
           String
         > {
-  const OrderDraftViewModelFamily._()
+  OrderDraftViewModelFamily._()
     : super(
         retry: null,
         name: r'orderDraftViewModelProvider',
@@ -93,8 +93,7 @@ abstract class _$OrderDraftViewModel extends $Notifier<OrderDraftState> {
   OrderDraftState build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<OrderDraftState, OrderDraftState>;
     final element =
         ref.element
@@ -104,6 +103,6 @@ abstract class _$OrderDraftViewModel extends $Notifier<OrderDraftState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

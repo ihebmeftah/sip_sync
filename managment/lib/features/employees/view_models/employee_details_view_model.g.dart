@@ -11,13 +11,13 @@ part of 'employee_details_view_model.dart';
 /// Loads a single employee; keeps prior data while toggling enabled.
 
 @ProviderFor(EmployeeDetailsViewModel)
-const employeeDetailsViewModelProvider = EmployeeDetailsViewModelFamily._();
+final employeeDetailsViewModelProvider = EmployeeDetailsViewModelFamily._();
 
 /// Loads a single employee; keeps prior data while toggling enabled.
 final class EmployeeDetailsViewModelProvider
     extends $AsyncNotifierProvider<EmployeeDetailsViewModel, EmployeeView> {
   /// Loads a single employee; keeps prior data while toggling enabled.
-  const EmployeeDetailsViewModelProvider._({
+  EmployeeDetailsViewModelProvider._({
     required EmployeeDetailsViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -68,7 +68,7 @@ final class EmployeeDetailsViewModelFamily extends $Family
           FutureOr<EmployeeView>,
           String
         > {
-  const EmployeeDetailsViewModelFamily._()
+  EmployeeDetailsViewModelFamily._()
     : super(
         retry: null,
         name: r'employeeDetailsViewModelProvider',
@@ -95,8 +95,7 @@ abstract class _$EmployeeDetailsViewModel extends $AsyncNotifier<EmployeeView> {
   FutureOr<EmployeeView> build(String employeeId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<EmployeeView>, EmployeeView>;
     final element =
         ref.element
@@ -106,14 +105,14 @@ abstract class _$EmployeeDetailsViewModel extends $AsyncNotifier<EmployeeView> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
 
 /// The permission set assigned to one employee, for the details screen.
 
 @ProviderFor(employeeAssignedAccess)
-const employeeAssignedAccessProvider = EmployeeAssignedAccessFamily._();
+final employeeAssignedAccessProvider = EmployeeAssignedAccessFamily._();
 
 /// The permission set assigned to one employee, for the details screen.
 
@@ -128,7 +127,7 @@ final class EmployeeAssignedAccessProvider
         $FutureModifier<EmployeeAccessView?>,
         $FutureProvider<EmployeeAccessView?> {
   /// The permission set assigned to one employee, for the details screen.
-  const EmployeeAssignedAccessProvider._({
+  EmployeeAssignedAccessProvider._({
     required EmployeeAssignedAccessFamily super.from,
     required String super.argument,
   }) : super(
@@ -180,7 +179,7 @@ String _$employeeAssignedAccessHash() =>
 
 final class EmployeeAssignedAccessFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<EmployeeAccessView?>, String> {
-  const EmployeeAssignedAccessFamily._()
+  EmployeeAssignedAccessFamily._()
     : super(
         retry: null,
         name: r'employeeAssignedAccessProvider',

@@ -11,7 +11,7 @@ part of 'customer_orders_view_model.dart';
 /// Which history window the orders tab is showing. Last month is the start.
 
 @ProviderFor(OrderHistoryFilterController)
-const orderHistoryFilterControllerProvider =
+final orderHistoryFilterControllerProvider =
     OrderHistoryFilterControllerProvider._();
 
 /// Which history window the orders tab is showing. Last month is the start.
@@ -19,7 +19,7 @@ final class OrderHistoryFilterControllerProvider
     extends
         $NotifierProvider<OrderHistoryFilterController, OrderHistoryFilter> {
   /// Which history window the orders tab is showing. Last month is the start.
-  const OrderHistoryFilterControllerProvider._()
+  OrderHistoryFilterControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -56,8 +56,7 @@ abstract class _$OrderHistoryFilterController
   OrderHistoryFilter build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<OrderHistoryFilter, OrderHistoryFilter>;
     final element =
         ref.element
@@ -67,20 +66,20 @@ abstract class _$OrderHistoryFilterController
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
 
 /// Orders the signed-in customer placed in the selected window, all venues.
 
 @ProviderFor(CustomerOrders)
-const customerOrdersProvider = CustomerOrdersProvider._();
+final customerOrdersProvider = CustomerOrdersProvider._();
 
 /// Orders the signed-in customer placed in the selected window, all venues.
 final class CustomerOrdersProvider
     extends $AsyncNotifierProvider<CustomerOrders, CustomerOrderBoard> {
   /// Orders the signed-in customer placed in the selected window, all venues.
-  const CustomerOrdersProvider._()
+  CustomerOrdersProvider._()
     : super(
         from: null,
         argument: null,
@@ -107,8 +106,7 @@ abstract class _$CustomerOrders extends $AsyncNotifier<CustomerOrderBoard> {
   FutureOr<CustomerOrderBoard> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<CustomerOrderBoard>, CustomerOrderBoard>;
     final element =
@@ -119,6 +117,6 @@ abstract class _$CustomerOrders extends $AsyncNotifier<CustomerOrderBoard> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

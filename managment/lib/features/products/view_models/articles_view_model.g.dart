@@ -10,11 +10,11 @@ part of 'articles_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(ArticlesViewModel)
-const articlesViewModelProvider = ArticlesViewModelFamily._();
+final articlesViewModelProvider = ArticlesViewModelFamily._();
 
 final class ArticlesViewModelProvider
     extends $AsyncNotifierProvider<ArticlesViewModel, List<MenuArticleView>> {
-  const ArticlesViewModelProvider._({
+  ArticlesViewModelProvider._({
     required ArticlesViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -61,7 +61,7 @@ final class ArticlesViewModelFamily extends $Family
           FutureOr<List<MenuArticleView>>,
           String
         > {
-  const ArticlesViewModelFamily._()
+  ArticlesViewModelFamily._()
     : super(
         retry: null,
         name: r'articlesViewModelProvider',
@@ -85,8 +85,7 @@ abstract class _$ArticlesViewModel
   FutureOr<List<MenuArticleView>> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<List<MenuArticleView>>, List<MenuArticleView>>;
@@ -101,6 +100,6 @@ abstract class _$ArticlesViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

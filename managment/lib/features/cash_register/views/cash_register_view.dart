@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -114,9 +114,8 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
                   selected: page.historyDay == null,
                   onSelected: (_) => ref
                       .read(
-                        cashRegisterViewModelProvider(
-                          widget.buildingId,
-                        ).notifier,
+                        cashRegisterViewModelProvider(widget.buildingId)
+                            .notifier,
                       )
                       .setHistoryDay(null),
                 ),
@@ -169,9 +168,8 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
                     ? null
                     : () => ref
                           .read(
-                            cashRegisterViewModelProvider(
-                              widget.buildingId,
-                            ).notifier,
+                            cashRegisterViewModelProvider(widget.buildingId)
+                                .notifier,
                           )
                           .loadMore(),
                 child: Text(

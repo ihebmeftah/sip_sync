@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
@@ -35,8 +35,8 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
     super.initState();
     refreshCachedListOnAppear(
       this,
-      providerAlreadyAlive: ref.exists(
-        ordersViewModelProvider(widget.buildingId),
+      providerAlreadyAlive: ref.read(
+        ordersViewModelProvider(widget.buildingId).exists,
       ),
       refresh: () => ref
           .read(ordersViewModelProvider(widget.buildingId).notifier)
@@ -104,9 +104,8 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                           label: l10n.ordersFilterAll,
                           onSelected: (_) => ref
                               .read(
-                                ordersViewModelProvider(
-                                  widget.buildingId,
-                                ).notifier,
+                                ordersViewModelProvider(widget.buildingId)
+                                    .notifier,
                               )
                               .setStatusFilter(null),
                         ),
@@ -121,9 +120,8 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                             label: orderStatusLabel(l10n, status),
                             onSelected: (_) => ref
                                 .read(
-                                  ordersViewModelProvider(
-                                    widget.buildingId,
-                                  ).notifier,
+                                  ordersViewModelProvider(widget.buildingId)
+                                      .notifier,
                                 )
                                 .setStatusFilter(status),
                           ),
@@ -187,9 +185,8 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                       TextButton(
                         onPressed: () => ref
                             .read(
-                              ordersViewModelProvider(
-                                widget.buildingId,
-                              ).notifier,
+                              ordersViewModelProvider(widget.buildingId)
+                                  .notifier,
                             )
                             .refresh(),
                         child: Text(l10n.retry),
@@ -222,12 +219,12 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                                 child: Row(
                                   children: [
                                     CircleAvatar(
-                                      backgroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.primaryContainer,
-                                      foregroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.onPrimaryContainer,
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .primaryContainer,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimaryContainer,
                                       child: FittedBox(
                                         fit: BoxFit.scaleDown,
                                         child: Padding(
@@ -281,9 +278,9 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                                         currency,
                                       ),
                                       style: text.titleSmall?.copyWith(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.primary,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -301,9 +298,8 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                           TextButton(
                             onPressed: () => ref
                                 .read(
-                                  ordersViewModelProvider(
-                                    widget.buildingId,
-                                  ).notifier,
+                                  ordersViewModelProvider(widget.buildingId)
+                                      .notifier,
                                 )
                                 .loadMore(),
                             child: Text(l10n.retry),
@@ -365,7 +361,6 @@ String _pickedDayLabel(
   if (selection.preset != OrderListDayPreset.day || day == null) {
     return l10n.ordersFilterPickDay;
   }
-  return DateFormat.yMMMd(
-    Localizations.localeOf(context).toString(),
-  ).format(day);
+  return DateFormat.yMMMd(Localizations.localeOf(context).toString())
+      .format(day);
 }

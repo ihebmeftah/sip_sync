@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
@@ -460,9 +460,8 @@ class _OpsShellState extends ConsumerState<OpsShell> {
               : AppBar(
                   leading: Builder(
                     builder: (context) => IconButton(
-                      tooltip: MaterialLocalizations.of(
-                        context,
-                      ).openAppDrawerTooltip,
+                      tooltip: MaterialLocalizations.of(context)
+                          .openAppDrawerTooltip,
                       onPressed: () => Scaffold.of(context).openDrawer(),
                       icon: Badge(
                         isLabelVisible: pendingReservations > 0,
@@ -600,9 +599,8 @@ class OpsSideBar extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         selected.name,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.titleSmall?.copyWith(color: scheme.primary),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(color: scheme.primary),
                       ),
                     ],
                   ],
@@ -626,9 +624,9 @@ class OpsSideBar extends ConsumerWidget {
                         icon: Icons.tune_outlined,
                         label: l10n.navConfiguration,
                         selected: location.endsWith('/configuration'),
-                        onTap: () => BuildingConfigurationRoute(
-                          buildingId: buildingId,
-                        ).go(context),
+                        onTap: () =>
+                            BuildingConfigurationRoute(buildingId: buildingId)
+                                .go(context),
                       ),
                     if (isOwner || FloorAccess.fromSession(store).canConsultAll)
                       _NavTile(
@@ -657,9 +655,9 @@ class OpsSideBar extends ConsumerWidget {
                           label: l10n.navCategories,
                           indent: true,
                           selected: location.endsWith('/products/categories'),
-                          onTap: () => CategoriesRoute(
-                            buildingId: buildingId,
-                          ).go(context),
+                          onTap: () =>
+                              CategoriesRoute(buildingId: buildingId)
+                                  .go(context),
                         ),
                         _NavTile(
                           icon: Icons.restaurant_menu_outlined,
@@ -683,14 +681,12 @@ class OpsSideBar extends ConsumerWidget {
                             }
                             ref
                                 .read(
-                                  ingredientListFilterProvider(
-                                    buildingId,
-                                  ).notifier,
+                                  ingredientListFilterProvider(buildingId)
+                                      .notifier,
                                 )
                                 .setOutOfStockOnly(false);
-                            IngredientsRoute(
-                              buildingId: buildingId,
-                            ).go(context);
+                            IngredientsRoute(buildingId: buildingId)
+                                .go(context);
                           },
                         ),
                       ],

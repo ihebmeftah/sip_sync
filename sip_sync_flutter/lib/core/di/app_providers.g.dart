@@ -10,11 +10,11 @@ part of 'app_providers.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(client)
-const clientProvider = ClientProvider._();
+final clientProvider = ClientProvider._();
 
 final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
     with $Provider<Client> {
-  const ClientProvider._()
+  ClientProvider._()
     : super(
         from: null,
         argument: null,
@@ -50,7 +50,7 @@ final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
 String _$clientHash() => r'cd1ac107ee15d79c82574cd6d6680bc53670e85b';
 
 @ProviderFor(customerAuthRepository)
-const customerAuthRepositoryProvider = CustomerAuthRepositoryProvider._();
+final customerAuthRepositoryProvider = CustomerAuthRepositoryProvider._();
 
 final class CustomerAuthRepositoryProvider
     extends
@@ -60,7 +60,7 @@ final class CustomerAuthRepositoryProvider
           CustomerAuthRepository
         >
     with $Provider<CustomerAuthRepository> {
-  const CustomerAuthRepositoryProvider._()
+  CustomerAuthRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -98,7 +98,7 @@ String _$customerAuthRepositoryHash() =>
     r'28f22042f622830942a79977cf8255720bc99b76';
 
 @ProviderFor(customerDiscoveryRepository)
-const customerDiscoveryRepositoryProvider =
+final customerDiscoveryRepositoryProvider =
     CustomerDiscoveryRepositoryProvider._();
 
 final class CustomerDiscoveryRepositoryProvider
@@ -109,7 +109,7 @@ final class CustomerDiscoveryRepositoryProvider
           CustomerDiscoveryRepository
         >
     with $Provider<CustomerDiscoveryRepository> {
-  const CustomerDiscoveryRepositoryProvider._()
+  CustomerDiscoveryRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -147,7 +147,7 @@ String _$customerDiscoveryRepositoryHash() =>
     r'd33505eb68e8b7f683fe665d35771d71e598f460';
 
 @ProviderFor(customerOrderRepository)
-const customerOrderRepositoryProvider = CustomerOrderRepositoryProvider._();
+final customerOrderRepositoryProvider = CustomerOrderRepositoryProvider._();
 
 final class CustomerOrderRepositoryProvider
     extends
@@ -157,7 +157,7 @@ final class CustomerOrderRepositoryProvider
           CustomerOrderRepository
         >
     with $Provider<CustomerOrderRepository> {
-  const CustomerOrderRepositoryProvider._()
+  CustomerOrderRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -195,7 +195,7 @@ String _$customerOrderRepositoryHash() =>
     r'2e7180668e3524eb2d44622ea90dd32f0d0029de';
 
 @ProviderFor(customerReservationRepository)
-const customerReservationRepositoryProvider =
+final customerReservationRepositoryProvider =
     CustomerReservationRepositoryProvider._();
 
 final class CustomerReservationRepositoryProvider
@@ -206,7 +206,7 @@ final class CustomerReservationRepositoryProvider
           CustomerReservationRepository
         >
     with $Provider<CustomerReservationRepository> {
-  const CustomerReservationRepositoryProvider._()
+  CustomerReservationRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -246,7 +246,7 @@ String _$customerReservationRepositoryHash() =>
     r'c31622172a262e666e063546d2cfc106c43d76d2';
 
 @ProviderFor(notificationRepository)
-const notificationRepositoryProvider = NotificationRepositoryProvider._();
+final notificationRepositoryProvider = NotificationRepositoryProvider._();
 
 final class NotificationRepositoryProvider
     extends
@@ -256,7 +256,7 @@ final class NotificationRepositoryProvider
           NotificationRepository
         >
     with $Provider<NotificationRepository> {
-  const NotificationRepositoryProvider._()
+  NotificationRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -294,13 +294,13 @@ String _$notificationRepositoryHash() =>
     r'1de6b71af2c529868ddafae293383a067e1281e6';
 
 @ProviderFor(appSessionStore)
-const appSessionStoreProvider = AppSessionStoreProvider._();
+final appSessionStoreProvider = AppSessionStoreProvider._();
 
 final class AppSessionStoreProvider
     extends
         $FunctionalProvider<AppSessionStore, AppSessionStore, AppSessionStore>
     with $Provider<AppSessionStore> {
-  const AppSessionStoreProvider._()
+  AppSessionStoreProvider._()
     : super(
         from: null,
         argument: null,

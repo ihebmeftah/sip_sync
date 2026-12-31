@@ -11,13 +11,13 @@ part of 'customer_reservations_view_model.dart';
 /// Upcoming bookings for the signed-in customer.
 
 @ProviderFor(MyReservations)
-const myReservationsProvider = MyReservationsProvider._();
+final myReservationsProvider = MyReservationsProvider._();
 
 /// Upcoming bookings for the signed-in customer.
 final class MyReservationsProvider
     extends $AsyncNotifierProvider<MyReservations, List<ReservationView>> {
   /// Upcoming bookings for the signed-in customer.
-  const MyReservationsProvider._()
+  MyReservationsProvider._()
     : super(
         from: null,
         argument: null,
@@ -36,7 +36,7 @@ final class MyReservationsProvider
   MyReservations create() => MyReservations();
 }
 
-String _$myReservationsHash() => r'461fcb035bc211a3788d67cb3900e84c68279434';
+String _$myReservationsHash() => r'54eb73fc4ff924c8aa3ec90b545312a3fd708b8a';
 
 /// Upcoming bookings for the signed-in customer.
 
@@ -44,8 +44,7 @@ abstract class _$MyReservations extends $AsyncNotifier<List<ReservationView>> {
   FutureOr<List<ReservationView>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<List<ReservationView>>, List<ReservationView>>;
@@ -60,6 +59,6 @@ abstract class _$MyReservations extends $AsyncNotifier<List<ReservationView>> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

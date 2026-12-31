@@ -14,7 +14,7 @@ part of 'cash_register_view_model.dart';
 /// dashboard watch this so a pull, or an open on this device, retargets them.
 
 @ProviderFor(openCashRegister)
-const openCashRegisterProvider = OpenCashRegisterFamily._();
+final openCashRegisterProvider = OpenCashRegisterFamily._();
 
 /// The open shift, when the venue requires one.
 ///
@@ -35,7 +35,7 @@ final class OpenCashRegisterProvider
   ///
   /// Null when the switch is off or the drawer is shut. Orders and the
   /// dashboard watch this so a pull, or an open on this device, retargets them.
-  const OpenCashRegisterProvider._({
+  OpenCashRegisterProvider._({
     required OpenCashRegisterFamily super.from,
     required String super.argument,
   }) : super(
@@ -88,7 +88,7 @@ String _$openCashRegisterHash() => r'2fa11663ebef073572c84f2eccbe2a83e815735a';
 
 final class OpenCashRegisterFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<CashRegisterSessionView?>, String> {
-  const OpenCashRegisterFamily._()
+  OpenCashRegisterFamily._()
     : super(
         retry: null,
         name: r'openCashRegisterProvider',
@@ -112,14 +112,14 @@ final class OpenCashRegisterFamily extends $Family
 /// Open, close, and history for the venue register.
 
 @ProviderFor(CashRegisterViewModel)
-const cashRegisterViewModelProvider = CashRegisterViewModelFamily._();
+final cashRegisterViewModelProvider = CashRegisterViewModelFamily._();
 
 /// Open, close, and history for the venue register.
 final class CashRegisterViewModelProvider
     extends
         $AsyncNotifierProvider<CashRegisterViewModel, CashRegisterScreenState> {
   /// Open, close, and history for the venue register.
-  const CashRegisterViewModelProvider._({
+  CashRegisterViewModelProvider._({
     required CashRegisterViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -156,7 +156,7 @@ final class CashRegisterViewModelProvider
 }
 
 String _$cashRegisterViewModelHash() =>
-    r'5a6f8f354bb47eb2706e8c01e1f236370e709a24';
+    r'3a6a5f6881d9808b44b4b003f63a5215090af699';
 
 /// Open, close, and history for the venue register.
 
@@ -169,7 +169,7 @@ final class CashRegisterViewModelFamily extends $Family
           FutureOr<CashRegisterScreenState>,
           String
         > {
-  const CashRegisterViewModelFamily._()
+  CashRegisterViewModelFamily._()
     : super(
         retry: null,
         name: r'cashRegisterViewModelProvider',
@@ -197,8 +197,7 @@ abstract class _$CashRegisterViewModel
   FutureOr<CashRegisterScreenState> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -216,6 +215,6 @@ abstract class _$CashRegisterViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

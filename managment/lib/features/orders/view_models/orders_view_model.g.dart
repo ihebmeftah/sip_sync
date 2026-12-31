@@ -10,11 +10,11 @@ part of 'orders_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(OrdersViewModel)
-const ordersViewModelProvider = OrdersViewModelFamily._();
+final ordersViewModelProvider = OrdersViewModelFamily._();
 
 final class OrdersViewModelProvider
     extends $AsyncNotifierProvider<OrdersViewModel, OrderBoardState> {
-  const OrdersViewModelProvider._({
+  OrdersViewModelProvider._({
     required OrdersViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -61,7 +61,7 @@ final class OrdersViewModelFamily extends $Family
           FutureOr<OrderBoardState>,
           String
         > {
-  const OrdersViewModelFamily._()
+  OrdersViewModelFamily._()
     : super(
         retry: null,
         name: r'ordersViewModelProvider',
@@ -84,8 +84,7 @@ abstract class _$OrdersViewModel extends $AsyncNotifier<OrderBoardState> {
   FutureOr<OrderBoardState> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<OrderBoardState>, OrderBoardState>;
     final element =
         ref.element
@@ -95,6 +94,6 @@ abstract class _$OrdersViewModel extends $AsyncNotifier<OrderBoardState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

@@ -12,7 +12,7 @@ part of 'notification_inbox_view_model.dart';
 /// raises [NotificationInboxState.unread] for the badge.
 
 @ProviderFor(NotificationInbox)
-const notificationInboxProvider = NotificationInboxProvider._();
+final notificationInboxProvider = NotificationInboxProvider._();
 
 /// The signed-in customer's alerts. A live stream inserts new rows and
 /// raises [NotificationInboxState.unread] for the badge.
@@ -20,7 +20,7 @@ final class NotificationInboxProvider
     extends $AsyncNotifierProvider<NotificationInbox, NotificationInboxState> {
   /// The signed-in customer's alerts. A live stream inserts new rows and
   /// raises [NotificationInboxState.unread] for the badge.
-  const NotificationInboxProvider._()
+  NotificationInboxProvider._()
     : super(
         from: null,
         argument: null,
@@ -49,8 +49,7 @@ abstract class _$NotificationInbox
   FutureOr<NotificationInboxState> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<NotificationInboxState>, NotificationInboxState>;
@@ -65,6 +64,6 @@ abstract class _$NotificationInbox
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

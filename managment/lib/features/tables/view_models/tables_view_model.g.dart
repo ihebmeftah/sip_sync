@@ -10,11 +10,11 @@ part of 'tables_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(TablesViewModel)
-const tablesViewModelProvider = TablesViewModelFamily._();
+final tablesViewModelProvider = TablesViewModelFamily._();
 
 final class TablesViewModelProvider
     extends $AsyncNotifierProvider<TablesViewModel, List<VenueTableView>> {
-  const TablesViewModelProvider._({
+  TablesViewModelProvider._({
     required TablesViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -61,7 +61,7 @@ final class TablesViewModelFamily extends $Family
           FutureOr<List<VenueTableView>>,
           String
         > {
-  const TablesViewModelFamily._()
+  TablesViewModelFamily._()
     : super(
         retry: null,
         name: r'tablesViewModelProvider',
@@ -84,8 +84,7 @@ abstract class _$TablesViewModel extends $AsyncNotifier<List<VenueTableView>> {
   FutureOr<List<VenueTableView>> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<AsyncValue<List<VenueTableView>>, List<VenueTableView>>;
@@ -100,6 +99,6 @@ abstract class _$TablesViewModel extends $AsyncNotifier<List<VenueTableView>> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

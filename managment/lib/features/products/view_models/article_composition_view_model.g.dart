@@ -10,7 +10,7 @@ part of 'article_composition_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(ArticleCompositionViewModel)
-const articleCompositionViewModelProvider =
+final articleCompositionViewModelProvider =
     ArticleCompositionViewModelFamily._();
 
 final class ArticleCompositionViewModelProvider
@@ -19,7 +19,7 @@ final class ArticleCompositionViewModelProvider
           ArticleCompositionViewModel,
           List<ArticleCompositionView>
         > {
-  const ArticleCompositionViewModelProvider._({
+  ArticleCompositionViewModelProvider._({
     required ArticleCompositionViewModelFamily super.from,
     required ({String buildingId, String articleId}) super.argument,
   }) : super(
@@ -68,7 +68,7 @@ final class ArticleCompositionViewModelFamily extends $Family
           FutureOr<List<ArticleCompositionView>>,
           ({String buildingId, String articleId})
         > {
-  const ArticleCompositionViewModelFamily._()
+  ArticleCompositionViewModelFamily._()
     : super(
         retry: null,
         name: r'articleCompositionViewModelProvider',
@@ -101,11 +101,7 @@ abstract class _$ArticleCompositionViewModel
   });
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(
-      buildingId: _$args.buildingId,
-      articleId: _$args.articleId,
-    );
+  WhenComplete runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -123,6 +119,9 @@ abstract class _$ArticleCompositionViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(
+      ref,
+      () => build(buildingId: _$args.buildingId, articleId: _$args.articleId),
+    );
   }
 }

@@ -11,13 +11,13 @@ part of 'order_cart_view_model.dart';
 /// Dishes selected for one venue. Survives the scan screen.
 
 @ProviderFor(OrderCart)
-const orderCartProvider = OrderCartFamily._();
+final orderCartProvider = OrderCartFamily._();
 
 /// Dishes selected for one venue. Survives the scan screen.
 final class OrderCartProvider
     extends $NotifierProvider<OrderCart, List<CartLine>> {
   /// Dishes selected for one venue. Survives the scan screen.
-  const OrderCartProvider._({
+  OrderCartProvider._({
     required OrderCartFamily super.from,
     required String super.argument,
   }) : super(
@@ -74,7 +74,7 @@ final class OrderCartFamily extends $Family
           List<CartLine>,
           String
         > {
-  const OrderCartFamily._()
+  OrderCartFamily._()
     : super(
         retry: null,
         name: r'orderCartProvider',
@@ -101,8 +101,7 @@ abstract class _$OrderCart extends $Notifier<List<CartLine>> {
   List<CartLine> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<List<CartLine>, List<CartLine>>;
     final element =
         ref.element
@@ -112,6 +111,6 @@ abstract class _$OrderCart extends $Notifier<List<CartLine>> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

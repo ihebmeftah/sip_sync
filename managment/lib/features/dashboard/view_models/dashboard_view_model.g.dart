@@ -14,7 +14,7 @@ part of 'dashboard_view_model.dart';
 /// A new visit loads fresh counts; pull to refresh does the same while the screen stays open.
 
 @ProviderFor(DashboardViewModel)
-const dashboardViewModelProvider = DashboardViewModelFamily._();
+final dashboardViewModelProvider = DashboardViewModelFamily._();
 
 /// Today's house counts for one building.
 ///
@@ -26,7 +26,7 @@ final class DashboardViewModelProvider
   ///
   /// The local calendar day is sent as UTC midnight, matching the reservation list.
   /// A new visit loads fresh counts; pull to refresh does the same while the screen stays open.
-  const DashboardViewModelProvider._({
+  DashboardViewModelProvider._({
     required DashboardViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -63,7 +63,7 @@ final class DashboardViewModelProvider
 }
 
 String _$dashboardViewModelHash() =>
-    r'30bf648b3aad8f399011050c4860b9ef58d1e028';
+    r'c3aeec75dd6b9a34dcf2ed5fc2aa0ffd1eeadb83';
 
 /// Today's house counts for one building.
 ///
@@ -79,7 +79,7 @@ final class DashboardViewModelFamily extends $Family
           FutureOr<DashboardSummary>,
           String
         > {
-  const DashboardViewModelFamily._()
+  DashboardViewModelFamily._()
     : super(
         retry: null,
         name: r'dashboardViewModelProvider',
@@ -112,8 +112,7 @@ abstract class _$DashboardViewModel extends $AsyncNotifier<DashboardSummary> {
   FutureOr<DashboardSummary> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<DashboardSummary>, DashboardSummary>;
     final element =
@@ -124,6 +123,6 @@ abstract class _$DashboardViewModel extends $AsyncNotifier<DashboardSummary> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

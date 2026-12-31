@@ -11,13 +11,13 @@ part of 'seated_table_view_model.dart';
 /// Session seat. Cleared when the app process restarts.
 
 @ProviderFor(SeatedTable)
-const seatedTableProvider = SeatedTableProvider._();
+final seatedTableProvider = SeatedTableProvider._();
 
 /// Session seat. Cleared when the app process restarts.
 final class SeatedTableProvider
     extends $NotifierProvider<SeatedTable, SeatedTableNotice?> {
   /// Session seat. Cleared when the app process restarts.
-  const SeatedTableProvider._()
+  SeatedTableProvider._()
     : super(
         from: null,
         argument: null,
@@ -52,8 +52,7 @@ abstract class _$SeatedTable extends $Notifier<SeatedTableNotice?> {
   SeatedTableNotice? build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<SeatedTableNotice?, SeatedTableNotice?>;
     final element =
         ref.element
@@ -63,6 +62,6 @@ abstract class _$SeatedTable extends $Notifier<SeatedTableNotice?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

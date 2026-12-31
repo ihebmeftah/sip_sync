@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -93,9 +93,8 @@ class AccessProfilesListView extends ConsumerWidget {
                       TextButton(
                         onPressed: () => ref
                             .read(
-                              accessProfilesViewModelProvider(
-                                buildingId,
-                              ).notifier,
+                              accessProfilesViewModelProvider(buildingId)
+                                  .notifier,
                             )
                             .refresh(),
                         child: Text(l10n.retry),
@@ -140,16 +139,14 @@ class AccessProfilesListView extends ConsumerWidget {
                           offset: page.offset,
                           onPrevious: () => ref
                               .read(
-                                accessProfilesViewModelProvider(
-                                  buildingId,
-                                ).notifier,
+                                accessProfilesViewModelProvider(buildingId)
+                                    .notifier,
                               )
                               .previousPage(),
                           onNext: () => ref
                               .read(
-                                accessProfilesViewModelProvider(
-                                  buildingId,
-                                ).notifier,
+                                accessProfilesViewModelProvider(buildingId)
+                                    .notifier,
                               )
                               .nextPage(),
                         ),

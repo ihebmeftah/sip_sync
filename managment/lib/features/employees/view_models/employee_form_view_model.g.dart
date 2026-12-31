@@ -10,11 +10,11 @@ part of 'employee_form_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(EmployeeFormViewModel)
-const employeeFormViewModelProvider = EmployeeFormViewModelFamily._();
+final employeeFormViewModelProvider = EmployeeFormViewModelFamily._();
 
 final class EmployeeFormViewModelProvider
     extends $NotifierProvider<EmployeeFormViewModel, EmployeeFormState> {
-  const EmployeeFormViewModelProvider._({
+  EmployeeFormViewModelProvider._({
     required EmployeeFormViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -70,7 +70,7 @@ final class EmployeeFormViewModelFamily extends $Family
           EmployeeFormState,
           String
         > {
-  const EmployeeFormViewModelFamily._()
+  EmployeeFormViewModelFamily._()
     : super(
         retry: null,
         name: r'employeeFormViewModelProvider',
@@ -93,8 +93,7 @@ abstract class _$EmployeeFormViewModel extends $Notifier<EmployeeFormState> {
   EmployeeFormState build(String employeeId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<EmployeeFormState, EmployeeFormState>;
     final element =
         ref.element
@@ -104,6 +103,6 @@ abstract class _$EmployeeFormViewModel extends $Notifier<EmployeeFormState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

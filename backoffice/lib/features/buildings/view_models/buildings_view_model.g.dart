@@ -11,13 +11,13 @@ part of 'buildings_view_model.dart';
 /// Platform building list for the backoffice console.
 
 @ProviderFor(BuildingsViewModel)
-const buildingsViewModelProvider = BuildingsViewModelProvider._();
+final buildingsViewModelProvider = BuildingsViewModelProvider._();
 
 /// Platform building list for the backoffice console.
 final class BuildingsViewModelProvider
     extends $AsyncNotifierProvider<BuildingsViewModel, AdminBuildingPage> {
   /// Platform building list for the backoffice console.
-  const BuildingsViewModelProvider._()
+  BuildingsViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -45,8 +45,7 @@ abstract class _$BuildingsViewModel extends $AsyncNotifier<AdminBuildingPage> {
   FutureOr<AdminBuildingPage> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<AdminBuildingPage>, AdminBuildingPage>;
     final element =
@@ -57,6 +56,6 @@ abstract class _$BuildingsViewModel extends $AsyncNotifier<AdminBuildingPage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

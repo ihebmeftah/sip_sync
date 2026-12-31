@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -173,9 +172,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
         ),
       ),
@@ -223,9 +220,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
           ],
         ),
       ),
@@ -283,9 +278,7 @@ Widget _app(GoRouter router) {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ],
     ),
   );
@@ -324,8 +317,7 @@ class _Repo extends CustomerDiscoveryRepository {
         id: buildingId,
         name: 'House Menu',
         type: 'cafe',
-        address:
-            '1 Rue de la Paix, a long street name that should stay on two lines',
+        address: '1 Rue de la Paix, a long street name that should stay on two lines',
         latitude: 36.8,
         longitude: 10.18,
         openingMinutes: 480,
@@ -409,8 +401,7 @@ class _Repo extends CustomerDiscoveryRepository {
                         ),
                         categoryName: '0$n Course',
                         name: 'Plate $n-$dish',
-                        description:
-                            'A longer description for the dish that sits on two lines',
+                        description: 'A longer description for the dish that sits on two lines',
                         price: 12.5,
                         ingredientNames: const [],
                         outOfStockIngredientNames: const [],

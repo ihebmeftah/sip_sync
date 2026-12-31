@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -178,9 +178,8 @@ class AppErrorBanner extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Text(
             message,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: scheme.error),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: scheme.error),
           ),
         ),
       ),

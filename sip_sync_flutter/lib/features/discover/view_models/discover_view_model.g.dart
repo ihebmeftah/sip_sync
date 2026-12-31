@@ -11,13 +11,13 @@ part of 'discover_view_model.dart';
 /// Nearby venues for the signed-in customer: place, list or map, and distance.
 
 @ProviderFor(DiscoverViewModel)
-const discoverViewModelProvider = DiscoverViewModelProvider._();
+final discoverViewModelProvider = DiscoverViewModelProvider._();
 
 /// Nearby venues for the signed-in customer: place, list or map, and distance.
 final class DiscoverViewModelProvider
     extends $NotifierProvider<DiscoverViewModel, DiscoverState> {
   /// Nearby venues for the signed-in customer: place, list or map, and distance.
-  const DiscoverViewModelProvider._()
+  DiscoverViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -52,8 +52,7 @@ abstract class _$DiscoverViewModel extends $Notifier<DiscoverState> {
   DiscoverState build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<DiscoverState, DiscoverState>;
     final element =
         ref.element
@@ -63,6 +62,6 @@ abstract class _$DiscoverViewModel extends $Notifier<DiscoverState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

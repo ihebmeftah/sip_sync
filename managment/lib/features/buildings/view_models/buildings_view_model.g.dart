@@ -10,11 +10,11 @@ part of 'buildings_view_model.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(BuildingsViewModel)
-const buildingsViewModelProvider = BuildingsViewModelProvider._();
+final buildingsViewModelProvider = BuildingsViewModelProvider._();
 
 final class BuildingsViewModelProvider
     extends $AsyncNotifierProvider<BuildingsViewModel, BuildingPage> {
-  const BuildingsViewModelProvider._()
+  BuildingsViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -40,8 +40,7 @@ abstract class _$BuildingsViewModel extends $AsyncNotifier<BuildingPage> {
   FutureOr<BuildingPage> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<BuildingPage>, BuildingPage>;
     final element =
         ref.element
@@ -51,16 +50,16 @@ abstract class _$BuildingsViewModel extends $AsyncNotifier<BuildingPage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
 
 @ProviderFor(BuildingFormViewModel)
-const buildingFormViewModelProvider = BuildingFormViewModelFamily._();
+final buildingFormViewModelProvider = BuildingFormViewModelFamily._();
 
 final class BuildingFormViewModelProvider
     extends $AsyncNotifierProvider<BuildingFormViewModel, BuildingView?> {
-  const BuildingFormViewModelProvider._({
+  BuildingFormViewModelProvider._({
     required BuildingFormViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -108,7 +107,7 @@ final class BuildingFormViewModelFamily extends $Family
           FutureOr<BuildingView?>,
           String
         > {
-  const BuildingFormViewModelFamily._()
+  BuildingFormViewModelFamily._()
     : super(
         retry: null,
         name: r'buildingFormViewModelProvider',
@@ -131,8 +130,7 @@ abstract class _$BuildingFormViewModel extends $AsyncNotifier<BuildingView?> {
   FutureOr<BuildingView?> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<BuildingView?>, BuildingView?>;
     final element =
         ref.element
@@ -142,6 +140,6 @@ abstract class _$BuildingFormViewModel extends $AsyncNotifier<BuildingView?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

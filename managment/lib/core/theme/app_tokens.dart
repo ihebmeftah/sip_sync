@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared ops hues: olive leaf, warm sand, clay. Light and dark only change value.
 abstract final class AppColors {

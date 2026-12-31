@@ -11,13 +11,13 @@ part of 'stats_view_model.dart';
 /// Platform totals for the stats screen.
 
 @ProviderFor(StatsViewModel)
-const statsViewModelProvider = StatsViewModelProvider._();
+final statsViewModelProvider = StatsViewModelProvider._();
 
 /// Platform totals for the stats screen.
 final class StatsViewModelProvider
     extends $AsyncNotifierProvider<StatsViewModel, PlatformStats> {
   /// Platform totals for the stats screen.
-  const StatsViewModelProvider._()
+  StatsViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -44,8 +44,7 @@ abstract class _$StatsViewModel extends $AsyncNotifier<PlatformStats> {
   FutureOr<PlatformStats> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<PlatformStats>, PlatformStats>;
     final element =
         ref.element
@@ -55,6 +54,6 @@ abstract class _$StatsViewModel extends $AsyncNotifier<PlatformStats> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

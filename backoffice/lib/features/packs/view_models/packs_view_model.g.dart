@@ -11,13 +11,13 @@ part of 'packs_view_model.dart';
 /// Pack catalog plus create, update, and delete.
 
 @ProviderFor(PacksViewModel)
-const packsViewModelProvider = PacksViewModelProvider._();
+final packsViewModelProvider = PacksViewModelProvider._();
 
 /// Pack catalog plus create, update, and delete.
 final class PacksViewModelProvider
     extends $AsyncNotifierProvider<PacksViewModel, PackPage> {
   /// Pack catalog plus create, update, and delete.
-  const PacksViewModelProvider._()
+  PacksViewModelProvider._()
     : super(
         from: null,
         argument: null,
@@ -44,8 +44,7 @@ abstract class _$PacksViewModel extends $AsyncNotifier<PackPage> {
   FutureOr<PackPage> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<PackPage>, PackPage>;
     final element =
         ref.element
@@ -55,6 +54,6 @@ abstract class _$PacksViewModel extends $AsyncNotifier<PackPage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

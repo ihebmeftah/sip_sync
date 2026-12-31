@@ -10,11 +10,11 @@ part of 'app_providers.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(client)
-const clientProvider = ClientProvider._();
+final clientProvider = ClientProvider._();
 
 final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
     with $Provider<Client> {
-  const ClientProvider._()
+  ClientProvider._()
     : super(
         from: null,
         argument: null,
@@ -50,7 +50,7 @@ final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
 String _$clientHash() => r'cd1ac107ee15d79c82574cd6d6680bc53670e85b';
 
 @ProviderFor(superAdminAuthRepository)
-const superAdminAuthRepositoryProvider = SuperAdminAuthRepositoryProvider._();
+final superAdminAuthRepositoryProvider = SuperAdminAuthRepositoryProvider._();
 
 final class SuperAdminAuthRepositoryProvider
     extends
@@ -60,7 +60,7 @@ final class SuperAdminAuthRepositoryProvider
           SuperAdminAuthRepository
         >
     with $Provider<SuperAdminAuthRepository> {
-  const SuperAdminAuthRepositoryProvider._()
+  SuperAdminAuthRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -98,7 +98,7 @@ String _$superAdminAuthRepositoryHash() =>
     r'6a6c34fa9c369e87109c0c64cc0bad037701f1e3';
 
 @ProviderFor(adminBuildingRepository)
-const adminBuildingRepositoryProvider = AdminBuildingRepositoryProvider._();
+final adminBuildingRepositoryProvider = AdminBuildingRepositoryProvider._();
 
 final class AdminBuildingRepositoryProvider
     extends
@@ -108,7 +108,7 @@ final class AdminBuildingRepositoryProvider
           AdminBuildingRepository
         >
     with $Provider<AdminBuildingRepository> {
-  const AdminBuildingRepositoryProvider._()
+  AdminBuildingRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -146,7 +146,7 @@ String _$adminBuildingRepositoryHash() =>
     r'13875e9c445c18029e13d8e023a2b7618296d820';
 
 @ProviderFor(platformDirectoryRepository)
-const platformDirectoryRepositoryProvider =
+final platformDirectoryRepositoryProvider =
     PlatformDirectoryRepositoryProvider._();
 
 final class PlatformDirectoryRepositoryProvider
@@ -157,7 +157,7 @@ final class PlatformDirectoryRepositoryProvider
           PlatformDirectoryRepository
         >
     with $Provider<PlatformDirectoryRepository> {
-  const PlatformDirectoryRepositoryProvider._()
+  PlatformDirectoryRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -195,12 +195,12 @@ String _$platformDirectoryRepositoryHash() =>
     r'a1ca71ac1820ddcc8362858615657eb2052cb7a7';
 
 @ProviderFor(packRepository)
-const packRepositoryProvider = PackRepositoryProvider._();
+final packRepositoryProvider = PackRepositoryProvider._();
 
 final class PackRepositoryProvider
     extends $FunctionalProvider<PackRepository, PackRepository, PackRepository>
     with $Provider<PackRepository> {
-  const PackRepositoryProvider._()
+  PackRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -236,7 +236,7 @@ final class PackRepositoryProvider
 String _$packRepositoryHash() => r'd401f121657f67a0d50be9ec7cd41401962dc635';
 
 @ProviderFor(platformStatsRepository)
-const platformStatsRepositoryProvider = PlatformStatsRepositoryProvider._();
+final platformStatsRepositoryProvider = PlatformStatsRepositoryProvider._();
 
 final class PlatformStatsRepositoryProvider
     extends
@@ -246,7 +246,7 @@ final class PlatformStatsRepositoryProvider
           PlatformStatsRepository
         >
     with $Provider<PlatformStatsRepository> {
-  const PlatformStatsRepositoryProvider._()
+  PlatformStatsRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -284,13 +284,13 @@ String _$platformStatsRepositoryHash() =>
     r'c8f452a5910b55198a468904ca62b6f1868faa38';
 
 @ProviderFor(appSessionStore)
-const appSessionStoreProvider = AppSessionStoreProvider._();
+final appSessionStoreProvider = AppSessionStoreProvider._();
 
 final class AppSessionStoreProvider
     extends
         $FunctionalProvider<AppSessionStore, AppSessionStore, AppSessionStore>
     with $Provider<AppSessionStore> {
-  const AppSessionStoreProvider._()
+  AppSessionStoreProvider._()
     : super(
         from: null,
         argument: null,

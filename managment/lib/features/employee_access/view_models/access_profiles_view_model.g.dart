@@ -11,7 +11,7 @@ part of 'access_profiles_view_model.dart';
 /// Every access profile, for the employee form and the edit screen.
 
 @ProviderFor(accessCatalog)
-const accessCatalogProvider = AccessCatalogFamily._();
+final accessCatalogProvider = AccessCatalogFamily._();
 
 /// Every access profile, for the employee form and the edit screen.
 
@@ -26,7 +26,7 @@ final class AccessCatalogProvider
         $FutureModifier<List<EmployeeAccessView>>,
         $FutureProvider<List<EmployeeAccessView>> {
   /// Every access profile, for the employee form and the edit screen.
-  const AccessCatalogProvider._({
+  AccessCatalogProvider._({
     required AccessCatalogFamily super.from,
     required String super.argument,
   }) : super(
@@ -76,7 +76,7 @@ String _$accessCatalogHash() => r'b4892b0be941196677cae6a3560704997f25604c';
 
 final class AccessCatalogFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<EmployeeAccessView>>, String> {
-  const AccessCatalogFamily._()
+  AccessCatalogFamily._()
     : super(
         retry: null,
         name: r'accessCatalogProvider',
@@ -95,12 +95,12 @@ final class AccessCatalogFamily extends $Family
 }
 
 @ProviderFor(AccessProfilesViewModel)
-const accessProfilesViewModelProvider = AccessProfilesViewModelFamily._();
+final accessProfilesViewModelProvider = AccessProfilesViewModelFamily._();
 
 final class AccessProfilesViewModelProvider
     extends
         $AsyncNotifierProvider<AccessProfilesViewModel, EmployeeAccessPage> {
-  const AccessProfilesViewModelProvider._({
+  AccessProfilesViewModelProvider._({
     required AccessProfilesViewModelFamily super.from,
     required String super.argument,
   }) : super(
@@ -149,7 +149,7 @@ final class AccessProfilesViewModelFamily extends $Family
           FutureOr<EmployeeAccessPage>,
           String
         > {
-  const AccessProfilesViewModelFamily._()
+  AccessProfilesViewModelFamily._()
     : super(
         retry: null,
         name: r'accessProfilesViewModelProvider',
@@ -173,8 +173,7 @@ abstract class _$AccessProfilesViewModel
   FutureOr<EmployeeAccessPage> build(String buildingId);
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build(_$args);
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<EmployeeAccessPage>, EmployeeAccessPage>;
     final element =
@@ -185,6 +184,6 @@ abstract class _$AccessProfilesViewModel
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

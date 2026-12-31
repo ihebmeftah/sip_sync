@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
@@ -30,8 +30,8 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
   @override
   void initState() {
     super.initState();
-    final articlesAlive = ref.exists(
-      articlesViewModelProvider(widget.buildingId),
+    final articlesAlive = ref.read(
+      articlesViewModelProvider(widget.buildingId).exists,
     );
     refreshCachedListOnAppear(
       this,
@@ -149,9 +149,8 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
                     TextButton(
                       onPressed: () => ref
                           .read(
-                            articlesViewModelProvider(
-                              widget.buildingId,
-                            ).notifier,
+                            articlesViewModelProvider(widget.buildingId)
+                                .notifier,
                           )
                           .refresh(),
                       child: Text(l10n.retry),

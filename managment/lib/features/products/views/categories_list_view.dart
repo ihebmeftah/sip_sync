@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
@@ -30,8 +30,8 @@ class _CategoriesListViewState extends ConsumerState<CategoriesListView> {
     super.initState();
     refreshCachedListOnAppear(
       this,
-      providerAlreadyAlive: ref.exists(
-        categoriesViewModelProvider(widget.buildingId),
+      providerAlreadyAlive: ref.read(
+        categoriesViewModelProvider(widget.buildingId).exists,
       ),
       refresh: () => ref
           .read(categoriesViewModelProvider(widget.buildingId).notifier)
@@ -105,9 +105,8 @@ class _CategoriesListViewState extends ConsumerState<CategoriesListView> {
                     TextButton(
                       onPressed: () => ref
                           .read(
-                            categoriesViewModelProvider(
-                              widget.buildingId,
-                            ).notifier,
+                            categoriesViewModelProvider(widget.buildingId)
+                                .notifier,
                           )
                           .refresh(),
                       child: Text(l10n.retry),
@@ -162,16 +161,14 @@ class _CategoriesListViewState extends ConsumerState<CategoriesListView> {
                         offset: page.offset,
                         onPrevious: () => ref
                             .read(
-                              categoriesViewModelProvider(
-                                widget.buildingId,
-                              ).notifier,
+                              categoriesViewModelProvider(widget.buildingId)
+                                  .notifier,
                             )
                             .previousPage(),
                         onNext: () => ref
                             .read(
-                              categoriesViewModelProvider(
-                                widget.buildingId,
-                              ).notifier,
+                              categoriesViewModelProvider(widget.buildingId)
+                                  .notifier,
                             )
                             .nextPage(),
                       ),

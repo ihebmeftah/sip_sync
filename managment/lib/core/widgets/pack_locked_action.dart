@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../theme/app_tokens.dart';
@@ -31,10 +31,8 @@ class PackUpgradeChip extends StatelessWidget {
         ),
         child: Text(
           l10n.packUpgrade,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: scheme.onTertiary,
-            fontWeight: FontWeight.w700,
-          ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: scheme.onTertiary, fontWeight: FontWeight.w700),
         ),
       ),
     );

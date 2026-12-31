@@ -10,11 +10,11 @@ part of 'app_providers.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(client)
-const clientProvider = ClientProvider._();
+final clientProvider = ClientProvider._();
 
 final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
     with $Provider<Client> {
-  const ClientProvider._()
+  ClientProvider._()
     : super(
         from: null,
         argument: null,
@@ -50,7 +50,7 @@ final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
 String _$clientHash() => r'cd1ac107ee15d79c82574cd6d6680bc53670e85b';
 
 @ProviderFor(ownerAuthRepository)
-const ownerAuthRepositoryProvider = OwnerAuthRepositoryProvider._();
+final ownerAuthRepositoryProvider = OwnerAuthRepositoryProvider._();
 
 final class OwnerAuthRepositoryProvider
     extends
@@ -60,7 +60,7 @@ final class OwnerAuthRepositoryProvider
           OwnerAuthRepository
         >
     with $Provider<OwnerAuthRepository> {
-  const OwnerAuthRepositoryProvider._()
+  OwnerAuthRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -98,7 +98,7 @@ String _$ownerAuthRepositoryHash() =>
     r'0512ee2aec5e3e8d0e742f61f90bce5f7a05c568';
 
 @ProviderFor(buildingRepository)
-const buildingRepositoryProvider = BuildingRepositoryProvider._();
+final buildingRepositoryProvider = BuildingRepositoryProvider._();
 
 final class BuildingRepositoryProvider
     extends
@@ -108,7 +108,7 @@ final class BuildingRepositoryProvider
           BuildingRepository
         >
     with $Provider<BuildingRepository> {
-  const BuildingRepositoryProvider._()
+  BuildingRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -146,7 +146,7 @@ String _$buildingRepositoryHash() =>
     r'6c7f41e1ecb66a8ddd889faec57caa201f470381';
 
 @ProviderFor(dashboardRepository)
-const dashboardRepositoryProvider = DashboardRepositoryProvider._();
+final dashboardRepositoryProvider = DashboardRepositoryProvider._();
 
 final class DashboardRepositoryProvider
     extends
@@ -156,7 +156,7 @@ final class DashboardRepositoryProvider
           DashboardRepository
         >
     with $Provider<DashboardRepository> {
-  const DashboardRepositoryProvider._()
+  DashboardRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -194,7 +194,7 @@ String _$dashboardRepositoryHash() =>
     r'c729569633960b9a3a4df6c6e9fa611805a9e665';
 
 @ProviderFor(cashRegisterRepository)
-const cashRegisterRepositoryProvider = CashRegisterRepositoryProvider._();
+final cashRegisterRepositoryProvider = CashRegisterRepositoryProvider._();
 
 final class CashRegisterRepositoryProvider
     extends
@@ -204,7 +204,7 @@ final class CashRegisterRepositoryProvider
           CashRegisterRepository
         >
     with $Provider<CashRegisterRepository> {
-  const CashRegisterRepositoryProvider._()
+  CashRegisterRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -242,7 +242,7 @@ String _$cashRegisterRepositoryHash() =>
     r'bd398afc7764dcc6affee60c077c6e10e4ee36da';
 
 @ProviderFor(employeeRepository)
-const employeeRepositoryProvider = EmployeeRepositoryProvider._();
+final employeeRepositoryProvider = EmployeeRepositoryProvider._();
 
 final class EmployeeRepositoryProvider
     extends
@@ -252,7 +252,7 @@ final class EmployeeRepositoryProvider
           EmployeeRepository
         >
     with $Provider<EmployeeRepository> {
-  const EmployeeRepositoryProvider._()
+  EmployeeRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -290,7 +290,7 @@ String _$employeeRepositoryHash() =>
     r'ef1b4c01ecac48242df944ddc03227ef80daaa19';
 
 @ProviderFor(employeeAccessRepository)
-const employeeAccessRepositoryProvider = EmployeeAccessRepositoryProvider._();
+final employeeAccessRepositoryProvider = EmployeeAccessRepositoryProvider._();
 
 final class EmployeeAccessRepositoryProvider
     extends
@@ -300,7 +300,7 @@ final class EmployeeAccessRepositoryProvider
           EmployeeAccessRepository
         >
     with $Provider<EmployeeAccessRepository> {
-  const EmployeeAccessRepositoryProvider._()
+  EmployeeAccessRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -338,7 +338,7 @@ String _$employeeAccessRepositoryHash() =>
     r'867b2f16b8d4c47bf02b6d50af82210e30cbd34d';
 
 @ProviderFor(venueTableRepository)
-const venueTableRepositoryProvider = VenueTableRepositoryProvider._();
+final venueTableRepositoryProvider = VenueTableRepositoryProvider._();
 
 final class VenueTableRepositoryProvider
     extends
@@ -348,7 +348,7 @@ final class VenueTableRepositoryProvider
           VenueTableRepository
         >
     with $Provider<VenueTableRepository> {
-  const VenueTableRepositoryProvider._()
+  VenueTableRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -386,7 +386,7 @@ String _$venueTableRepositoryHash() =>
     r'635bd24db8db29d775ebefa6c97df4518167f91c';
 
 @ProviderFor(menuCategoryRepository)
-const menuCategoryRepositoryProvider = MenuCategoryRepositoryProvider._();
+final menuCategoryRepositoryProvider = MenuCategoryRepositoryProvider._();
 
 final class MenuCategoryRepositoryProvider
     extends
@@ -396,7 +396,7 @@ final class MenuCategoryRepositoryProvider
           MenuCategoryRepository
         >
     with $Provider<MenuCategoryRepository> {
-  const MenuCategoryRepositoryProvider._()
+  MenuCategoryRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -434,7 +434,7 @@ String _$menuCategoryRepositoryHash() =>
     r'eafd4c43edabf4098ead91cfbe2327a59d5f73cf';
 
 @ProviderFor(menuArticleRepository)
-const menuArticleRepositoryProvider = MenuArticleRepositoryProvider._();
+final menuArticleRepositoryProvider = MenuArticleRepositoryProvider._();
 
 final class MenuArticleRepositoryProvider
     extends
@@ -444,7 +444,7 @@ final class MenuArticleRepositoryProvider
           MenuArticleRepository
         >
     with $Provider<MenuArticleRepository> {
-  const MenuArticleRepositoryProvider._()
+  MenuArticleRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -482,7 +482,7 @@ String _$menuArticleRepositoryHash() =>
     r'823fabf37abaf733fff3533635409471602c822a';
 
 @ProviderFor(ingredientRepository)
-const ingredientRepositoryProvider = IngredientRepositoryProvider._();
+final ingredientRepositoryProvider = IngredientRepositoryProvider._();
 
 final class IngredientRepositoryProvider
     extends
@@ -492,7 +492,7 @@ final class IngredientRepositoryProvider
           IngredientRepository
         >
     with $Provider<IngredientRepository> {
-  const IngredientRepositoryProvider._()
+  IngredientRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -530,7 +530,7 @@ String _$ingredientRepositoryHash() =>
     r'82d1d21a9f5b09af39310d0b2b711556510012da';
 
 @ProviderFor(articleCompositionRepository)
-const articleCompositionRepositoryProvider =
+final articleCompositionRepositoryProvider =
     ArticleCompositionRepositoryProvider._();
 
 final class ArticleCompositionRepositoryProvider
@@ -541,7 +541,7 @@ final class ArticleCompositionRepositoryProvider
           ArticleCompositionRepository
         >
     with $Provider<ArticleCompositionRepository> {
-  const ArticleCompositionRepositoryProvider._()
+  ArticleCompositionRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -579,13 +579,13 @@ String _$articleCompositionRepositoryHash() =>
     r'2e6943f9bdf3ec55bd9926cee37728bdccfde15b';
 
 @ProviderFor(orderRepository)
-const orderRepositoryProvider = OrderRepositoryProvider._();
+final orderRepositoryProvider = OrderRepositoryProvider._();
 
 final class OrderRepositoryProvider
     extends
         $FunctionalProvider<OrderRepository, OrderRepository, OrderRepository>
     with $Provider<OrderRepository> {
-  const OrderRepositoryProvider._()
+  OrderRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -621,12 +621,12 @@ final class OrderRepositoryProvider
 String _$orderRepositoryHash() => r'123bae3919b9677cdc746da0f56d37ca35bdb5c1';
 
 @ProviderFor(packRepository)
-const packRepositoryProvider = PackRepositoryProvider._();
+final packRepositoryProvider = PackRepositoryProvider._();
 
 final class PackRepositoryProvider
     extends $FunctionalProvider<PackRepository, PackRepository, PackRepository>
     with $Provider<PackRepository> {
-  const PackRepositoryProvider._()
+  PackRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -662,7 +662,7 @@ final class PackRepositoryProvider
 String _$packRepositoryHash() => r'd401f121657f67a0d50be9ec7cd41401962dc635';
 
 @ProviderFor(reservationRepository)
-const reservationRepositoryProvider = ReservationRepositoryProvider._();
+final reservationRepositoryProvider = ReservationRepositoryProvider._();
 
 final class ReservationRepositoryProvider
     extends
@@ -672,7 +672,7 @@ final class ReservationRepositoryProvider
           ReservationRepository
         >
     with $Provider<ReservationRepository> {
-  const ReservationRepositoryProvider._()
+  ReservationRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -710,7 +710,7 @@ String _$reservationRepositoryHash() =>
     r'd4d1c69704e8443d2312c5ca9f90d1b933980c6e';
 
 @ProviderFor(notificationRepository)
-const notificationRepositoryProvider = NotificationRepositoryProvider._();
+final notificationRepositoryProvider = NotificationRepositoryProvider._();
 
 final class NotificationRepositoryProvider
     extends
@@ -720,7 +720,7 @@ final class NotificationRepositoryProvider
           NotificationRepository
         >
     with $Provider<NotificationRepository> {
-  const NotificationRepositoryProvider._()
+  NotificationRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -760,7 +760,7 @@ String _$notificationRepositoryHash() =>
 /// Enabled public plans. The owner compares them; support still changes the venue.
 
 @ProviderFor(publicPacks)
-const publicPacksProvider = PublicPacksProvider._();
+final publicPacksProvider = PublicPacksProvider._();
 
 /// Enabled public plans. The owner compares them; support still changes the venue.
 
@@ -775,7 +775,7 @@ final class PublicPacksProvider
         $FutureModifier<List<PackPublicView>>,
         $FutureProvider<List<PackPublicView>> {
   /// Enabled public plans. The owner compares them; support still changes the venue.
-  const PublicPacksProvider._()
+  PublicPacksProvider._()
     : super(
         from: null,
         argument: null,
@@ -804,13 +804,13 @@ final class PublicPacksProvider
 String _$publicPacksHash() => r'd45cabd355a19fee5aa456bd7d7fa5d853bd7b57';
 
 @ProviderFor(appSessionStore)
-const appSessionStoreProvider = AppSessionStoreProvider._();
+final appSessionStoreProvider = AppSessionStoreProvider._();
 
 final class AppSessionStoreProvider
     extends
         $FunctionalProvider<AppSessionStore, AppSessionStore, AppSessionStore>
     with $Provider<AppSessionStore> {
-  const AppSessionStoreProvider._()
+  AppSessionStoreProvider._()
     : super(
         from: null,
         argument: null,
@@ -846,11 +846,11 @@ final class AppSessionStoreProvider
 String _$appSessionStoreHash() => r'4119692888a986f5a2fb6225be75421170f4563d';
 
 @ProviderFor(BuildingSelection)
-const buildingSelectionProvider = BuildingSelectionProvider._();
+final buildingSelectionProvider = BuildingSelectionProvider._();
 
 final class BuildingSelectionProvider
     extends $NotifierProvider<BuildingSelection, BuildingView?> {
-  const BuildingSelectionProvider._()
+  BuildingSelectionProvider._()
     : super(
         from: null,
         argument: null,
@@ -883,8 +883,7 @@ abstract class _$BuildingSelection extends $Notifier<BuildingView?> {
   BuildingView? build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<BuildingView?, BuildingView?>;
     final element =
         ref.element
@@ -894,6 +893,6 @@ abstract class _$BuildingSelection extends $Notifier<BuildingView?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
