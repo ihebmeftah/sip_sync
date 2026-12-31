@@ -10,7 +10,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      VERSION: "4.0.4"
+      VERSION: "4.2.0"
       SERVERPOD_PASSWORD_database: "5yxgG0JfiwKysOpepCQU5Q--FxCFUUPQ"
       SERVERPOD_PASSWORD_redis: "KL1gEUGL1gyQo4eVRU73AupcxbOrHo-Z"
 
@@ -19,7 +19,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.44.4"
+          flutter-version: "3.50.4"
 
       - name: Start containers
         working-directory: sip_sync_server

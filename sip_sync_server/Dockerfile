@@ -2,7 +2,7 @@
 # docker build -f sip_sync_server/Dockerfile .
 
 # Build stage
-FROM dart:3.12.2 AS build
+FROM dart:3.14.4 AS build
 
 # Create a minimal workspace that preserves locked server dependency versions.
 WORKDIR /app
@@ -11,7 +11,7 @@ COPY sip_sync_server sip_sync_server
 RUN printf '%s\n' \
   'name: _' \
   'environment:' \
-  '  sdk: ^3.12.2' \
+  '  sdk: ^3.14.0' \
   'workspace:' \
   '  - sip_sync_server' \
   > pubspec.yaml

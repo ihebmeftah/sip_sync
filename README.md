@@ -67,7 +67,7 @@ The full write-up of every feature is the [docs index](Docs/README.md). Product 
 
 ### Requirements
 
-- [Flutter](https://docs.flutter.dev/get-started/install) 3.44 or newer, with Dart 3.12.2 or newer (`flutter --version`).
+- [Flutter](https://docs.flutter.dev/get-started/install) 3.50 or newer, with Dart 3.14 or newer (`flutter --version`).
 - The Serverpod CLI on your `PATH`:
 
 ```bash
