@@ -79,8 +79,8 @@ abstract class ReservationCreate
   ReservationCreate copyWith({
     _isc.UuidValue? buildingId,
     DateTime? startsAt,
-    DateTime? endsAt,
-    _isc.UuidValue? customerId,
+    DateTime? endsAt = const _isc.$UndefinedDateTime(),
+    _isc.UuidValue? customerId = const _isc.$UndefinedUuidValue(),
     String? guestName,
     String? guestPhone,
     double? paidAmount,
@@ -147,8 +147,8 @@ class _ReservationCreateImpl extends ReservationCreate {
   ReservationCreate copyWith({
     _isc.UuidValue? buildingId,
     DateTime? startsAt,
-    Object? endsAt = _Undefined,
-    Object? customerId = _Undefined,
+    DateTime? endsAt = const _isc.$UndefinedDateTime(),
+    _isc.UuidValue? customerId = const _isc.$UndefinedUuidValue(),
     Object? guestName = _Undefined,
     Object? guestPhone = _Undefined,
     double? paidAmount,
@@ -156,8 +156,10 @@ class _ReservationCreateImpl extends ReservationCreate {
     return ReservationCreate(
       buildingId: buildingId ?? this.buildingId,
       startsAt: startsAt ?? this.startsAt,
-      endsAt: endsAt is DateTime? ? endsAt : this.endsAt,
-      customerId: customerId is _isc.UuidValue? ? customerId : this.customerId,
+      endsAt: endsAt is _isc.UndefinedSentinel ? this.endsAt : endsAt,
+      customerId: customerId is _isc.UndefinedSentinel
+          ? this.customerId
+          : customerId,
       guestName: guestName is String? ? guestName : this.guestName,
       guestPhone: guestPhone is String? ? guestPhone : this.guestPhone,
       paidAmount: paidAmount ?? this.paidAmount,

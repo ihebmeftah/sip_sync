@@ -11,8 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../auth/entity/employee.dart' as _ie30fksv;
 import '../../auth/entity/owner.dart' as _i2wy11ca;
 import '../../buildings/dtos/strict_mode_step.dart' as _ik04yv2w;
@@ -390,9 +393,9 @@ abstract class Building
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   Building copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? ownerId,
-    _i2wy11ca.Owner? owner,
+    _i2wy11ca.Owner? owner = const _UndefinedBuilding$owner(),
     String? name,
     String? type,
     String? address,
@@ -418,20 +421,30 @@ abstract class Building
     bool? allowOutOfStockOrders,
     bool? cashRegisterEnabled,
     DateTime? createdAt,
-    List<_ie30fksv.Employee>? employees,
-    List<_i5dpfzds.EmployeeAccess>? accessProfiles,
-    List<_ilcfc7kr.VenueTable>? tables,
-    List<_illkjvef.MenuCategory>? menuCategories,
-    List<_is7gdyz6.MenuArticle>? menuArticles,
-    List<_ixki5cxr.Ingredient>? ingredients,
-    List<_iwamn8sj.VenueOrder>? orders,
-    List<_iq51mm5o.Reservation>? reservations,
-    List<_i8hg95n2.CashRegisterSession>? cashRegisterSessions,
-    List<_iq3bhcsv.BuildingPackAssignment>? packAssignments,
+    List<_ie30fksv.Employee>? employees =
+        const _is.$UndefinedList<_ie30fksv.Employee>(),
+    List<_i5dpfzds.EmployeeAccess>? accessProfiles =
+        const _is.$UndefinedList<_i5dpfzds.EmployeeAccess>(),
+    List<_ilcfc7kr.VenueTable>? tables =
+        const _is.$UndefinedList<_ilcfc7kr.VenueTable>(),
+    List<_illkjvef.MenuCategory>? menuCategories =
+        const _is.$UndefinedList<_illkjvef.MenuCategory>(),
+    List<_is7gdyz6.MenuArticle>? menuArticles =
+        const _is.$UndefinedList<_is7gdyz6.MenuArticle>(),
+    List<_ixki5cxr.Ingredient>? ingredients =
+        const _is.$UndefinedList<_ixki5cxr.Ingredient>(),
+    List<_iwamn8sj.VenueOrder>? orders =
+        const _is.$UndefinedList<_iwamn8sj.VenueOrder>(),
+    List<_iq51mm5o.Reservation>? reservations =
+        const _is.$UndefinedList<_iq51mm5o.Reservation>(),
+    List<_i8hg95n2.CashRegisterSession>? cashRegisterSessions =
+        const _is.$UndefinedList<_i8hg95n2.CashRegisterSession>(),
+    List<_iq3bhcsv.BuildingPackAssignment>? packAssignments =
+        const _is.$UndefinedList<_iq3bhcsv.BuildingPackAssignment>(),
     _is.UuidValue? packId,
-    _iqwmqtub.Pack? pack,
+    _iqwmqtub.Pack? pack = const _UndefinedBuilding$pack(),
     _iohcjejn.PackBillingPeriod? packBillingPeriod,
-    DateTime? packExpiresAt,
+    DateTime? packExpiresAt = const _is.$UndefinedDateTime(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -562,6 +575,16 @@ abstract class Building
 
 class _Undefined {}
 
+class _UndefinedBuilding$owner extends _is.UndefinedSentinel
+    implements _i2wy11ca.Owner {
+  const _UndefinedBuilding$owner();
+}
+
+class _UndefinedBuilding$pack extends _is.UndefinedSentinel
+    implements _iqwmqtub.Pack {
+  const _UndefinedBuilding$pack();
+}
+
 class _BuildingImpl extends Building {
   _BuildingImpl({
     _is.UuidValue? id,
@@ -656,9 +679,9 @@ class _BuildingImpl extends Building {
   @_is.useResult
   @override
   Building copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? ownerId,
-    Object? owner = _Undefined,
+    _i2wy11ca.Owner? owner = const _UndefinedBuilding$owner(),
     String? name,
     String? type,
     String? address,
@@ -684,25 +707,35 @@ class _BuildingImpl extends Building {
     bool? allowOutOfStockOrders,
     bool? cashRegisterEnabled,
     DateTime? createdAt,
-    Object? employees = _Undefined,
-    Object? accessProfiles = _Undefined,
-    Object? tables = _Undefined,
-    Object? menuCategories = _Undefined,
-    Object? menuArticles = _Undefined,
-    Object? ingredients = _Undefined,
-    Object? orders = _Undefined,
-    Object? reservations = _Undefined,
-    Object? cashRegisterSessions = _Undefined,
-    Object? packAssignments = _Undefined,
+    List<_ie30fksv.Employee>? employees =
+        const _is.$UndefinedList<_ie30fksv.Employee>(),
+    List<_i5dpfzds.EmployeeAccess>? accessProfiles =
+        const _is.$UndefinedList<_i5dpfzds.EmployeeAccess>(),
+    List<_ilcfc7kr.VenueTable>? tables =
+        const _is.$UndefinedList<_ilcfc7kr.VenueTable>(),
+    List<_illkjvef.MenuCategory>? menuCategories =
+        const _is.$UndefinedList<_illkjvef.MenuCategory>(),
+    List<_is7gdyz6.MenuArticle>? menuArticles =
+        const _is.$UndefinedList<_is7gdyz6.MenuArticle>(),
+    List<_ixki5cxr.Ingredient>? ingredients =
+        const _is.$UndefinedList<_ixki5cxr.Ingredient>(),
+    List<_iwamn8sj.VenueOrder>? orders =
+        const _is.$UndefinedList<_iwamn8sj.VenueOrder>(),
+    List<_iq51mm5o.Reservation>? reservations =
+        const _is.$UndefinedList<_iq51mm5o.Reservation>(),
+    List<_i8hg95n2.CashRegisterSession>? cashRegisterSessions =
+        const _is.$UndefinedList<_i8hg95n2.CashRegisterSession>(),
+    List<_iq3bhcsv.BuildingPackAssignment>? packAssignments =
+        const _is.$UndefinedList<_iq3bhcsv.BuildingPackAssignment>(),
     _is.UuidValue? packId,
-    Object? pack = _Undefined,
+    _iqwmqtub.Pack? pack = const _UndefinedBuilding$pack(),
     Object? packBillingPeriod = _Undefined,
-    Object? packExpiresAt = _Undefined,
+    DateTime? packExpiresAt = const _is.$UndefinedDateTime(),
   }) {
     return Building(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       ownerId: ownerId ?? this.ownerId,
-      owner: owner is _i2wy11ca.Owner? ? owner : this.owner?.copyWith(),
+      owner: owner is _is.UndefinedSentinel ? this.owner?.copyWith() : owner,
       name: name ?? this.name,
       type: type ?? this.type,
       address: address ?? this.address,
@@ -733,46 +766,44 @@ class _BuildingImpl extends Building {
           allowOutOfStockOrders ?? this.allowOutOfStockOrders,
       cashRegisterEnabled: cashRegisterEnabled ?? this.cashRegisterEnabled,
       createdAt: createdAt ?? this.createdAt,
-      employees: employees is List<_ie30fksv.Employee>?
-          ? employees
-          : this.employees?.map((e0) => e0.copyWith()).toList(),
-      accessProfiles: accessProfiles is List<_i5dpfzds.EmployeeAccess>?
-          ? accessProfiles
-          : this.accessProfiles?.map((e0) => e0.copyWith()).toList(),
-      tables: tables is List<_ilcfc7kr.VenueTable>?
-          ? tables
-          : this.tables?.map((e0) => e0.copyWith()).toList(),
-      menuCategories: menuCategories is List<_illkjvef.MenuCategory>?
-          ? menuCategories
-          : this.menuCategories?.map((e0) => e0.copyWith()).toList(),
-      menuArticles: menuArticles is List<_is7gdyz6.MenuArticle>?
-          ? menuArticles
-          : this.menuArticles?.map((e0) => e0.copyWith()).toList(),
-      ingredients: ingredients is List<_ixki5cxr.Ingredient>?
-          ? ingredients
-          : this.ingredients?.map((e0) => e0.copyWith()).toList(),
-      orders: orders is List<_iwamn8sj.VenueOrder>?
-          ? orders
-          : this.orders?.map((e0) => e0.copyWith()).toList(),
-      reservations: reservations is List<_iq51mm5o.Reservation>?
-          ? reservations
-          : this.reservations?.map((e0) => e0.copyWith()).toList(),
-      cashRegisterSessions:
-          cashRegisterSessions is List<_i8hg95n2.CashRegisterSession>?
-          ? cashRegisterSessions
-          : this.cashRegisterSessions?.map((e0) => e0.copyWith()).toList(),
-      packAssignments:
-          packAssignments is List<_iq3bhcsv.BuildingPackAssignment>?
-          ? packAssignments
-          : this.packAssignments?.map((e0) => e0.copyWith()).toList(),
+      employees: employees is _is.UndefinedSentinel
+          ? this.employees?.map((e0) => e0.copyWith()).toList()
+          : employees,
+      accessProfiles: accessProfiles is _is.UndefinedSentinel
+          ? this.accessProfiles?.map((e0) => e0.copyWith()).toList()
+          : accessProfiles,
+      tables: tables is _is.UndefinedSentinel
+          ? this.tables?.map((e0) => e0.copyWith()).toList()
+          : tables,
+      menuCategories: menuCategories is _is.UndefinedSentinel
+          ? this.menuCategories?.map((e0) => e0.copyWith()).toList()
+          : menuCategories,
+      menuArticles: menuArticles is _is.UndefinedSentinel
+          ? this.menuArticles?.map((e0) => e0.copyWith()).toList()
+          : menuArticles,
+      ingredients: ingredients is _is.UndefinedSentinel
+          ? this.ingredients?.map((e0) => e0.copyWith()).toList()
+          : ingredients,
+      orders: orders is _is.UndefinedSentinel
+          ? this.orders?.map((e0) => e0.copyWith()).toList()
+          : orders,
+      reservations: reservations is _is.UndefinedSentinel
+          ? this.reservations?.map((e0) => e0.copyWith()).toList()
+          : reservations,
+      cashRegisterSessions: cashRegisterSessions is _is.UndefinedSentinel
+          ? this.cashRegisterSessions?.map((e0) => e0.copyWith()).toList()
+          : cashRegisterSessions,
+      packAssignments: packAssignments is _is.UndefinedSentinel
+          ? this.packAssignments?.map((e0) => e0.copyWith()).toList()
+          : packAssignments,
       packId: packId ?? this.packId,
-      pack: pack is _iqwmqtub.Pack? ? pack : this.pack?.copyWith(),
+      pack: pack is _is.UndefinedSentinel ? this.pack?.copyWith() : pack,
       packBillingPeriod: packBillingPeriod is _iohcjejn.PackBillingPeriod?
           ? packBillingPeriod
           : this.packBillingPeriod,
-      packExpiresAt: packExpiresAt is DateTime?
-          ? packExpiresAt
-          : this.packExpiresAt,
+      packExpiresAt: packExpiresAt is _is.UndefinedSentinel
+          ? this.packExpiresAt
+          : packExpiresAt,
     );
   }
 }
@@ -1769,6 +1800,71 @@ class BuildingRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [Building]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `Building.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<Building>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<BuildingTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<BuildingTable>? orderBy,
+    _is.OrderByListBuilder<BuildingTable>? orderByList,
+    BuildingInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<Building>(
+      where: where?.call(Building.t),
+      orderBy: orderBy?.call(Building.t),
+      orderByList: orderByList?.call(Building.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

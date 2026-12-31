@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../../notifications/dtos/notification_error_code.dart' as _id4eagah;
 
 abstract class NotificationException

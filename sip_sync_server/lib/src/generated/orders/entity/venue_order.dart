@@ -11,8 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../auth/dtos/actor_type.dart' as _i6ch5qy5;
 import '../../buildings/entity/building.dart' as _iaohraio;
 import '../../cash_register/entity/cash_register_session.dart' as _i8hg95n2;
@@ -219,27 +222,29 @@ abstract class VenueOrder
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   VenueOrder copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? buildingId,
-    _iaohraio.Building? building,
-    _is.UuidValue? venueTableId,
-    _ilcfc7kr.VenueTable? venueTable,
-    _is.UuidValue? cashRegisterSessionId,
-    _i8hg95n2.CashRegisterSession? cashRegisterSession,
+    _iaohraio.Building? building = const _UndefinedVenueOrder$building(),
+    _is.UuidValue? venueTableId = const _is.$UndefinedUuidValue(),
+    _ilcfc7kr.VenueTable? venueTable = const _UndefinedVenueOrder$venueTable(),
+    _is.UuidValue? cashRegisterSessionId = const _is.$UndefinedUuidValue(),
+    _i8hg95n2.CashRegisterSession? cashRegisterSession =
+        const _UndefinedVenueOrder$cashRegisterSession(),
     int? ref,
     _iij1ihnv.OrderStatus? status,
     _i6ch5qy5.ActorType? launchedByType,
     _is.UuidValue? launchedById,
     _i6ch5qy5.ActorType? lastPaidByType,
-    _is.UuidValue? lastPaidById,
-    DateTime? lastPaidAt,
+    _is.UuidValue? lastPaidById = const _is.$UndefinedUuidValue(),
+    DateTime? lastPaidAt = const _is.$UndefinedDateTime(),
     _i6ch5qy5.ActorType? cancelledByType,
-    _is.UuidValue? cancelledById,
-    DateTime? cancelledAt,
+    _is.UuidValue? cancelledById = const _is.$UndefinedUuidValue(),
+    DateTime? cancelledAt = const _is.$UndefinedDateTime(),
     _i9x1n0bn.OrderCancellationReason? cancellationReason,
     DateTime? createdAt,
     DateTime? updatedAt,
-    List<_io4d4iis.VenueOrderItem>? items,
+    List<_io4d4iis.VenueOrderItem>? items =
+        const _is.$UndefinedList<_io4d4iis.VenueOrderItem>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -317,6 +322,21 @@ abstract class VenueOrder
 
 class _Undefined {}
 
+class _UndefinedVenueOrder$building extends _is.UndefinedSentinel
+    implements _iaohraio.Building {
+  const _UndefinedVenueOrder$building();
+}
+
+class _UndefinedVenueOrder$venueTable extends _is.UndefinedSentinel
+    implements _ilcfc7kr.VenueTable {
+  const _UndefinedVenueOrder$venueTable();
+}
+
+class _UndefinedVenueOrder$cashRegisterSession extends _is.UndefinedSentinel
+    implements _i8hg95n2.CashRegisterSession {
+  const _UndefinedVenueOrder$cashRegisterSession();
+}
+
 class _VenueOrderImpl extends VenueOrder {
   _VenueOrderImpl({
     _is.UuidValue? id,
@@ -369,46 +389,48 @@ class _VenueOrderImpl extends VenueOrder {
   @_is.useResult
   @override
   VenueOrder copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? buildingId,
-    Object? building = _Undefined,
-    Object? venueTableId = _Undefined,
-    Object? venueTable = _Undefined,
-    Object? cashRegisterSessionId = _Undefined,
-    Object? cashRegisterSession = _Undefined,
+    _iaohraio.Building? building = const _UndefinedVenueOrder$building(),
+    _is.UuidValue? venueTableId = const _is.$UndefinedUuidValue(),
+    _ilcfc7kr.VenueTable? venueTable = const _UndefinedVenueOrder$venueTable(),
+    _is.UuidValue? cashRegisterSessionId = const _is.$UndefinedUuidValue(),
+    _i8hg95n2.CashRegisterSession? cashRegisterSession =
+        const _UndefinedVenueOrder$cashRegisterSession(),
     int? ref,
     _iij1ihnv.OrderStatus? status,
     _i6ch5qy5.ActorType? launchedByType,
     _is.UuidValue? launchedById,
     Object? lastPaidByType = _Undefined,
-    Object? lastPaidById = _Undefined,
-    Object? lastPaidAt = _Undefined,
+    _is.UuidValue? lastPaidById = const _is.$UndefinedUuidValue(),
+    DateTime? lastPaidAt = const _is.$UndefinedDateTime(),
     Object? cancelledByType = _Undefined,
-    Object? cancelledById = _Undefined,
-    Object? cancelledAt = _Undefined,
+    _is.UuidValue? cancelledById = const _is.$UndefinedUuidValue(),
+    DateTime? cancelledAt = const _is.$UndefinedDateTime(),
     Object? cancellationReason = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
-    Object? items = _Undefined,
+    List<_io4d4iis.VenueOrderItem>? items =
+        const _is.$UndefinedList<_io4d4iis.VenueOrderItem>(),
   }) {
     return VenueOrder(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       buildingId: buildingId ?? this.buildingId,
-      building: building is _iaohraio.Building?
-          ? building
-          : this.building?.copyWith(),
-      venueTableId: venueTableId is _is.UuidValue?
-          ? venueTableId
-          : this.venueTableId,
-      venueTable: venueTable is _ilcfc7kr.VenueTable?
-          ? venueTable
-          : this.venueTable?.copyWith(),
-      cashRegisterSessionId: cashRegisterSessionId is _is.UuidValue?
-          ? cashRegisterSessionId
-          : this.cashRegisterSessionId,
-      cashRegisterSession: cashRegisterSession is _i8hg95n2.CashRegisterSession?
-          ? cashRegisterSession
-          : this.cashRegisterSession?.copyWith(),
+      building: building is _is.UndefinedSentinel
+          ? this.building?.copyWith()
+          : building,
+      venueTableId: venueTableId is _is.UndefinedSentinel
+          ? this.venueTableId
+          : venueTableId,
+      venueTable: venueTable is _is.UndefinedSentinel
+          ? this.venueTable?.copyWith()
+          : venueTable,
+      cashRegisterSessionId: cashRegisterSessionId is _is.UndefinedSentinel
+          ? this.cashRegisterSessionId
+          : cashRegisterSessionId,
+      cashRegisterSession: cashRegisterSession is _is.UndefinedSentinel
+          ? this.cashRegisterSession?.copyWith()
+          : cashRegisterSession,
       ref: ref ?? this.ref,
       status: status ?? this.status,
       launchedByType: launchedByType ?? this.launchedByType,
@@ -416,26 +438,30 @@ class _VenueOrderImpl extends VenueOrder {
       lastPaidByType: lastPaidByType is _i6ch5qy5.ActorType?
           ? lastPaidByType
           : this.lastPaidByType,
-      lastPaidById: lastPaidById is _is.UuidValue?
-          ? lastPaidById
-          : this.lastPaidById,
-      lastPaidAt: lastPaidAt is DateTime? ? lastPaidAt : this.lastPaidAt,
+      lastPaidById: lastPaidById is _is.UndefinedSentinel
+          ? this.lastPaidById
+          : lastPaidById,
+      lastPaidAt: lastPaidAt is _is.UndefinedSentinel
+          ? this.lastPaidAt
+          : lastPaidAt,
       cancelledByType: cancelledByType is _i6ch5qy5.ActorType?
           ? cancelledByType
           : this.cancelledByType,
-      cancelledById: cancelledById is _is.UuidValue?
-          ? cancelledById
-          : this.cancelledById,
-      cancelledAt: cancelledAt is DateTime? ? cancelledAt : this.cancelledAt,
+      cancelledById: cancelledById is _is.UndefinedSentinel
+          ? this.cancelledById
+          : cancelledById,
+      cancelledAt: cancelledAt is _is.UndefinedSentinel
+          ? this.cancelledAt
+          : cancelledAt,
       cancellationReason:
           cancellationReason is _i9x1n0bn.OrderCancellationReason?
           ? cancellationReason
           : this.cancellationReason,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      items: items is List<_io4d4iis.VenueOrderItem>?
-          ? items
-          : this.items?.map((e0) => e0.copyWith()).toList(),
+      items: items is _is.UndefinedSentinel
+          ? this.items?.map((e0) => e0.copyWith()).toList()
+          : items,
     );
   }
 }
@@ -890,6 +916,71 @@ class VenueOrderRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [VenueOrder]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `VenueOrder.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<VenueOrder>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<VenueOrderTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<VenueOrderTable>? orderBy,
+    _is.OrderByListBuilder<VenueOrderTable>? orderByList,
+    VenueOrderInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<VenueOrder>(
+      where: where?.call(VenueOrder.t),
+      orderBy: orderBy?.call(VenueOrder.t),
+      orderByList: orderByList?.call(VenueOrder.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

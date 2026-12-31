@@ -11,8 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../auth/dtos/actor_type.dart' as _i6ch5qy5;
 import '../../buildings/entity/building.dart' as _iaohraio;
 import '../../cash_register/cash_register_status.dart' as _ib16ienm;
@@ -141,19 +144,21 @@ abstract class CashRegisterSession
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   CashRegisterSession copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? buildingId,
-    _iaohraio.Building? building,
+    _iaohraio.Building? building =
+        const _UndefinedCashRegisterSession$building(),
     _ib16ienm.CashRegisterStatus? status,
     _i6ch5qy5.ActorType? openedByType,
     _is.UuidValue? openedById,
     DateTime? openedAt,
     double? startCash,
     _i6ch5qy5.ActorType? closedByType,
-    _is.UuidValue? closedById,
-    DateTime? closedAt,
+    _is.UuidValue? closedById = const _is.$UndefinedUuidValue(),
+    DateTime? closedAt = const _is.$UndefinedDateTime(),
     double? endCash,
-    List<_iwamn8sj.VenueOrder>? orders,
+    List<_iwamn8sj.VenueOrder>? orders =
+        const _is.$UndefinedList<_iwamn8sj.VenueOrder>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -217,6 +222,11 @@ abstract class CashRegisterSession
 
 class _Undefined {}
 
+class _UndefinedCashRegisterSession$building extends _is.UndefinedSentinel
+    implements _iaohraio.Building {
+  const _UndefinedCashRegisterSession$building();
+}
+
 class _CashRegisterSessionImpl extends CashRegisterSession {
   _CashRegisterSessionImpl({
     _is.UuidValue? id,
@@ -253,26 +263,28 @@ class _CashRegisterSessionImpl extends CashRegisterSession {
   @_is.useResult
   @override
   CashRegisterSession copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? buildingId,
-    Object? building = _Undefined,
+    _iaohraio.Building? building =
+        const _UndefinedCashRegisterSession$building(),
     _ib16ienm.CashRegisterStatus? status,
     _i6ch5qy5.ActorType? openedByType,
     _is.UuidValue? openedById,
     DateTime? openedAt,
     Object? startCash = _Undefined,
     Object? closedByType = _Undefined,
-    Object? closedById = _Undefined,
-    Object? closedAt = _Undefined,
+    _is.UuidValue? closedById = const _is.$UndefinedUuidValue(),
+    DateTime? closedAt = const _is.$UndefinedDateTime(),
     Object? endCash = _Undefined,
-    Object? orders = _Undefined,
+    List<_iwamn8sj.VenueOrder>? orders =
+        const _is.$UndefinedList<_iwamn8sj.VenueOrder>(),
   }) {
     return CashRegisterSession(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       buildingId: buildingId ?? this.buildingId,
-      building: building is _iaohraio.Building?
-          ? building
-          : this.building?.copyWith(),
+      building: building is _is.UndefinedSentinel
+          ? this.building?.copyWith()
+          : building,
       status: status ?? this.status,
       openedByType: openedByType ?? this.openedByType,
       openedById: openedById ?? this.openedById,
@@ -281,12 +293,14 @@ class _CashRegisterSessionImpl extends CashRegisterSession {
       closedByType: closedByType is _i6ch5qy5.ActorType?
           ? closedByType
           : this.closedByType,
-      closedById: closedById is _is.UuidValue? ? closedById : this.closedById,
-      closedAt: closedAt is DateTime? ? closedAt : this.closedAt,
+      closedById: closedById is _is.UndefinedSentinel
+          ? this.closedById
+          : closedById,
+      closedAt: closedAt is _is.UndefinedSentinel ? this.closedAt : closedAt,
       endCash: endCash is double? ? endCash : this.endCash,
-      orders: orders is List<_iwamn8sj.VenueOrder>?
-          ? orders
-          : this.orders?.map((e0) => e0.copyWith()).toList(),
+      orders: orders is _is.UndefinedSentinel
+          ? this.orders?.map((e0) => e0.copyWith()).toList()
+          : orders,
     );
   }
 }
@@ -607,6 +621,71 @@ class CashRegisterSessionRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [CashRegisterSession]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `CashRegisterSession.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<CashRegisterSession>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<CashRegisterSessionTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<CashRegisterSessionTable>? orderBy,
+    _is.OrderByListBuilder<CashRegisterSessionTable>? orderByList,
+    CashRegisterSessionInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<CashRegisterSession>(
+      where: where?.call(CashRegisterSession.t),
+      orderBy: orderBy?.call(CashRegisterSession.t),
+      orderByList: orderByList?.call(CashRegisterSession.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

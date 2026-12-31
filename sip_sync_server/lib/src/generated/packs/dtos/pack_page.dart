@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../packs/dtos/pack_view.dart' as _i9ywrq0m;
 
 /// One page of the pack catalog.

@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:sip_sync_client/src/protocol/protocol.dart' as _iozg9o5r;
+
 import '../../orders/dtos/customer_order_view.dart' as _i19cdsok;
 
 /// Pushed to the customer who launched an order when that ticket changes.
@@ -52,8 +53,10 @@ abstract class CustomerOrderLive
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
   CustomerOrderLive copyWith({
-    _i19cdsok.CustomerOrderView? open,
-    _i19cdsok.CustomerOrderView? changed,
+    _i19cdsok.CustomerOrderView? open =
+        const _UndefinedCustomerOrderLive$open(),
+    _i19cdsok.CustomerOrderView? changed =
+        const _UndefinedCustomerOrderLive$open(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -79,7 +82,10 @@ abstract class CustomerOrderLive
   }
 }
 
-class _Undefined {}
+class _UndefinedCustomerOrderLive$open extends _isc.UndefinedSentinel
+    implements _i19cdsok.CustomerOrderView {
+  const _UndefinedCustomerOrderLive$open();
+}
 
 class _CustomerOrderLiveImpl extends CustomerOrderLive {
   _CustomerOrderLiveImpl({
@@ -95,14 +101,16 @@ class _CustomerOrderLiveImpl extends CustomerOrderLive {
   @_isc.useResult
   @override
   CustomerOrderLive copyWith({
-    Object? open = _Undefined,
-    Object? changed = _Undefined,
+    _i19cdsok.CustomerOrderView? open =
+        const _UndefinedCustomerOrderLive$open(),
+    _i19cdsok.CustomerOrderView? changed =
+        const _UndefinedCustomerOrderLive$open(),
   }) {
     return CustomerOrderLive(
-      open: open is _i19cdsok.CustomerOrderView? ? open : this.open?.copyWith(),
-      changed: changed is _i19cdsok.CustomerOrderView?
-          ? changed
-          : this.changed?.copyWith(),
+      open: open is _isc.UndefinedSentinel ? this.open?.copyWith() : open,
+      changed: changed is _isc.UndefinedSentinel
+          ? this.changed?.copyWith()
+          : changed,
     );
   }
 }

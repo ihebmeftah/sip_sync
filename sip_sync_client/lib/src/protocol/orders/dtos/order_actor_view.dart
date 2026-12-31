@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import '../../auth/dtos/actor_type.dart' as _i6ch5qy5;
 
 /// Resolved actor shown on order / item attribution lines.

@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:sip_sync_client/src/protocol/protocol.dart' as _iozg9o5r;
+
 import '../../orders/dtos/order_actor_view.dart' as _i1wfgxvh;
 import '../../orders/dtos/order_cancellation_reason.dart' as _i9x1n0bn;
 import '../../orders/dtos/order_item_view.dart' as _i5ik7hbb;
@@ -162,16 +163,18 @@ abstract class OrderView
   OrderView copyWith({
     _isc.UuidValue? id,
     _isc.UuidValue? buildingId,
-    _isc.UuidValue? venueTableId,
-    _isc.UuidValue? cashRegisterSessionId,
+    _isc.UuidValue? venueTableId = const _isc.$UndefinedUuidValue(),
+    _isc.UuidValue? cashRegisterSessionId = const _isc.$UndefinedUuidValue(),
     int? tableNumber,
     int? ref,
     _iij1ihnv.OrderStatus? status,
     _i1wfgxvh.OrderActorView? launchedBy,
-    _i1wfgxvh.OrderActorView? lastPaidBy,
-    DateTime? lastPaidAt,
-    _i1wfgxvh.OrderActorView? cancelledBy,
-    DateTime? cancelledAt,
+    _i1wfgxvh.OrderActorView? lastPaidBy =
+        const _UndefinedOrderView$lastPaidBy(),
+    DateTime? lastPaidAt = const _isc.$UndefinedDateTime(),
+    _i1wfgxvh.OrderActorView? cancelledBy =
+        const _UndefinedOrderView$lastPaidBy(),
+    DateTime? cancelledAt = const _isc.$UndefinedDateTime(),
     _i9x1n0bn.OrderCancellationReason? cancellationReason,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -238,6 +241,11 @@ abstract class OrderView
 
 class _Undefined {}
 
+class _UndefinedOrderView$lastPaidBy extends _isc.UndefinedSentinel
+    implements _i1wfgxvh.OrderActorView {
+  const _UndefinedOrderView$lastPaidBy();
+}
+
 class _OrderViewImpl extends OrderView {
   _OrderViewImpl({
     required _isc.UuidValue id,
@@ -284,16 +292,18 @@ class _OrderViewImpl extends OrderView {
   OrderView copyWith({
     _isc.UuidValue? id,
     _isc.UuidValue? buildingId,
-    Object? venueTableId = _Undefined,
-    Object? cashRegisterSessionId = _Undefined,
+    _isc.UuidValue? venueTableId = const _isc.$UndefinedUuidValue(),
+    _isc.UuidValue? cashRegisterSessionId = const _isc.$UndefinedUuidValue(),
     Object? tableNumber = _Undefined,
     int? ref,
     _iij1ihnv.OrderStatus? status,
     _i1wfgxvh.OrderActorView? launchedBy,
-    Object? lastPaidBy = _Undefined,
-    Object? lastPaidAt = _Undefined,
-    Object? cancelledBy = _Undefined,
-    Object? cancelledAt = _Undefined,
+    _i1wfgxvh.OrderActorView? lastPaidBy =
+        const _UndefinedOrderView$lastPaidBy(),
+    DateTime? lastPaidAt = const _isc.$UndefinedDateTime(),
+    _i1wfgxvh.OrderActorView? cancelledBy =
+        const _UndefinedOrderView$lastPaidBy(),
+    DateTime? cancelledAt = const _isc.$UndefinedDateTime(),
     Object? cancellationReason = _Undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -303,24 +313,28 @@ class _OrderViewImpl extends OrderView {
     return OrderView(
       id: id ?? this.id,
       buildingId: buildingId ?? this.buildingId,
-      venueTableId: venueTableId is _isc.UuidValue?
-          ? venueTableId
-          : this.venueTableId,
-      cashRegisterSessionId: cashRegisterSessionId is _isc.UuidValue?
-          ? cashRegisterSessionId
-          : this.cashRegisterSessionId,
+      venueTableId: venueTableId is _isc.UndefinedSentinel
+          ? this.venueTableId
+          : venueTableId,
+      cashRegisterSessionId: cashRegisterSessionId is _isc.UndefinedSentinel
+          ? this.cashRegisterSessionId
+          : cashRegisterSessionId,
       tableNumber: tableNumber is int? ? tableNumber : this.tableNumber,
       ref: ref ?? this.ref,
       status: status ?? this.status,
       launchedBy: launchedBy ?? this.launchedBy.copyWith(),
-      lastPaidBy: lastPaidBy is _i1wfgxvh.OrderActorView?
-          ? lastPaidBy
-          : this.lastPaidBy?.copyWith(),
-      lastPaidAt: lastPaidAt is DateTime? ? lastPaidAt : this.lastPaidAt,
-      cancelledBy: cancelledBy is _i1wfgxvh.OrderActorView?
-          ? cancelledBy
-          : this.cancelledBy?.copyWith(),
-      cancelledAt: cancelledAt is DateTime? ? cancelledAt : this.cancelledAt,
+      lastPaidBy: lastPaidBy is _isc.UndefinedSentinel
+          ? this.lastPaidBy?.copyWith()
+          : lastPaidBy,
+      lastPaidAt: lastPaidAt is _isc.UndefinedSentinel
+          ? this.lastPaidAt
+          : lastPaidAt,
+      cancelledBy: cancelledBy is _isc.UndefinedSentinel
+          ? this.cancelledBy?.copyWith()
+          : cancelledBy,
+      cancelledAt: cancelledAt is _isc.UndefinedSentinel
+          ? this.cancelledAt
+          : cancelledAt,
       cancellationReason:
           cancellationReason is _i9x1n0bn.OrderCancellationReason?
           ? cancellationReason

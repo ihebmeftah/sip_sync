@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../../cash_register/dtos/cash_register_error_code.dart' as _i41xtq5q;
 
 abstract class CashRegisterException

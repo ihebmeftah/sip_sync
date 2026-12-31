@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../../buildings/dtos/building_error_code.dart' as _ixargm7t;
 
 abstract class BuildingException

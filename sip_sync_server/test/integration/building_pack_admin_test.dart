@@ -78,7 +78,7 @@ void main() {
       );
     }
 
-    BuildingUpdate _update(
+    BuildingUpdate update(
       BuildingView building, {
       required bool tableMultiOrder,
     }) {
@@ -131,7 +131,7 @@ void main() {
       await expectLater(
         endpoints.building.update(
           seeded.ownerSession,
-          _update(seeded.building, tableMultiOrder: true),
+          update(seeded.building, tableMultiOrder: true),
         ),
         throwsA(
           isA<PackException>().having(

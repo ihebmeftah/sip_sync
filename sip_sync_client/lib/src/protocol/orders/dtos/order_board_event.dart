@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:sip_sync_client/src/protocol/protocol.dart' as _iozg9o5r;
+
 import '../../orders/dtos/order_board_event_kind.dart' as _iej3rdh2;
 import '../../orders/dtos/order_view.dart' as _icjr839y;
 
@@ -57,7 +58,7 @@ abstract class OrderBoardEvent
   @_isc.useResult
   OrderBoardEvent copyWith({
     _iej3rdh2.OrderBoardEventKind? kind,
-    _icjr839y.OrderView? order,
+    _icjr839y.OrderView? order = const _UndefinedOrderBoardEvent$order(),
     List<_isc.UuidValue>? itemIds,
   });
   @override
@@ -86,7 +87,10 @@ abstract class OrderBoardEvent
   }
 }
 
-class _Undefined {}
+class _UndefinedOrderBoardEvent$order extends _isc.UndefinedSentinel
+    implements _icjr839y.OrderView {
+  const _UndefinedOrderBoardEvent$order();
+}
 
 class _OrderBoardEventImpl extends OrderBoardEvent {
   _OrderBoardEventImpl({
@@ -105,12 +109,12 @@ class _OrderBoardEventImpl extends OrderBoardEvent {
   @override
   OrderBoardEvent copyWith({
     _iej3rdh2.OrderBoardEventKind? kind,
-    Object? order = _Undefined,
+    _icjr839y.OrderView? order = const _UndefinedOrderBoardEvent$order(),
     List<_isc.UuidValue>? itemIds,
   }) {
     return OrderBoardEvent(
       kind: kind ?? this.kind,
-      order: order is _icjr839y.OrderView? ? order : this.order?.copyWith(),
+      order: order is _isc.UndefinedSentinel ? this.order?.copyWith() : order,
       itemIds: itemIds ?? this.itemIds.map((e0) => e0).toList(),
     );
   }

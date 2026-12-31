@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../../notifications/dtos/app_notification_kind.dart' as _icpt1wso;
 import '../../orders/dtos/order_cancellation_reason.dart' as _i9x1n0bn;
 import '../../orders/dtos/order_item_status.dart' as _iw3cmuga;
@@ -140,7 +141,7 @@ abstract class AppNotificationView
     String? venueName,
     _is.UuidValue? subjectId,
     _icpt1wso.AppNotificationKind? kind,
-    _is.UuidValue? orderItemId,
+    _is.UuidValue? orderItemId = const _is.$UndefinedUuidValue(),
     int? orderRef,
     String? articleName,
     _iw3cmuga.OrderItemStatus? itemStatus,
@@ -247,7 +248,7 @@ class _AppNotificationViewImpl extends AppNotificationView {
     String? venueName,
     _is.UuidValue? subjectId,
     _icpt1wso.AppNotificationKind? kind,
-    Object? orderItemId = _Undefined,
+    _is.UuidValue? orderItemId = const _is.$UndefinedUuidValue(),
     Object? orderRef = _Undefined,
     Object? articleName = _Undefined,
     Object? itemStatus = _Undefined,
@@ -263,9 +264,9 @@ class _AppNotificationViewImpl extends AppNotificationView {
       venueName: venueName ?? this.venueName,
       subjectId: subjectId ?? this.subjectId,
       kind: kind ?? this.kind,
-      orderItemId: orderItemId is _is.UuidValue?
-          ? orderItemId
-          : this.orderItemId,
+      orderItemId: orderItemId is _is.UndefinedSentinel
+          ? this.orderItemId
+          : orderItemId,
       orderRef: orderRef is int? ? orderRef : this.orderRef,
       articleName: articleName is String? ? articleName : this.articleName,
       itemStatus: itemStatus is _iw3cmuga.OrderItemStatus?

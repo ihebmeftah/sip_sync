@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../orders/dtos/order_actor_view.dart' as _i1wfgxvh;
 import '../../orders/dtos/order_cancellation_reason.dart' as _i9x1n0bn;
 import '../../orders/dtos/order_item_status.dart' as _iw3cmuga;
@@ -175,17 +176,20 @@ abstract class OrderItemView
     String? articleName,
     double? unitPrice,
     _iw3cmuga.OrderItemStatus? status,
-    _i1wfgxvh.OrderActorView? addedBy,
-    _i1wfgxvh.OrderActorView? preparedBy,
-    _i1wfgxvh.OrderActorView? servedBy,
-    _i1wfgxvh.OrderActorView? paidTo,
-    _i1wfgxvh.OrderActorView? cancelledBy,
+    _i1wfgxvh.OrderActorView? addedBy = const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? preparedBy =
+        const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? servedBy =
+        const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? paidTo = const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? cancelledBy =
+        const _UndefinedOrderItemView$addedBy(),
     DateTime? createdAt,
     DateTime? updatedAt,
-    DateTime? preparedAt,
-    DateTime? servedAt,
-    DateTime? paidAt,
-    DateTime? cancelledAt,
+    DateTime? preparedAt = const _is.$UndefinedDateTime(),
+    DateTime? servedAt = const _is.$UndefinedDateTime(),
+    DateTime? paidAt = const _is.$UndefinedDateTime(),
+    DateTime? cancelledAt = const _is.$UndefinedDateTime(),
     _i9x1n0bn.OrderCancellationReason? cancellationReason,
   });
   @override
@@ -248,6 +252,11 @@ abstract class OrderItemView
 
 class _Undefined {}
 
+class _UndefinedOrderItemView$addedBy extends _is.UndefinedSentinel
+    implements _i1wfgxvh.OrderActorView {
+  const _UndefinedOrderItemView$addedBy();
+}
+
 class _OrderItemViewImpl extends OrderItemView {
   _OrderItemViewImpl({
     required _is.UuidValue id,
@@ -300,17 +309,20 @@ class _OrderItemViewImpl extends OrderItemView {
     String? articleName,
     double? unitPrice,
     _iw3cmuga.OrderItemStatus? status,
-    Object? addedBy = _Undefined,
-    Object? preparedBy = _Undefined,
-    Object? servedBy = _Undefined,
-    Object? paidTo = _Undefined,
-    Object? cancelledBy = _Undefined,
+    _i1wfgxvh.OrderActorView? addedBy = const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? preparedBy =
+        const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? servedBy =
+        const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? paidTo = const _UndefinedOrderItemView$addedBy(),
+    _i1wfgxvh.OrderActorView? cancelledBy =
+        const _UndefinedOrderItemView$addedBy(),
     DateTime? createdAt,
     DateTime? updatedAt,
-    Object? preparedAt = _Undefined,
-    Object? servedAt = _Undefined,
-    Object? paidAt = _Undefined,
-    Object? cancelledAt = _Undefined,
+    DateTime? preparedAt = const _is.$UndefinedDateTime(),
+    DateTime? servedAt = const _is.$UndefinedDateTime(),
+    DateTime? paidAt = const _is.$UndefinedDateTime(),
+    DateTime? cancelledAt = const _is.$UndefinedDateTime(),
     Object? cancellationReason = _Undefined,
   }) {
     return OrderItemView(
@@ -320,27 +332,31 @@ class _OrderItemViewImpl extends OrderItemView {
       articleName: articleName ?? this.articleName,
       unitPrice: unitPrice ?? this.unitPrice,
       status: status ?? this.status,
-      addedBy: addedBy is _i1wfgxvh.OrderActorView?
-          ? addedBy
-          : this.addedBy?.copyWith(),
-      preparedBy: preparedBy is _i1wfgxvh.OrderActorView?
-          ? preparedBy
-          : this.preparedBy?.copyWith(),
-      servedBy: servedBy is _i1wfgxvh.OrderActorView?
-          ? servedBy
-          : this.servedBy?.copyWith(),
-      paidTo: paidTo is _i1wfgxvh.OrderActorView?
-          ? paidTo
-          : this.paidTo?.copyWith(),
-      cancelledBy: cancelledBy is _i1wfgxvh.OrderActorView?
-          ? cancelledBy
-          : this.cancelledBy?.copyWith(),
+      addedBy: addedBy is _is.UndefinedSentinel
+          ? this.addedBy?.copyWith()
+          : addedBy,
+      preparedBy: preparedBy is _is.UndefinedSentinel
+          ? this.preparedBy?.copyWith()
+          : preparedBy,
+      servedBy: servedBy is _is.UndefinedSentinel
+          ? this.servedBy?.copyWith()
+          : servedBy,
+      paidTo: paidTo is _is.UndefinedSentinel
+          ? this.paidTo?.copyWith()
+          : paidTo,
+      cancelledBy: cancelledBy is _is.UndefinedSentinel
+          ? this.cancelledBy?.copyWith()
+          : cancelledBy,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      preparedAt: preparedAt is DateTime? ? preparedAt : this.preparedAt,
-      servedAt: servedAt is DateTime? ? servedAt : this.servedAt,
-      paidAt: paidAt is DateTime? ? paidAt : this.paidAt,
-      cancelledAt: cancelledAt is DateTime? ? cancelledAt : this.cancelledAt,
+      preparedAt: preparedAt is _is.UndefinedSentinel
+          ? this.preparedAt
+          : preparedAt,
+      servedAt: servedAt is _is.UndefinedSentinel ? this.servedAt : servedAt,
+      paidAt: paidAt is _is.UndefinedSentinel ? this.paidAt : paidAt,
+      cancelledAt: cancelledAt is _is.UndefinedSentinel
+          ? this.cancelledAt
+          : cancelledAt,
       cancellationReason:
           cancellationReason is _i9x1n0bn.OrderCancellationReason?
           ? cancellationReason

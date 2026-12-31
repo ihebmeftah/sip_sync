@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_test/serverpod_test.dart' as _ist;
 import 'package:sip_sync_server/src/generated/auth/dtos/auth_token_result.dart'
@@ -495,12 +496,10 @@ class _CustomerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ifpnmg9t.AuthTokenResult>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ifpnmg9t.AuthTokenResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -526,12 +525,10 @@ class _CustomerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ifpnmg9t.AuthTokenResult>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ifpnmg9t.AuthTokenResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -556,12 +553,10 @@ class _CustomerAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i5lhhh2h.CustomerSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i5lhhh2h.CustomerSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -587,12 +582,10 @@ class _CustomerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i5lhhh2h.CustomerSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i5lhhh2h.CustomerSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -618,12 +611,10 @@ class _CustomerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -646,12 +637,10 @@ class _CustomerAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -688,12 +677,10 @@ class _EmployeeAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ifpnmg9t.AuthTokenResult>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ifpnmg9t.AuthTokenResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -718,12 +705,10 @@ class _EmployeeAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_im3kt6yf.EmployeeSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_im3kt6yf.EmployeeSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -749,12 +734,10 @@ class _EmployeeAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_im3kt6yf.EmployeeSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_im3kt6yf.EmployeeSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -780,12 +763,10 @@ class _EmployeeAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -808,12 +789,10 @@ class _EmployeeAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -850,12 +829,10 @@ class _EmployeeEndpoint {
           parameters: _ist.testObjectToJson({'employeeId': employeeId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_im8o31wm.EmployeeView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_im8o31wm.EmployeeView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -881,12 +858,10 @@ class _EmployeeEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_im8o31wm.EmployeeView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_im8o31wm.EmployeeView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -912,12 +887,10 @@ class _EmployeeEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_im8o31wm.EmployeeView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_im8o31wm.EmployeeView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -947,12 +920,10 @@ class _EmployeeEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_im8o31wm.EmployeeView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_im8o31wm.EmployeeView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -989,12 +960,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ifpnmg9t.AuthTokenResult>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ifpnmg9t.AuthTokenResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1020,12 +989,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ifpnmg9t.AuthTokenResult>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ifpnmg9t.AuthTokenResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1050,12 +1017,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ir1cwv55.OwnerSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ir1cwv55.OwnerSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1081,12 +1046,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ir1cwv55.OwnerSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ir1cwv55.OwnerSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1112,12 +1075,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1143,12 +1104,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ilnozemj.PasswordResetRequestResult>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ilnozemj.PasswordResetRequestResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1174,12 +1133,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1202,12 +1159,10 @@ class _OwnerAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1248,12 +1203,10 @@ class _PlatformDirectoryEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iwh5zyn1.PlatformPersonPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwh5zyn1.PlatformPersonPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1283,12 +1236,10 @@ class _PlatformDirectoryEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iwh5zyn1.PlatformPersonPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwh5zyn1.PlatformPersonPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1325,12 +1276,10 @@ class _SuperAdminAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ifpnmg9t.AuthTokenResult>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ifpnmg9t.AuthTokenResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1355,12 +1304,10 @@ class _SuperAdminAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ih5b3z5q.SuperAdminSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ih5b3z5q.SuperAdminSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1383,12 +1330,10 @@ class _SuperAdminAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1414,12 +1359,10 @@ class _SuperAdminAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iubtczqk.SuperAdminView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iubtczqk.SuperAdminView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1445,12 +1388,10 @@ class _SuperAdminAuthEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iubtczqk.SuperAdminView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iubtczqk.SuperAdminView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1480,12 +1421,10 @@ class _SuperAdminAuthEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iubtczqk.SuperAdminView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iubtczqk.SuperAdminView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1515,12 +1454,10 @@ class _SuperAdminAuthEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ilmi4b6s.SuperAdminPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ilmi4b6s.SuperAdminPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1546,12 +1483,10 @@ class _SuperAdminAuthEndpoint {
           parameters: _ist.testObjectToJson({'targetId': targetId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1576,12 +1511,10 @@ class _SuperAdminAuthEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1622,12 +1555,10 @@ class _BuildingEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ihtp62ds.BuildingPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ihtp62ds.BuildingPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1661,12 +1592,10 @@ class _BuildingEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iqww4u55.AdminBuildingPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iqww4u55.AdminBuildingPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1691,12 +1620,10 @@ class _BuildingEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_iagq6ykd.CountryBuildingStat>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_iagq6ykd.CountryBuildingStat>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1722,12 +1649,10 @@ class _BuildingEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iphz3a1t.AdminBuildingDetail>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iphz3a1t.AdminBuildingDetail>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1761,12 +1686,10 @@ class _BuildingEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iphz3a1t.AdminBuildingDetail>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iphz3a1t.AdminBuildingDetail>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1792,12 +1715,10 @@ class _BuildingEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ihha274w.BuildingView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ihha274w.BuildingView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1823,12 +1744,10 @@ class _BuildingEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ihha274w.BuildingView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ihha274w.BuildingView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1854,12 +1773,10 @@ class _BuildingEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ihha274w.BuildingView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ihha274w.BuildingView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1891,12 +1808,10 @@ class _BuildingEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_idbtbw90.EmployeePage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_idbtbw90.EmployeePage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1933,12 +1848,10 @@ class _CashRegisterEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_it1orezi.CashRegisterSessionView?>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_it1orezi.CashRegisterSessionView?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1968,12 +1881,10 @@ class _CashRegisterEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_it1orezi.CashRegisterSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_it1orezi.CashRegisterSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2003,12 +1914,10 @@ class _CashRegisterEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_it1orezi.CashRegisterSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_it1orezi.CashRegisterSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2040,12 +1949,10 @@ class _CashRegisterEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_it1orezi.CashRegisterSessionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_it1orezi.CashRegisterSessionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2081,12 +1988,10 @@ class _CashRegisterEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i0ypjw8s.CashRegisterPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i0ypjw8s.CashRegisterPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2129,12 +2034,10 @@ class _DashboardEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ih2gcwn7.DashboardSummary>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ih2gcwn7.DashboardSummary>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2171,12 +2074,10 @@ class _CustomerPlaceEndpoint {
           parameters: _ist.testObjectToJson({'query': query}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_ibuzraci.PlaceHit>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_ibuzraci.PlaceHit>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2206,12 +2107,10 @@ class _CustomerPlaceEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ibuzraci.PlaceHit>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ibuzraci.PlaceHit>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2258,12 +2157,10 @@ class _CustomerVenueEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i8l1wjiz.CustomerVenuePage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i8l1wjiz.CustomerVenuePage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2289,12 +2186,10 @@ class _CustomerVenueEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i50xcjlc.CustomerVenueDetail>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i50xcjlc.CustomerVenueDetail>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2326,12 +2221,10 @@ class _CustomerVenueEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_inirmmjl.CustomerMenu>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_inirmmjl.CustomerMenu>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2363,12 +2256,10 @@ class _CustomerVenueEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_if8zdks2.CustomerSeatedTable>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_if8zdks2.CustomerSeatedTable>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2411,12 +2302,10 @@ class _EmployeeAccessEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iwfpbwk8.EmployeeAccessPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwfpbwk8.EmployeeAccessPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2442,12 +2331,10 @@ class _EmployeeAccessEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iwktg9rv.EmployeeAccessView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwktg9rv.EmployeeAccessView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2473,12 +2360,10 @@ class _EmployeeAccessEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iwktg9rv.EmployeeAccessView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwktg9rv.EmployeeAccessView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2504,12 +2389,10 @@ class _EmployeeAccessEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iwktg9rv.EmployeeAccessView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iwktg9rv.EmployeeAccessView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2535,12 +2418,10 @@ class _EmployeeAccessEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2577,12 +2458,10 @@ class _ArticleCompositionEndpoint {
           parameters: _ist.testObjectToJson({'articleId': articleId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_ismrnuo7.ArticleCompositionView>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_ismrnuo7.ArticleCompositionView>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2608,12 +2487,10 @@ class _ArticleCompositionEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ismrnuo7.ArticleCompositionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ismrnuo7.ArticleCompositionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2639,12 +2516,10 @@ class _ArticleCompositionEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ismrnuo7.ArticleCompositionView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ismrnuo7.ArticleCompositionView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2670,12 +2545,10 @@ class _ArticleCompositionEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2720,12 +2593,10 @@ class _IngredientEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i441irke.IngredientPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i441irke.IngredientPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2751,12 +2622,10 @@ class _IngredientEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<int>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<int>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2782,12 +2651,10 @@ class _IngredientEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i9jh3lrs.IngredientView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i9jh3lrs.IngredientView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2813,12 +2680,10 @@ class _IngredientEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2844,12 +2709,10 @@ class _IngredientEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i9jh3lrs.IngredientView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i9jh3lrs.IngredientView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2886,12 +2749,10 @@ class _MenuArticleEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_iftzx4at.MenuArticleView>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_iftzx4at.MenuArticleView>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2917,12 +2778,10 @@ class _MenuArticleEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iftzx4at.MenuArticleView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iftzx4at.MenuArticleView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2948,12 +2807,10 @@ class _MenuArticleEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iftzx4at.MenuArticleView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iftzx4at.MenuArticleView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -2996,12 +2853,10 @@ class _MenuCategoryEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iudfgg9b.MenuCategoryPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iudfgg9b.MenuCategoryPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3027,12 +2882,10 @@ class _MenuCategoryEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i87rh1jz.MenuCategoryView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i87rh1jz.MenuCategoryView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3058,12 +2911,10 @@ class _MenuCategoryEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i87rh1jz.MenuCategoryView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i87rh1jz.MenuCategoryView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3112,12 +2963,10 @@ class _NotificationEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i4le15mi.AppNotificationPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i4le15mi.AppNotificationPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3143,12 +2992,10 @@ class _NotificationEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<int>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<int>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3174,12 +3021,10 @@ class _NotificationEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iaxje4zj.AppNotificationView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iaxje4zj.AppNotificationView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3211,12 +3056,10 @@ class _NotificationEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<int>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<int>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3285,12 +3128,10 @@ class _CustomerOrderEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i43y7jrp.CustomerOrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i43y7jrp.CustomerOrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3324,12 +3165,10 @@ class _CustomerOrderEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i4o0sgti.CustomerOrderPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i4o0sgti.CustomerOrderPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3355,12 +3194,10 @@ class _CustomerOrderEndpoint {
           parameters: _ist.testObjectToJson({'orderId': orderId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i43y7jrp.CustomerOrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i43y7jrp.CustomerOrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3385,12 +3222,10 @@ class _CustomerOrderEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i43y7jrp.CustomerOrderView?>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i43y7jrp.CustomerOrderView?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3448,12 +3283,10 @@ class _CustomerOrderEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i43y7jrp.CustomerOrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i43y7jrp.CustomerOrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3506,12 +3339,10 @@ class _OrderEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ib6n4fyq.OrderPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ib6n4fyq.OrderPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3537,12 +3368,10 @@ class _OrderEndpoint {
           parameters: _ist.testObjectToJson({'orderId': orderId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i6r0fe4s.OrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i6r0fe4s.OrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3568,12 +3397,10 @@ class _OrderEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i6r0fe4s.OrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i6r0fe4s.OrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3599,12 +3426,10 @@ class _OrderEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i6r0fe4s.OrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i6r0fe4s.OrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3630,12 +3455,10 @@ class _OrderEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i6r0fe4s.OrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i6r0fe4s.OrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3706,12 +3529,10 @@ class _OrderEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i6r0fe4s.OrderView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i6r0fe4s.OrderView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3752,12 +3573,10 @@ class _PackEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_iqjfyzlz.PackPage>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_iqjfyzlz.PackPage>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3782,12 +3601,10 @@ class _PackEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_itvm5eqz.PackPublicView>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_itvm5eqz.PackPublicView>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3813,12 +3630,10 @@ class _PackEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i1rdqyf4.PackView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i1rdqyf4.PackView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3844,12 +3659,10 @@ class _PackEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i1rdqyf4.PackView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i1rdqyf4.PackView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3875,12 +3688,10 @@ class _PackEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3917,12 +3728,10 @@ class _ReservationEndpoint {
           parameters: _ist.testObjectToJson({'buildingId': buildingId}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<int>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<int>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3952,12 +3761,10 @@ class _ReservationEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_ixji9mob.ReservationView>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_ixji9mob.ReservationView>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3982,12 +3789,10 @@ class _ReservationEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_ixji9mob.ReservationView>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_ixji9mob.ReservationView>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4013,12 +3818,10 @@ class _ReservationEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ixji9mob.ReservationView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ixji9mob.ReservationView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4044,12 +3847,10 @@ class _ReservationEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ixji9mob.ReservationView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ixji9mob.ReservationView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4075,12 +3876,10 @@ class _ReservationEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ixji9mob.ReservationView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ixji9mob.ReservationView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4110,12 +3909,10 @@ class _ReservationEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ixji9mob.ReservationView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ixji9mob.ReservationView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4145,12 +3942,10 @@ class _ReservationEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_ifes9d76.ReservationCustomerMatch>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_ifes9d76.ReservationCustomerMatch>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4180,12 +3975,10 @@ class _ReservationEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ifes9d76.ReservationCustomerMatch>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ifes9d76.ReservationCustomerMatch>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4211,12 +4004,10 @@ class _ReservationEndpoint {
           parameters: _ist.testObjectToJson({'id': id}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ixji9mob.ReservationView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ixji9mob.ReservationView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4246,12 +4037,10 @@ class _ReservationEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ixji9mob.ReservationView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ixji9mob.ReservationView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4287,12 +4076,10 @@ class _PlatformStatsEndpoint {
           parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ii13vz4n.PlatformStats>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_ii13vz4n.PlatformStats>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4333,12 +4120,10 @@ class _VenueTableEndpoint {
           }),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_i8j8iq89.VenueTableView>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_i8j8iq89.VenueTableView>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4364,12 +4149,10 @@ class _VenueTableEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<List<_i8j8iq89.VenueTableView>>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<List<_i8j8iq89.VenueTableView>>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -4395,12 +4178,10 @@ class _VenueTableEndpoint {
           parameters: _ist.testObjectToJson({'request': request}),
           serializationManager: _serializationManager,
         );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_i8j8iq89.VenueTableView>);
+        var _localReturnValue = await (_localCallContext.method.call(
+          _localUniqueSession,
+          _localCallContext.arguments,
+        ) as _ida.Future<_i8j8iq89.VenueTableView>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

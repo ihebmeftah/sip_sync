@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:sip_sync_client/src/protocol/protocol.dart' as _iozg9o5r;
+
 import '../../orders/dtos/order_item_create_line.dart' as _ik0vi2j5;
 
 abstract class OrderCreate
@@ -56,7 +57,7 @@ abstract class OrderCreate
   @_isc.useResult
   OrderCreate copyWith({
     _isc.UuidValue? buildingId,
-    _isc.UuidValue? venueTableId,
+    _isc.UuidValue? venueTableId = const _isc.$UndefinedUuidValue(),
     List<_ik0vi2j5.OrderItemCreateLine>? items,
   });
   @override
@@ -85,8 +86,6 @@ abstract class OrderCreate
   }
 }
 
-class _Undefined {}
-
 class _OrderCreateImpl extends OrderCreate {
   _OrderCreateImpl({
     required _isc.UuidValue buildingId,
@@ -104,14 +103,14 @@ class _OrderCreateImpl extends OrderCreate {
   @override
   OrderCreate copyWith({
     _isc.UuidValue? buildingId,
-    Object? venueTableId = _Undefined,
+    _isc.UuidValue? venueTableId = const _isc.$UndefinedUuidValue(),
     List<_ik0vi2j5.OrderItemCreateLine>? items,
   }) {
     return OrderCreate(
       buildingId: buildingId ?? this.buildingId,
-      venueTableId: venueTableId is _isc.UuidValue?
-          ? venueTableId
-          : this.venueTableId,
+      venueTableId: venueTableId is _isc.UndefinedSentinel
+          ? this.venueTableId
+          : venueTableId,
       items: items ?? this.items.map((e0) => e0.copyWith()).toList(),
     );
   }

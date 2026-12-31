@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:sip_sync_client/src/protocol/protocol.dart' as _iozg9o5r;
+
 import '../../discovery/dtos/customer_article_preview.dart' as _iy9yvlrm;
 import '../../discovery/dtos/customer_category_preview.dart' as _irq7e2mv;
 import '../../discovery/dtos/customer_table_preview.dart' as _iwd58pyr;

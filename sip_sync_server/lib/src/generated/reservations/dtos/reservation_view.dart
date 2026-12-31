@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../auth/dtos/actor_type.dart' as _i6ch5qy5;
 import '../../reservations/reservation_status.dart' as _isnodepe;
 
@@ -115,7 +116,7 @@ abstract class ReservationView
     _isnodepe.ReservationStatus? status,
     List<_is.UuidValue>? tableIds,
     List<int>? tableNumbers,
-    _is.UuidValue? customerId,
+    _is.UuidValue? customerId = const _is.$UndefinedUuidValue(),
     String? guestName,
     String? guestPhone,
     double? paidAmount,
@@ -208,7 +209,7 @@ class _ReservationViewImpl extends ReservationView {
     _isnodepe.ReservationStatus? status,
     List<_is.UuidValue>? tableIds,
     List<int>? tableNumbers,
-    Object? customerId = _Undefined,
+    _is.UuidValue? customerId = const _is.$UndefinedUuidValue(),
     String? guestName,
     Object? guestPhone = _Undefined,
     double? paidAmount,
@@ -222,7 +223,9 @@ class _ReservationViewImpl extends ReservationView {
       status: status ?? this.status,
       tableIds: tableIds ?? this.tableIds.map((e0) => e0).toList(),
       tableNumbers: tableNumbers ?? this.tableNumbers.map((e0) => e0).toList(),
-      customerId: customerId is _is.UuidValue? ? customerId : this.customerId,
+      customerId: customerId is _is.UndefinedSentinel
+          ? this.customerId
+          : customerId,
       guestName: guestName ?? this.guestName,
       guestPhone: guestPhone is String? ? guestPhone : this.guestPhone,
       paidAmount: paidAmount ?? this.paidAmount,

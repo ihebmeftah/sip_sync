@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../stats/dtos/public_pack_usage.dart' as _i91chiq8;
 
 /// Platform totals for the backoffice stats screen. Super admin only.

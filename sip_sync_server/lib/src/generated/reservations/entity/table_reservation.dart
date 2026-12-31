@@ -11,8 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../reservations/entity/reservation.dart' as _iq51mm5o;
 import '../../tables/entity/venue_table.dart' as _ilcfc7kr;
 
@@ -81,11 +84,13 @@ abstract class TableReservation
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   TableReservation copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? reservationId,
-    _iq51mm5o.Reservation? reservation,
+    _iq51mm5o.Reservation? reservation =
+        const _UndefinedTableReservation$reservation(),
     _is.UuidValue? venueTableId,
-    _ilcfc7kr.VenueTable? venueTable,
+    _ilcfc7kr.VenueTable? venueTable =
+        const _UndefinedTableReservation$venueTable(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -138,7 +143,15 @@ abstract class TableReservation
   }
 }
 
-class _Undefined {}
+class _UndefinedTableReservation$reservation extends _is.UndefinedSentinel
+    implements _iq51mm5o.Reservation {
+  const _UndefinedTableReservation$reservation();
+}
+
+class _UndefinedTableReservation$venueTable extends _is.UndefinedSentinel
+    implements _ilcfc7kr.VenueTable {
+  const _UndefinedTableReservation$venueTable();
+}
 
 class _TableReservationImpl extends TableReservation {
   _TableReservationImpl({
@@ -160,22 +173,24 @@ class _TableReservationImpl extends TableReservation {
   @_is.useResult
   @override
   TableReservation copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? reservationId,
-    Object? reservation = _Undefined,
+    _iq51mm5o.Reservation? reservation =
+        const _UndefinedTableReservation$reservation(),
     _is.UuidValue? venueTableId,
-    Object? venueTable = _Undefined,
+    _ilcfc7kr.VenueTable? venueTable =
+        const _UndefinedTableReservation$venueTable(),
   }) {
     return TableReservation(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       reservationId: reservationId ?? this.reservationId,
-      reservation: reservation is _iq51mm5o.Reservation?
-          ? reservation
-          : this.reservation?.copyWith(),
+      reservation: reservation is _is.UndefinedSentinel
+          ? this.reservation?.copyWith()
+          : reservation,
       venueTableId: venueTableId ?? this.venueTableId,
-      venueTable: venueTable is _ilcfc7kr.VenueTable?
-          ? venueTable
-          : this.venueTable?.copyWith(),
+      venueTable: venueTable is _is.UndefinedSentinel
+          ? this.venueTable?.copyWith()
+          : venueTable,
     );
   }
 }
@@ -359,6 +374,71 @@ class TableReservationRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [TableReservation]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `TableReservation.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<TableReservation>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<TableReservationTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<TableReservationTable>? orderBy,
+    _is.OrderByListBuilder<TableReservationTable>? orderByList,
+    TableReservationInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<TableReservation>(
+      where: where?.call(TableReservation.t),
+      orderBy: orderBy?.call(TableReservation.t),
+      orderByList: orderByList?.call(TableReservation.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

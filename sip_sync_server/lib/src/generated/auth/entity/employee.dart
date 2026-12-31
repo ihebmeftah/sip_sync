@@ -11,8 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../auth/entity/owner.dart' as _i2wy11ca;
 import '../../buildings/entity/building.dart' as _iaohraio;
 import '../../employee_access/entity/employee_access.dart' as _i5dpfzds;
@@ -138,13 +141,13 @@ abstract class Employee
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   Employee copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? ownerId,
-    _i2wy11ca.Owner? owner,
+    _i2wy11ca.Owner? owner = const _UndefinedEmployee$owner(),
     _is.UuidValue? buildingId,
-    _iaohraio.Building? building,
-    _is.UuidValue? accessId,
-    _i5dpfzds.EmployeeAccess? access,
+    _iaohraio.Building? building = const _UndefinedEmployee$building(),
+    _is.UuidValue? accessId = const _is.$UndefinedUuidValue(),
+    _i5dpfzds.EmployeeAccess? access = const _UndefinedEmployee$access(),
     String? username,
     String? phoneNumber,
     String? firstName,
@@ -215,7 +218,20 @@ abstract class Employee
   }
 }
 
-class _Undefined {}
+class _UndefinedEmployee$owner extends _is.UndefinedSentinel
+    implements _i2wy11ca.Owner {
+  const _UndefinedEmployee$owner();
+}
+
+class _UndefinedEmployee$building extends _is.UndefinedSentinel
+    implements _iaohraio.Building {
+  const _UndefinedEmployee$building();
+}
+
+class _UndefinedEmployee$access extends _is.UndefinedSentinel
+    implements _i5dpfzds.EmployeeAccess {
+  const _UndefinedEmployee$access();
+}
 
 class _EmployeeImpl extends Employee {
   _EmployeeImpl({
@@ -255,13 +271,13 @@ class _EmployeeImpl extends Employee {
   @_is.useResult
   @override
   Employee copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? ownerId,
-    Object? owner = _Undefined,
+    _i2wy11ca.Owner? owner = const _UndefinedEmployee$owner(),
     _is.UuidValue? buildingId,
-    Object? building = _Undefined,
-    Object? accessId = _Undefined,
-    Object? access = _Undefined,
+    _iaohraio.Building? building = const _UndefinedEmployee$building(),
+    _is.UuidValue? accessId = const _is.$UndefinedUuidValue(),
+    _i5dpfzds.EmployeeAccess? access = const _UndefinedEmployee$access(),
     String? username,
     String? phoneNumber,
     String? firstName,
@@ -271,17 +287,17 @@ class _EmployeeImpl extends Employee {
     DateTime? createdAt,
   }) {
     return Employee(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       ownerId: ownerId ?? this.ownerId,
-      owner: owner is _i2wy11ca.Owner? ? owner : this.owner?.copyWith(),
+      owner: owner is _is.UndefinedSentinel ? this.owner?.copyWith() : owner,
       buildingId: buildingId ?? this.buildingId,
-      building: building is _iaohraio.Building?
-          ? building
-          : this.building?.copyWith(),
-      accessId: accessId is _is.UuidValue? ? accessId : this.accessId,
-      access: access is _i5dpfzds.EmployeeAccess?
-          ? access
-          : this.access?.copyWith(),
+      building: building is _is.UndefinedSentinel
+          ? this.building?.copyWith()
+          : building,
+      accessId: accessId is _is.UndefinedSentinel ? this.accessId : accessId,
+      access: access is _is.UndefinedSentinel
+          ? this.access?.copyWith()
+          : access,
       username: username ?? this.username,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       firstName: firstName ?? this.firstName,
@@ -594,6 +610,71 @@ class EmployeeRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [Employee]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `Employee.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<Employee>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<EmployeeTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<EmployeeTable>? orderBy,
+    _is.OrderByListBuilder<EmployeeTable>? orderByList,
+    EmployeeInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<Employee>(
+      where: where?.call(Employee.t),
+      orderBy: orderBy?.call(Employee.t),
+      orderByList: orderByList?.call(Employee.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

@@ -11,8 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../auth/dtos/actor_type.dart' as _i6ch5qy5;
 import '../../menu/entity/menu_article.dart' as _is7gdyz6;
 import '../../orders/dtos/order_cancellation_reason.dart' as _i9x1n0bn;
@@ -244,30 +247,30 @@ abstract class VenueOrderItem
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   VenueOrderItem copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? orderId,
-    _iwamn8sj.VenueOrder? order,
+    _iwamn8sj.VenueOrder? order = const _UndefinedVenueOrderItem$order(),
     _is.UuidValue? articleId,
-    _is7gdyz6.MenuArticle? article,
+    _is7gdyz6.MenuArticle? article = const _UndefinedVenueOrderItem$article(),
     String? articleName,
     double? unitPrice,
     _iw3cmuga.OrderItemStatus? status,
     _i6ch5qy5.ActorType? addedByType,
-    _is.UuidValue? addedById,
+    _is.UuidValue? addedById = const _is.$UndefinedUuidValue(),
     _i6ch5qy5.ActorType? preparedByType,
-    _is.UuidValue? preparedById,
+    _is.UuidValue? preparedById = const _is.$UndefinedUuidValue(),
     _i6ch5qy5.ActorType? servedByType,
-    _is.UuidValue? servedById,
+    _is.UuidValue? servedById = const _is.$UndefinedUuidValue(),
     _i6ch5qy5.ActorType? paidToType,
-    _is.UuidValue? paidToId,
+    _is.UuidValue? paidToId = const _is.$UndefinedUuidValue(),
     _i6ch5qy5.ActorType? cancelledByType,
-    _is.UuidValue? cancelledById,
+    _is.UuidValue? cancelledById = const _is.$UndefinedUuidValue(),
     DateTime? createdAt,
     DateTime? updatedAt,
-    DateTime? preparedAt,
-    DateTime? servedAt,
-    DateTime? paidAt,
-    DateTime? cancelledAt,
+    DateTime? preparedAt = const _is.$UndefinedDateTime(),
+    DateTime? servedAt = const _is.$UndefinedDateTime(),
+    DateTime? paidAt = const _is.$UndefinedDateTime(),
+    DateTime? cancelledAt = const _is.$UndefinedDateTime(),
     _i9x1n0bn.OrderCancellationReason? cancellationReason,
   });
   @override
@@ -344,6 +347,16 @@ abstract class VenueOrderItem
 
 class _Undefined {}
 
+class _UndefinedVenueOrderItem$order extends _is.UndefinedSentinel
+    implements _iwamn8sj.VenueOrder {
+  const _UndefinedVenueOrderItem$order();
+}
+
+class _UndefinedVenueOrderItem$article extends _is.UndefinedSentinel
+    implements _is7gdyz6.MenuArticle {
+  const _UndefinedVenueOrderItem$article();
+}
+
 class _VenueOrderItemImpl extends VenueOrderItem {
   _VenueOrderItemImpl({
     _is.UuidValue? id,
@@ -404,73 +417,81 @@ class _VenueOrderItemImpl extends VenueOrderItem {
   @_is.useResult
   @override
   VenueOrderItem copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? orderId,
-    Object? order = _Undefined,
+    _iwamn8sj.VenueOrder? order = const _UndefinedVenueOrderItem$order(),
     _is.UuidValue? articleId,
-    Object? article = _Undefined,
+    _is7gdyz6.MenuArticle? article = const _UndefinedVenueOrderItem$article(),
     String? articleName,
     double? unitPrice,
     _iw3cmuga.OrderItemStatus? status,
     Object? addedByType = _Undefined,
-    Object? addedById = _Undefined,
+    _is.UuidValue? addedById = const _is.$UndefinedUuidValue(),
     Object? preparedByType = _Undefined,
-    Object? preparedById = _Undefined,
+    _is.UuidValue? preparedById = const _is.$UndefinedUuidValue(),
     Object? servedByType = _Undefined,
-    Object? servedById = _Undefined,
+    _is.UuidValue? servedById = const _is.$UndefinedUuidValue(),
     Object? paidToType = _Undefined,
-    Object? paidToId = _Undefined,
+    _is.UuidValue? paidToId = const _is.$UndefinedUuidValue(),
     Object? cancelledByType = _Undefined,
-    Object? cancelledById = _Undefined,
+    _is.UuidValue? cancelledById = const _is.$UndefinedUuidValue(),
     DateTime? createdAt,
     DateTime? updatedAt,
-    Object? preparedAt = _Undefined,
-    Object? servedAt = _Undefined,
-    Object? paidAt = _Undefined,
-    Object? cancelledAt = _Undefined,
+    DateTime? preparedAt = const _is.$UndefinedDateTime(),
+    DateTime? servedAt = const _is.$UndefinedDateTime(),
+    DateTime? paidAt = const _is.$UndefinedDateTime(),
+    DateTime? cancelledAt = const _is.$UndefinedDateTime(),
     Object? cancellationReason = _Undefined,
   }) {
     return VenueOrderItem(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       orderId: orderId ?? this.orderId,
-      order: order is _iwamn8sj.VenueOrder? ? order : this.order?.copyWith(),
+      order: order is _is.UndefinedSentinel ? this.order?.copyWith() : order,
       articleId: articleId ?? this.articleId,
-      article: article is _is7gdyz6.MenuArticle?
-          ? article
-          : this.article?.copyWith(),
+      article: article is _is.UndefinedSentinel
+          ? this.article?.copyWith()
+          : article,
       articleName: articleName ?? this.articleName,
       unitPrice: unitPrice ?? this.unitPrice,
       status: status ?? this.status,
       addedByType: addedByType is _i6ch5qy5.ActorType?
           ? addedByType
           : this.addedByType,
-      addedById: addedById is _is.UuidValue? ? addedById : this.addedById,
+      addedById: addedById is _is.UndefinedSentinel
+          ? this.addedById
+          : addedById,
       preparedByType: preparedByType is _i6ch5qy5.ActorType?
           ? preparedByType
           : this.preparedByType,
-      preparedById: preparedById is _is.UuidValue?
-          ? preparedById
-          : this.preparedById,
+      preparedById: preparedById is _is.UndefinedSentinel
+          ? this.preparedById
+          : preparedById,
       servedByType: servedByType is _i6ch5qy5.ActorType?
           ? servedByType
           : this.servedByType,
-      servedById: servedById is _is.UuidValue? ? servedById : this.servedById,
+      servedById: servedById is _is.UndefinedSentinel
+          ? this.servedById
+          : servedById,
       paidToType: paidToType is _i6ch5qy5.ActorType?
           ? paidToType
           : this.paidToType,
-      paidToId: paidToId is _is.UuidValue? ? paidToId : this.paidToId,
+      paidToId: paidToId is _is.UndefinedSentinel ? this.paidToId : paidToId,
       cancelledByType: cancelledByType is _i6ch5qy5.ActorType?
           ? cancelledByType
           : this.cancelledByType,
-      cancelledById: cancelledById is _is.UuidValue?
-          ? cancelledById
-          : this.cancelledById,
+      cancelledById: cancelledById is _is.UndefinedSentinel
+          ? this.cancelledById
+          : cancelledById,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      preparedAt: preparedAt is DateTime? ? preparedAt : this.preparedAt,
-      servedAt: servedAt is DateTime? ? servedAt : this.servedAt,
-      paidAt: paidAt is DateTime? ? paidAt : this.paidAt,
-      cancelledAt: cancelledAt is DateTime? ? cancelledAt : this.cancelledAt,
+      preparedAt: preparedAt is _is.UndefinedSentinel
+          ? this.preparedAt
+          : preparedAt,
+      servedAt: servedAt is _is.UndefinedSentinel ? this.servedAt : servedAt,
+      paidAt: paidAt is _is.UndefinedSentinel ? this.paidAt : paidAt,
+      cancelledAt: cancelledAt is _is.UndefinedSentinel
+          ? this.cancelledAt
+          : cancelledAt,
       cancellationReason:
           cancellationReason is _i9x1n0bn.OrderCancellationReason?
           ? cancellationReason
@@ -940,6 +961,71 @@ class VenueOrderItemRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [VenueOrderItem]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `VenueOrderItem.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<VenueOrderItem>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<VenueOrderItemTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<VenueOrderItemTable>? orderBy,
+    _is.OrderByListBuilder<VenueOrderItemTable>? orderByList,
+    VenueOrderItemInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<VenueOrderItem>(
+      where: where?.call(VenueOrderItem.t),
+      orderBy: orderBy?.call(VenueOrderItem.t),
+      orderByList: orderByList?.call(VenueOrderItem.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

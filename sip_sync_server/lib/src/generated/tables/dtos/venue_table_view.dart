@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
+
 import '../../reservations/reservation_phase.dart' as _imjzfucu;
 import '../../tables/dtos/table_floor_status.dart' as _iv1evzd3;
 
@@ -98,7 +99,7 @@ abstract class VenueTableView
     _iv1evzd3.TableFloorStatus? status,
     _imjzfucu.ReservationPhase? reservationPhase,
     String? reservationGuest,
-    DateTime? reservationStartsAt,
+    DateTime? reservationStartsAt = const _is.$UndefinedDateTime(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -178,7 +179,7 @@ class _VenueTableViewImpl extends VenueTableView {
     _iv1evzd3.TableFloorStatus? status,
     _imjzfucu.ReservationPhase? reservationPhase,
     Object? reservationGuest = _Undefined,
-    Object? reservationStartsAt = _Undefined,
+    DateTime? reservationStartsAt = const _is.$UndefinedDateTime(),
   }) {
     return VenueTableView(
       id: id ?? this.id,
@@ -191,9 +192,9 @@ class _VenueTableViewImpl extends VenueTableView {
       reservationGuest: reservationGuest is String?
           ? reservationGuest
           : this.reservationGuest,
-      reservationStartsAt: reservationStartsAt is DateTime?
-          ? reservationStartsAt
-          : this.reservationStartsAt,
+      reservationStartsAt: reservationStartsAt is _is.UndefinedSentinel
+          ? this.reservationStartsAt
+          : reservationStartsAt,
     );
   }
 }

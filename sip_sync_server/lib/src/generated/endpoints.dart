@@ -91,6 +91,7 @@ import 'package:sip_sync_server/src/generated/tables/dtos/venue_table_create.dar
     as _ituaoqeh;
 import 'package:sip_sync_server/src/generated/tables/dtos/venue_table_update.dart'
     as _iishhke5;
+
 import '../auth/customer_auth_endpoint.dart' as _i4yxnu3z;
 import '../auth/employee_auth_endpoint.dart' as _i6neyhet;
 import '../auth/employee_endpoint.dart' as _i3t5tbp4;
@@ -118,6 +119,15 @@ import '../tables/venue_table_endpoint.dart' as _ira8yrq4;
 class Endpoints extends _is.EndpointDispatch {
   @override
   void initializeEndpoints(_is.Server server) {
+    initializeOwnEndpoints(server);
+    modules['serverpod_auth_idp'] = _iais.Endpoints()
+      ..initializeOwnEndpoints(server);
+    modules['serverpod_auth_core'] = _iacs.Endpoints()
+      ..initializeOwnEndpoints(server);
+  }
+
+  @override
+  void initializeOwnEndpoints(_is.Server server) {
     var endpoints = <String, _is.Endpoint>{
       'customerAuth': _i4yxnu3z.CustomerAuthEndpoint()
         ..initialize(
@@ -2918,9 +2928,5 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
-    modules['serverpod_auth_idp'] = _iais.Endpoints()
-      ..initializeEndpoints(server);
-    modules['serverpod_auth_core'] = _iacs.Endpoints()
-      ..initializeEndpoints(server);
   }
 }

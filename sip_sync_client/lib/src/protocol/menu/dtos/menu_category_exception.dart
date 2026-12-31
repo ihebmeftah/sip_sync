@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import '../../menu/dtos/menu_category_error_code.dart' as _iaa8rqt3;
 
 abstract class MenuCategoryException

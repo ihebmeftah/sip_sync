@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import '../../menu/dtos/ingredient_error_code.dart' as _i5xd0ftf;
 
 abstract class IngredientException

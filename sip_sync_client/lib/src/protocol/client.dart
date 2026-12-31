@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -187,6 +188,7 @@ import 'package:sip_sync_client/src/protocol/tables/dtos/venue_table_update.dart
     as _inqlnrkj;
 import 'package:sip_sync_client/src/protocol/tables/dtos/venue_table_view.dart'
     as _ihz72ioq;
+
 import 'protocol.dart' as _il2as5qe;
 
 /// Customer self-register, login, and profile.
@@ -1688,14 +1690,13 @@ class EndpointVenueTable extends _isc.EndpointRef {
 }
 
 class Modules {
-  Modules(Client client) {
-    serverpod_auth_idp = _iaic.Caller(client);
-    serverpod_auth_core = _iacc.Caller(client);
-  }
+  Modules(Client client) : _client = client;
 
-  late final _iaic.Caller serverpod_auth_idp;
+  final Client _client;
 
-  late final _iacc.Caller serverpod_auth_core;
+  late final _iaic.Caller serverpod_auth_idp = _iaic.Caller(_client);
+
+  late final _iacc.Caller serverpod_auth_core = _iacc.Caller(_client);
 }
 
 class Client extends _isc.ServerpodClientShared {
@@ -1724,80 +1725,61 @@ class Client extends _isc.ServerpodClientShared {
          disconnectStreamsOnLostInternetConnection:
              disconnectStreamsOnLostInternetConnection,
          httpClientOverride: httpClientOverride,
-       ) {
-    customerAuth = EndpointCustomerAuth(this);
-    employeeAuth = EndpointEmployeeAuth(this);
-    employee = EndpointEmployee(this);
-    ownerAuth = EndpointOwnerAuth(this);
-    platformDirectory = EndpointPlatformDirectory(this);
-    superAdminAuth = EndpointSuperAdminAuth(this);
-    building = EndpointBuilding(this);
-    cashRegister = EndpointCashRegister(this);
-    dashboard = EndpointDashboard(this);
-    customerPlace = EndpointCustomerPlace(this);
-    customerVenue = EndpointCustomerVenue(this);
-    employeeAccess = EndpointEmployeeAccess(this);
-    articleComposition = EndpointArticleComposition(this);
-    ingredient = EndpointIngredient(this);
-    menuArticle = EndpointMenuArticle(this);
-    menuCategory = EndpointMenuCategory(this);
-    notification = EndpointNotification(this);
-    customerOrder = EndpointCustomerOrder(this);
-    order = EndpointOrder(this);
-    pack = EndpointPack(this);
-    reservation = EndpointReservation(this);
-    platformStats = EndpointPlatformStats(this);
-    venueTable = EndpointVenueTable(this);
-    modules = Modules(this);
-  }
+       );
 
-  late final EndpointCustomerAuth customerAuth;
+  late final EndpointCustomerAuth customerAuth = EndpointCustomerAuth(this);
 
-  late final EndpointEmployeeAuth employeeAuth;
+  late final EndpointEmployeeAuth employeeAuth = EndpointEmployeeAuth(this);
 
-  late final EndpointEmployee employee;
+  late final EndpointEmployee employee = EndpointEmployee(this);
 
-  late final EndpointOwnerAuth ownerAuth;
+  late final EndpointOwnerAuth ownerAuth = EndpointOwnerAuth(this);
 
-  late final EndpointPlatformDirectory platformDirectory;
+  late final EndpointPlatformDirectory platformDirectory =
+      EndpointPlatformDirectory(this);
 
-  late final EndpointSuperAdminAuth superAdminAuth;
+  late final EndpointSuperAdminAuth superAdminAuth = EndpointSuperAdminAuth(
+    this,
+  );
 
-  late final EndpointBuilding building;
+  late final EndpointBuilding building = EndpointBuilding(this);
 
-  late final EndpointCashRegister cashRegister;
+  late final EndpointCashRegister cashRegister = EndpointCashRegister(this);
 
-  late final EndpointDashboard dashboard;
+  late final EndpointDashboard dashboard = EndpointDashboard(this);
 
-  late final EndpointCustomerPlace customerPlace;
+  late final EndpointCustomerPlace customerPlace = EndpointCustomerPlace(this);
 
-  late final EndpointCustomerVenue customerVenue;
+  late final EndpointCustomerVenue customerVenue = EndpointCustomerVenue(this);
 
-  late final EndpointEmployeeAccess employeeAccess;
+  late final EndpointEmployeeAccess employeeAccess = EndpointEmployeeAccess(
+    this,
+  );
 
-  late final EndpointArticleComposition articleComposition;
+  late final EndpointArticleComposition articleComposition =
+      EndpointArticleComposition(this);
 
-  late final EndpointIngredient ingredient;
+  late final EndpointIngredient ingredient = EndpointIngredient(this);
 
-  late final EndpointMenuArticle menuArticle;
+  late final EndpointMenuArticle menuArticle = EndpointMenuArticle(this);
 
-  late final EndpointMenuCategory menuCategory;
+  late final EndpointMenuCategory menuCategory = EndpointMenuCategory(this);
 
-  late final EndpointNotification notification;
+  late final EndpointNotification notification = EndpointNotification(this);
 
-  late final EndpointCustomerOrder customerOrder;
+  late final EndpointCustomerOrder customerOrder = EndpointCustomerOrder(this);
 
-  late final EndpointOrder order;
+  late final EndpointOrder order = EndpointOrder(this);
 
-  late final EndpointPack pack;
+  late final EndpointPack pack = EndpointPack(this);
 
-  late final EndpointReservation reservation;
+  late final EndpointReservation reservation = EndpointReservation(this);
 
-  late final EndpointPlatformStats platformStats;
+  late final EndpointPlatformStats platformStats = EndpointPlatformStats(this);
 
-  late final EndpointVenueTable venueTable;
+  late final EndpointVenueTable venueTable = EndpointVenueTable(this);
 
-  late final Modules modules;
+  late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {

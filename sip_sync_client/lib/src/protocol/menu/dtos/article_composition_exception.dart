@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import '../../menu/dtos/article_composition_error_code.dart' as _i7ao2wrk;
 
 abstract class ArticleCompositionException

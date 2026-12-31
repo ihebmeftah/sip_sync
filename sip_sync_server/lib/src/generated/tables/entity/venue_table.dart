@@ -11,8 +11,11 @@
 // ignore_for_file: dead_code, unnecessary_null_comparison
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:async' as _ida;
+
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../buildings/entity/building.dart' as _iaohraio;
 import '../../orders/entity/venue_order.dart' as _iwamn8sj;
 import '../../reservations/entity/table_reservation.dart' as _i6tkokf9;
@@ -109,15 +112,17 @@ abstract class VenueTable
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   VenueTable copyWith({
-    _is.UuidValue? id,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? buildingId,
-    _iaohraio.Building? building,
+    _iaohraio.Building? building = const _UndefinedVenueTable$building(),
     int? number,
     int? maxSeats,
     bool? isActive,
     DateTime? createdAt,
-    List<_iwamn8sj.VenueOrder>? orders,
-    List<_i6tkokf9.TableReservation>? reservationLinks,
+    List<_iwamn8sj.VenueOrder>? orders =
+        const _is.$UndefinedList<_iwamn8sj.VenueOrder>(),
+    List<_i6tkokf9.TableReservation>? reservationLinks =
+        const _is.$UndefinedList<_i6tkokf9.TableReservation>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -180,7 +185,10 @@ abstract class VenueTable
   }
 }
 
-class _Undefined {}
+class _UndefinedVenueTable$building extends _is.UndefinedSentinel
+    implements _iaohraio.Building {
+  const _UndefinedVenueTable$building();
+}
 
 class _VenueTableImpl extends VenueTable {
   _VenueTableImpl({
@@ -210,32 +218,34 @@ class _VenueTableImpl extends VenueTable {
   @_is.useResult
   @override
   VenueTable copyWith({
-    Object? id = _Undefined,
+    _is.UuidValue? id = const _is.$UndefinedUuidValue(),
     _is.UuidValue? buildingId,
-    Object? building = _Undefined,
+    _iaohraio.Building? building = const _UndefinedVenueTable$building(),
     int? number,
     int? maxSeats,
     bool? isActive,
     DateTime? createdAt,
-    Object? orders = _Undefined,
-    Object? reservationLinks = _Undefined,
+    List<_iwamn8sj.VenueOrder>? orders =
+        const _is.$UndefinedList<_iwamn8sj.VenueOrder>(),
+    List<_i6tkokf9.TableReservation>? reservationLinks =
+        const _is.$UndefinedList<_i6tkokf9.TableReservation>(),
   }) {
     return VenueTable(
-      id: id is _is.UuidValue? ? id : this.id,
+      id: id is _is.UndefinedSentinel ? this.id : id,
       buildingId: buildingId ?? this.buildingId,
-      building: building is _iaohraio.Building?
-          ? building
-          : this.building?.copyWith(),
+      building: building is _is.UndefinedSentinel
+          ? this.building?.copyWith()
+          : building,
       number: number ?? this.number,
       maxSeats: maxSeats ?? this.maxSeats,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
-      orders: orders is List<_iwamn8sj.VenueOrder>?
-          ? orders
-          : this.orders?.map((e0) => e0.copyWith()).toList(),
-      reservationLinks: reservationLinks is List<_i6tkokf9.TableReservation>?
-          ? reservationLinks
-          : this.reservationLinks?.map((e0) => e0.copyWith()).toList(),
+      orders: orders is _is.UndefinedSentinel
+          ? this.orders?.map((e0) => e0.copyWith()).toList()
+          : orders,
+      reservationLinks: reservationLinks is _is.UndefinedSentinel
+          ? this.reservationLinks?.map((e0) => e0.copyWith()).toList()
+          : reservationLinks,
     );
   }
 }
@@ -524,6 +534,71 @@ class VenueTableRepository {
       include: include,
       lockMode: lockMode,
       lockBehavior: lockBehavior,
+    );
+  }
+
+  /// Emits [VenueTable]s matching the given query parameters every time the
+  /// source tables are modified.
+  ///
+  /// Use [where] to specify which items to include in the return value.
+  /// If none is specified, all items will be returned.
+  ///
+  /// To specify the order of the items use [orderBy] or [orderByList]
+  /// when sorting by multiple columns.
+  ///
+  /// The maximum number of items can be set by [limit]. If no limit is set,
+  /// all items matching the query will be returned.
+  ///
+  /// [offset] defines how many items to skip, after which [limit] (or all)
+  /// items are read from the database.
+  ///
+  /// Use [throttle] to specify the minimum interval between queries. It can
+  /// also be set to `null`, in which case the stream will only be throttled
+  /// when its subscription is paused.
+  ///
+  /// Source tables are collected from the queried table, [where], [orderBy],
+  /// [orderByList], and the [include] graph. [alsoTriggerOnTables] is added
+  /// to that set. Pass [Table] instances such as `VenueTable.t`.
+  ///
+  /// Raw [Expression] SQL is not inspected. Tables referenced only in raw
+  /// SQL must be passed via [alsoTriggerOnTables].
+  ///
+  /// The stream always reads committed state and never joins an ambient
+  /// [Transaction]. Emissions for a write fire after that write commits.
+  ///
+  /// Currently only supported on SQLite. Calling this method on PostgreSQL
+  /// throws an [UnsupportedError].
+  ///
+  /// ```dart
+  /// var subscription = Persons.db.watch(
+  ///   session,
+  ///   where: (t) => t.lastName.equals('Jones'),
+  ///   orderBy: (t) => t.firstName,
+  ///   limit: 100,
+  /// ).listen((persons) {
+  ///   // Handle the latest matching rows.
+  /// });
+  /// ```
+  _ida.Stream<List<VenueTable>> watch(
+    _is.DatabaseSession session, {
+    _is.WhereExpressionBuilder<VenueTableTable>? where,
+    int? limit,
+    int? offset,
+    _is.OrderByBuilder<VenueTableTable>? orderBy,
+    _is.OrderByListBuilder<VenueTableTable>? orderByList,
+    VenueTableInclude? include,
+    Duration? throttle = const Duration(milliseconds: 30),
+    Iterable<_is.Table>? alsoTriggerOnTables,
+  }) {
+    return session.db.watch<VenueTable>(
+      where: where?.call(VenueTable.t),
+      orderBy: orderBy?.call(VenueTable.t),
+      orderByList: orderByList?.call(VenueTable.t),
+      limit: limit,
+      offset: offset,
+      include: include,
+      throttle: throttle,
+      alsoTriggerOnTables: alsoTriggerOnTables,
     );
   }
 

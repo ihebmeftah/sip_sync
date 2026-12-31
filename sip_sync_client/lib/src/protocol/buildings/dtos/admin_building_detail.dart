@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:sip_sync_client/src/protocol/protocol.dart' as _iozg9o5r;
+
 import '../../buildings/dtos/admin_building_view.dart' as _i991oo14;
 import '../../packs/dtos/building_pack_assignment_view.dart' as _ijuhp44c;
 import '../../packs/dtos/pack_billing_period.dart' as _iohcjejn;
@@ -125,7 +126,7 @@ abstract class AdminBuildingDetail
     double? customerSales,
     double? feeEarned,
     _iohcjejn.PackBillingPeriod? packBillingPeriod,
-    DateTime? packExpiresAt,
+    DateTime? packExpiresAt = const _isc.$UndefinedDateTime(),
     List<_ijuhp44c.BuildingPackAssignmentView>? packHistory,
   });
   @override
@@ -222,7 +223,7 @@ class _AdminBuildingDetailImpl extends AdminBuildingDetail {
     double? customerSales,
     double? feeEarned,
     Object? packBillingPeriod = _Undefined,
-    Object? packExpiresAt = _Undefined,
+    DateTime? packExpiresAt = const _isc.$UndefinedDateTime(),
     List<_ijuhp44c.BuildingPackAssignmentView>? packHistory,
   }) {
     return AdminBuildingDetail(
@@ -238,9 +239,9 @@ class _AdminBuildingDetailImpl extends AdminBuildingDetail {
       packBillingPeriod: packBillingPeriod is _iohcjejn.PackBillingPeriod?
           ? packBillingPeriod
           : this.packBillingPeriod,
-      packExpiresAt: packExpiresAt is DateTime?
-          ? packExpiresAt
-          : this.packExpiresAt,
+      packExpiresAt: packExpiresAt is _isc.UndefinedSentinel
+          ? this.packExpiresAt
+          : packExpiresAt,
       packHistory:
           packHistory ?? this.packHistory.map((e0) => e0.copyWith()).toList(),
     );

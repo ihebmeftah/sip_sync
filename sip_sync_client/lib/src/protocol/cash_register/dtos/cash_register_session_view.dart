@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:sip_sync_client/src/protocol/protocol.dart' as _iozg9o5r;
+
 import '../../cash_register/cash_register_status.dart' as _ib16ienm;
 import '../../orders/dtos/order_actor_view.dart' as _i1wfgxvh;
 
@@ -114,8 +115,9 @@ abstract class CashRegisterSessionView
     _i1wfgxvh.OrderActorView? openedBy,
     DateTime? openedAt,
     double? startCash,
-    _i1wfgxvh.OrderActorView? closedBy,
-    DateTime? closedAt,
+    _i1wfgxvh.OrderActorView? closedBy =
+        const _UndefinedCashRegisterSessionView$closedBy(),
+    DateTime? closedAt = const _isc.$UndefinedDateTime(),
     double? endCash,
     int? orderCount,
     double? paidTotal,
@@ -164,6 +166,11 @@ abstract class CashRegisterSessionView
 
 class _Undefined {}
 
+class _UndefinedCashRegisterSessionView$closedBy extends _isc.UndefinedSentinel
+    implements _i1wfgxvh.OrderActorView {
+  const _UndefinedCashRegisterSessionView$closedBy();
+}
+
 class _CashRegisterSessionViewImpl extends CashRegisterSessionView {
   _CashRegisterSessionViewImpl({
     required _isc.UuidValue id,
@@ -202,8 +209,9 @@ class _CashRegisterSessionViewImpl extends CashRegisterSessionView {
     _i1wfgxvh.OrderActorView? openedBy,
     DateTime? openedAt,
     Object? startCash = _Undefined,
-    Object? closedBy = _Undefined,
-    Object? closedAt = _Undefined,
+    _i1wfgxvh.OrderActorView? closedBy =
+        const _UndefinedCashRegisterSessionView$closedBy(),
+    DateTime? closedAt = const _isc.$UndefinedDateTime(),
     Object? endCash = _Undefined,
     int? orderCount,
     double? paidTotal,
@@ -215,10 +223,10 @@ class _CashRegisterSessionViewImpl extends CashRegisterSessionView {
       openedBy: openedBy ?? this.openedBy.copyWith(),
       openedAt: openedAt ?? this.openedAt,
       startCash: startCash is double? ? startCash : this.startCash,
-      closedBy: closedBy is _i1wfgxvh.OrderActorView?
-          ? closedBy
-          : this.closedBy?.copyWith(),
-      closedAt: closedAt is DateTime? ? closedAt : this.closedAt,
+      closedBy: closedBy is _isc.UndefinedSentinel
+          ? this.closedBy?.copyWith()
+          : closedBy,
+      closedAt: closedAt is _isc.UndefinedSentinel ? this.closedAt : closedAt,
       endCash: endCash is double? ? endCash : this.endCash,
       orderCount: orderCount ?? this.orderCount,
       paidTotal: paidTotal ?? this.paidTotal,

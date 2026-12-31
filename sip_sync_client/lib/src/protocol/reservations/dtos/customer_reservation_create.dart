@@ -56,7 +56,7 @@ abstract class CustomerReservationCreate
   CustomerReservationCreate copyWith({
     _isc.UuidValue? buildingId,
     DateTime? startsAt,
-    DateTime? endsAt,
+    DateTime? endsAt = const _isc.$UndefinedDateTime(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -84,8 +84,6 @@ abstract class CustomerReservationCreate
   }
 }
 
-class _Undefined {}
-
 class _CustomerReservationCreateImpl extends CustomerReservationCreate {
   _CustomerReservationCreateImpl({
     required _isc.UuidValue buildingId,
@@ -104,12 +102,12 @@ class _CustomerReservationCreateImpl extends CustomerReservationCreate {
   CustomerReservationCreate copyWith({
     _isc.UuidValue? buildingId,
     DateTime? startsAt,
-    Object? endsAt = _Undefined,
+    DateTime? endsAt = const _isc.$UndefinedDateTime(),
   }) {
     return CustomerReservationCreate(
       buildingId: buildingId ?? this.buildingId,
       startsAt: startsAt ?? this.startsAt,
-      endsAt: endsAt is DateTime? ? endsAt : this.endsAt,
+      endsAt: endsAt is _isc.UndefinedSentinel ? this.endsAt : endsAt,
     );
   }
 }

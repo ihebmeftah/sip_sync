@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../employee_access/dtos/employee_access_view.dart' as _ihjvf6nj;
 
 abstract class EmployeeSessionView
@@ -94,8 +95,9 @@ abstract class EmployeeSessionView
     _is.UuidValue? id,
     _is.UuidValue? buildingId,
     _is.UuidValue? ownerId,
-    _is.UuidValue? accessId,
-    _ihjvf6nj.EmployeeAccessView? access,
+    _is.UuidValue? accessId = const _is.$UndefinedUuidValue(),
+    _ihjvf6nj.EmployeeAccessView? access =
+        const _UndefinedEmployeeSessionView$access(),
     String? username,
     String? phoneNumber,
     String? firstName,
@@ -142,7 +144,10 @@ abstract class EmployeeSessionView
   }
 }
 
-class _Undefined {}
+class _UndefinedEmployeeSessionView$access extends _is.UndefinedSentinel
+    implements _ihjvf6nj.EmployeeAccessView {
+  const _UndefinedEmployeeSessionView$access();
+}
 
 class _EmployeeSessionViewImpl extends EmployeeSessionView {
   _EmployeeSessionViewImpl({
@@ -177,8 +182,9 @@ class _EmployeeSessionViewImpl extends EmployeeSessionView {
     _is.UuidValue? id,
     _is.UuidValue? buildingId,
     _is.UuidValue? ownerId,
-    Object? accessId = _Undefined,
-    Object? access = _Undefined,
+    _is.UuidValue? accessId = const _is.$UndefinedUuidValue(),
+    _ihjvf6nj.EmployeeAccessView? access =
+        const _UndefinedEmployeeSessionView$access(),
     String? username,
     String? phoneNumber,
     String? firstName,
@@ -189,10 +195,10 @@ class _EmployeeSessionViewImpl extends EmployeeSessionView {
       id: id ?? this.id,
       buildingId: buildingId ?? this.buildingId,
       ownerId: ownerId ?? this.ownerId,
-      accessId: accessId is _is.UuidValue? ? accessId : this.accessId,
-      access: access is _ihjvf6nj.EmployeeAccessView?
-          ? access
-          : this.access?.copyWith(),
+      accessId: accessId is _is.UndefinedSentinel ? this.accessId : accessId,
+      access: access is _is.UndefinedSentinel
+          ? this.access?.copyWith()
+          : access,
       username: username ?? this.username,
       phoneNumber: phoneNumber ?? this.phoneNumber,
       firstName: firstName ?? this.firstName,

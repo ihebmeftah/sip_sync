@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:sip_sync_server/src/generated/protocol.dart' as _iaib1p48;
+
 import '../../auth/dtos/actor_type.dart' as _i6ch5qy5;
 import '../../auth/dtos/customer_session_view.dart' as _i3k4drn5;
 import '../../auth/dtos/employee_session_view.dart' as _i93vc624;
@@ -100,10 +101,13 @@ abstract class AuthTokenResult
     String? refreshToken,
     DateTime? expiresAt,
     _i6ch5qy5.ActorType? actorType,
-    _ivo6wr7r.OwnerSessionView? owner,
-    _i93vc624.EmployeeSessionView? employee,
-    _i3k4drn5.CustomerSessionView? customer,
-    _igso29pm.SuperAdminSessionView? superAdmin,
+    _ivo6wr7r.OwnerSessionView? owner = const _UndefinedAuthTokenResult$owner(),
+    _i93vc624.EmployeeSessionView? employee =
+        const _UndefinedAuthTokenResult$employee(),
+    _i3k4drn5.CustomerSessionView? customer =
+        const _UndefinedAuthTokenResult$customer(),
+    _igso29pm.SuperAdminSessionView? superAdmin =
+        const _UndefinedAuthTokenResult$superAdmin(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -141,7 +145,25 @@ abstract class AuthTokenResult
   }
 }
 
-class _Undefined {}
+class _UndefinedAuthTokenResult$owner extends _is.UndefinedSentinel
+    implements _ivo6wr7r.OwnerSessionView {
+  const _UndefinedAuthTokenResult$owner();
+}
+
+class _UndefinedAuthTokenResult$employee extends _is.UndefinedSentinel
+    implements _i93vc624.EmployeeSessionView {
+  const _UndefinedAuthTokenResult$employee();
+}
+
+class _UndefinedAuthTokenResult$customer extends _is.UndefinedSentinel
+    implements _i3k4drn5.CustomerSessionView {
+  const _UndefinedAuthTokenResult$customer();
+}
+
+class _UndefinedAuthTokenResult$superAdmin extends _is.UndefinedSentinel
+    implements _igso29pm.SuperAdminSessionView {
+  const _UndefinedAuthTokenResult$superAdmin();
+}
 
 class _AuthTokenResultImpl extends AuthTokenResult {
   _AuthTokenResultImpl({
@@ -173,28 +195,29 @@ class _AuthTokenResultImpl extends AuthTokenResult {
     String? refreshToken,
     DateTime? expiresAt,
     _i6ch5qy5.ActorType? actorType,
-    Object? owner = _Undefined,
-    Object? employee = _Undefined,
-    Object? customer = _Undefined,
-    Object? superAdmin = _Undefined,
+    _ivo6wr7r.OwnerSessionView? owner = const _UndefinedAuthTokenResult$owner(),
+    _i93vc624.EmployeeSessionView? employee =
+        const _UndefinedAuthTokenResult$employee(),
+    _i3k4drn5.CustomerSessionView? customer =
+        const _UndefinedAuthTokenResult$customer(),
+    _igso29pm.SuperAdminSessionView? superAdmin =
+        const _UndefinedAuthTokenResult$superAdmin(),
   }) {
     return AuthTokenResult(
       token: token ?? this.token,
       refreshToken: refreshToken ?? this.refreshToken,
       expiresAt: expiresAt ?? this.expiresAt,
       actorType: actorType ?? this.actorType,
-      owner: owner is _ivo6wr7r.OwnerSessionView?
-          ? owner
-          : this.owner?.copyWith(),
-      employee: employee is _i93vc624.EmployeeSessionView?
-          ? employee
-          : this.employee?.copyWith(),
-      customer: customer is _i3k4drn5.CustomerSessionView?
-          ? customer
-          : this.customer?.copyWith(),
-      superAdmin: superAdmin is _igso29pm.SuperAdminSessionView?
-          ? superAdmin
-          : this.superAdmin?.copyWith(),
+      owner: owner is _is.UndefinedSentinel ? this.owner?.copyWith() : owner,
+      employee: employee is _is.UndefinedSentinel
+          ? this.employee?.copyWith()
+          : employee,
+      customer: customer is _is.UndefinedSentinel
+          ? this.customer?.copyWith()
+          : customer,
+      superAdmin: superAdmin is _is.UndefinedSentinel
+          ? this.superAdmin?.copyWith()
+          : superAdmin,
     );
   }
 }

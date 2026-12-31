@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+
 import '../../packs/dtos/building_pack_end_reason.dart' as _ie6yrju5;
 import '../../packs/dtos/pack_billing_period.dart' as _iohcjejn;
 
@@ -99,8 +100,8 @@ abstract class BuildingPackAssignmentView
     String? packName,
     _iohcjejn.PackBillingPeriod? billingPeriod,
     DateTime? startedAt,
-    DateTime? expiresAt,
-    DateTime? endedAt,
+    DateTime? expiresAt = const _isc.$UndefinedDateTime(),
+    DateTime? endedAt = const _isc.$UndefinedDateTime(),
     _ie6yrju5.BuildingPackEndReason? endReason,
   });
   @override
@@ -177,8 +178,8 @@ class _BuildingPackAssignmentViewImpl extends BuildingPackAssignmentView {
     String? packName,
     Object? billingPeriod = _Undefined,
     DateTime? startedAt,
-    Object? expiresAt = _Undefined,
-    Object? endedAt = _Undefined,
+    DateTime? expiresAt = const _isc.$UndefinedDateTime(),
+    DateTime? endedAt = const _isc.$UndefinedDateTime(),
     Object? endReason = _Undefined,
   }) {
     return BuildingPackAssignmentView(
@@ -190,8 +191,10 @@ class _BuildingPackAssignmentViewImpl extends BuildingPackAssignmentView {
           ? billingPeriod
           : this.billingPeriod,
       startedAt: startedAt ?? this.startedAt,
-      expiresAt: expiresAt is DateTime? ? expiresAt : this.expiresAt,
-      endedAt: endedAt is DateTime? ? endedAt : this.endedAt,
+      expiresAt: expiresAt is _isc.UndefinedSentinel
+          ? this.expiresAt
+          : expiresAt,
+      endedAt: endedAt is _isc.UndefinedSentinel ? this.endedAt : endedAt,
       endReason: endReason is _ie6yrju5.BuildingPackEndReason?
           ? endReason
           : this.endReason,
