@@ -207,24 +207,18 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          customerDiscoveryRepositoryProvider.overrideWith((ref) => _Repo()),
-          openCustomerOrderProvider.overrideWith(_HasOpenOrder.new),
-          notificationInboxProvider.overrideWith(_QuietInbox.new),
-        ],
-        child: MaterialApp(
-          locale: const Locale('en'),
-          home: const VenueDetailView(buildingId: _id),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
-          ],
+    final router = GoRouter(
+      initialLocation: '/',
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const VenueDetailView(buildingId: _id),
         ),
-      ),
+      ],
     );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_app(router, openOrder: _HasOpenOrder.new));
     await tester.pumpAndSettle();
 
     expect(find.text('The kitchen has your order'), findsOneWidget);
@@ -265,11 +259,14 @@ class _QuietInbox extends NotificationInbox {
   }
 }
 
-Widget _app(GoRouter router) {
+Widget _app(
+  GoRouter router, {
+  OpenCustomerOrder Function() openOrder = _NoOpenOrder.new,
+}) {
   return ProviderScope(
     overrides: [
       customerDiscoveryRepositoryProvider.overrideWith((ref) => _Repo()),
-      openCustomerOrderProvider.overrideWith(_NoOpenOrder.new),
+      openCustomerOrderProvider.overrideWith(openOrder),
       notificationInboxProvider.overrideWith(_QuietInbox.new),
     ],
     child: MaterialApp.router(

@@ -5,6 +5,7 @@ import 'package:sip_sync_server/src/generated/protocol.dart';
 import 'package:sip_sync_server/src/packs/pack_catalog.dart';
 import 'package:test/test.dart';
 
+import 'strict_mode_helper.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
@@ -95,6 +96,7 @@ void main() {
 
     test('owner creates order and advances item to payed', () async {
       final setup = await setupFixture();
+      await enableStrictMode(endpoints, setup.ownerSession, setup.building);
       final created = await endpoints.order.create(
         setup.ownerSession,
         OrderCreate(

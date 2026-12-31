@@ -3,6 +3,7 @@ import 'package:sip_sync_server/src/generated/protocol.dart';
 import 'package:sip_sync_server/src/packs/pack_catalog.dart';
 import 'package:test/test.dart';
 
+import 'strict_mode_helper.dart';
 import 'test_tools/serverpod_test_tools.dart';
 
 void main() {
@@ -663,6 +664,7 @@ void main() {
           building.id,
           'floor',
         );
+        await enableStrictMode(endpoints, ownerSession, building);
         final category = await endpoints.menuCategory.create(
           ownerSession,
           MenuCategoryCreate(buildingId: building.id, name: 'Tea'),
