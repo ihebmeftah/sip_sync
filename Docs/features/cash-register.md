@@ -14,7 +14,7 @@ Status: finished
 - **Super admin** — the pack capability only. No register operations.
 - A customer, an owner of another building, and an employee of another building are rejected.
 
-New buildings seed **Gerant** with the flag on. Waiter and Barista stay off. Profiles that already exist stay off until the owner turns the flag on.
+New buildings seed **Gerant** with the flag on. Waiter and Barista stay off.
 
 ## What a session is
 
@@ -30,14 +30,14 @@ There is still no card-versus-cash split, and no second till. Every payed line o
 4. An owner or an employee with the flag opens the register from a dialog. Opening cash is optional. A negative amount is rejected. A second open is rejected. While the shift is open, the screen counts the time since it started.
 5. New orders store `cashRegisterSessionId`. The item board and the order list default to that session. Day chips on the list still pick another day. The dashboard welcome band says this register, and order and item counts use the session. A session can run past midnight. The 8-day list limit does not apply to the open session.
 6. Close is refused while that session still has an order in progress. Pay or cancel those tickets first. Closing cash is entered in the same dialog. It is required when the shift has an opening count (`endCashRequired`), and optional when opening cash was left blank. History is a grid of closed sessions, without the tickets. A date picker limits that grid to shifts that started on one day. Only the owner sees opening cash, closing cash, the paid total, and the drawer check, and only the owner can correct those amounts after they were saved.
-7. Tickets that already existed keep a null session id. Turning the switch on does not rewrite them. The live board, while a session is open, still shows in-progress tickets that have no session, so an older open ticket is not hidden. Those tickets are not part of the shift counts.
+7. Tickets created while the switch was off have no session id, and turning the switch on does not change them. The live board, while a session is open, still shows in-progress tickets that have no session, so a ticket opened before the switch was turned on is not hidden. Those tickets are not part of the shift counts.
 
 Open requires the pack switch and the venue switch. Close of a session that is already in progress is still allowed after the venue switch is turned off, so the shift can end.
 
 ## Data
 
 - `cash_register_session` — building, status `progress` or `closed`, opened-by actor, openedAt, optional `startCash`, closed-by actor, closedAt, optional `endCash`.
-- `venue_order.cashRegisterSessionId` — set on create while a session is open. Null on older tickets.
+- `venue_order.cashRegisterSessionId` — set on create while a session is open. Null when the ticket was created with no session open.
 - `building.cashRegisterEnabled` — default false.
 - `pack.cashRegister` — capability boolean. `PackFeature.cashRegister`.
 - `employee_access.cashRegister` — open and close.

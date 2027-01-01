@@ -27,8 +27,6 @@ Route guards are UX only. The endpoint checks the actor and the pack.
 8. At the start, the table stays marked reserved and names the guest, and orders are allowed. A scan does not have to confirm arrival first. A confirmed reservation with no table does not hold the floor.
 9. If the end passes while the row is still `confirmed`, it becomes `noShow` and any tables unlock. Staff can cancel a `requested` or `confirmed` row before arrival.
 
-Rows saved by the previous flow as `booked` are rewritten to `confirmed` the next time reservations are read, keeping their tables.
-
 ## Data
 
 - `building.reservationFee` — default amount, venue currency.
@@ -41,7 +39,7 @@ Rows saved by the previous flow as `booked` are rewritten to `confirmed` the nex
 - `VenueTableView` carries `reservationPhase` (`none`, `soon`, `holding`), the guest name, and the start, so the floor can warn without a second call.
 - `CustomerVenueDetail.reservationsEnabled` is true only when the pack includes reservations and the venue switch is on. `reservationsClosedByVenue` is true only when the pack includes them and the venue switch is off; the customer app then disables **Reserve now** instead of showing the plan message. `reservationFee` is the building default.
 
-Seeded caps: free off, counter 8/day, floor 30/day, house and group on with no cap. Existing databases get those values from the migration that adds the columns. Later pack edits are left alone.
+Seeded caps: free off, counter 8/day, floor 30/day, house and group on with no cap. Later pack edits are left alone.
 
 ## Realtime
 

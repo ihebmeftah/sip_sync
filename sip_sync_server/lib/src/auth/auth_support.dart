@@ -97,7 +97,6 @@ class AuthSupport {
     );
     return AuthTokenResult(
       token: issued.token,
-      refreshToken: issued.refreshToken,
       expiresAt: issued.expiresAt,
       actorType: ActorType.owner,
       owner: OwnerSessionView(
@@ -143,7 +142,6 @@ class AuthSupport {
     }
     return AuthTokenResult(
       token: issued.token,
-      refreshToken: issued.refreshToken,
       expiresAt: issued.expiresAt,
       actorType: ActorType.employee,
       employee: EmployeeSessionView(
@@ -172,7 +170,6 @@ class AuthSupport {
     );
     return AuthTokenResult(
       token: issued.token,
-      refreshToken: issued.refreshToken,
       expiresAt: issued.expiresAt,
       actorType: ActorType.customer,
       customer: CustomerSessionView(
@@ -196,7 +193,6 @@ class AuthSupport {
     );
     return AuthTokenResult(
       token: issued.token,
-      refreshToken: issued.refreshToken,
       expiresAt: issued.expiresAt,
       actorType: ActorType.superAdmin,
       superAdmin: SuperAdminSessionView(

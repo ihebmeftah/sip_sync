@@ -47,7 +47,7 @@ Statuses were checked against the server and app code on 2027-01-01.
 - [ ] Stop writing reset codes to the production log once email works.
 - [ ] Forgot password for customers.
 - [ ] Limit repeated sign-in and reset-code attempts.
-- [ ] Session refresh. A refresh token is issued, but no endpoint accepts it, so everyone signs in again after 30 days.
+- [ ] Session refresh. A session lasts 30 days, then everyone signs in again.
 
 **Employee management**
 

@@ -7,15 +7,11 @@ fields:
   actorType: ActorType
   actorId: UuidValue
   tokenHash: String
-  refreshTokenHash: String
   expiresAt: DateTime
   createdAt: DateTime, defaultModel=now
 indexes:
   auth_session_token_idx:
     fields: tokenHash
-    unique: true
-  auth_session_refresh_idx:
-    fields: refreshTokenHash
     unique: true
   auth_session_actor_idx:
     fields: actorType, actorId

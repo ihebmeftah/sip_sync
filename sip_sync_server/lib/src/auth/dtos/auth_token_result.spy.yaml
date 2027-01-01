@@ -2,7 +2,6 @@
 class: AuthTokenResult
 fields:
   token: String
-  refreshToken: String
   expiresAt: DateTime
   actorType: ActorType
   owner: OwnerSessionView?

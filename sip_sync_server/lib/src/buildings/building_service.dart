@@ -107,7 +107,7 @@ class BuildingService {
   /// Venue counts grouped by country. Super admin only.
   ///
   /// Each row is one country, with the venue count and the average coordinates
-  /// so a map can place a marker. Blank names are filled from the ISO code first.
+  /// so a map can place a marker.
   Future<List<CountryBuildingStat>> countryStats(Session session) async {
     AuthGuard.requireSuperAdmin(session);
     final rows = await session.db.unsafeQuery('''
@@ -126,18 +126,6 @@ ORDER BY COUNT(*) DESC, "countryName" ASC
           longitude: (row[4] as num).toDouble(),
         ),
     ];
-  }
-
-  /// Stores the English country name when an older row only has the code.
-  Future<Building> _withCountryName(Session session, Building row) async {
-    if (row.countryName.isNotEmpty) {
-      return row;
-    }
-    final name = PhoneNumbers.countryNameFromCode(row.countryCode);
-    if (name == null) {
-      return row;
-    }
-    return Building.db.updateRow(session, row.copyWith(countryName: name));
   }
 
   /// Blank search and no pack leave the list unfiltered.
@@ -410,10 +398,7 @@ ORDER BY COUNT(*) DESC, "countryName" ASC
   }
 
   Future<BuildingView> _view(Session session, Building row) async {
-    final current = await _withCountryName(
-      session,
-      await PackExpiry.apply(session, row),
-    );
+    final current = await PackExpiry.apply(session, row);
     final staff = await Employee.db.find(
       session,
       where: (t) => t.buildingId.equals(current.id!),
@@ -574,10 +559,7 @@ ORDER BY COUNT(*) DESC, "countryName" ASC
   }
 
   Future<AdminBuildingDetail> _detail(Session session, Building row) async {
-    final current = await _withCountryName(
-      session,
-      await PackExpiry.apply(session, row),
-    );
+    final current = await PackExpiry.apply(session, row);
     final id = current.id!;
     final pack = current.pack!;
     final categoryCount = await MenuCategory.db.count(

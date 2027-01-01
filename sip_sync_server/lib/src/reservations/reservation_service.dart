@@ -26,7 +26,6 @@ class ReservationService {
     DateTime day,
   ) async {
     await _requireStaff(session, buildingId);
-    await _prepare(session);
     await settleNoShows(session, buildingId);
     final range = _utcDay(day);
     final rows = await Reservation.db.find(
@@ -48,7 +47,6 @@ class ReservationService {
   /// Customer requests for [buildingId] that staff have not accepted or cancelled.
   Future<int> pendingCount(Session session, UuidValue buildingId) async {
     await _requireStaff(session, buildingId);
-    await _prepare(session);
     await settleNoShows(session, buildingId);
     return Reservation.db.count(
       session,
@@ -63,7 +61,6 @@ class ReservationService {
   /// Newest rows come first.
   Future<List<ReservationView>> listMine(Session session) async {
     final ctx = _requireCustomer(session);
-    await _prepare(session);
     await _settleForCustomer(session, ctx.actorId);
     final now = DateTime.now().toUtc();
     final rows = await Reservation.db.find(
@@ -90,7 +87,6 @@ class ReservationService {
     ReservationCreate request,
   ) async {
     final ctx = await _requireStaff(session, request.buildingId);
-    await _prepare(session);
     final guest = await _guestForStaff(session, request);
     return _insert(
       session,
@@ -114,7 +110,6 @@ class ReservationService {
     CustomerReservationCreate request,
   ) async {
     final ctx = _requireCustomer(session);
-    await _prepare(session);
     final customer = await Customer.db.findById(session, ctx.actorId);
     if (customer == null) {
       throw ReservationException(
@@ -233,7 +228,6 @@ class ReservationService {
 
   /// Accepts a customer request. The table is assigned afterwards.
   Future<ReservationView> confirm(Session session, UuidValue id) async {
-    await _prepare(session);
     final ctx = AuthGuard.requireAny(session);
     final row = await _load(session, id);
     await _requireStaff(session, row.buildingId);
@@ -270,7 +264,6 @@ class ReservationService {
     UuidValue id,
     List<UuidValue> tableIds,
   ) async {
-    await _prepare(session);
     final row = await _load(session, id);
     await _requireStaff(session, row.buildingId);
     if (row.status != ReservationStatus.confirmed) {
@@ -320,7 +313,6 @@ class ReservationService {
   ///
   /// Customers can cancel only their own future one.
   Future<ReservationView> cancel(Session session, UuidValue id) async {
-    await _prepare(session);
     final ctx = AuthGuard.requireAny(session);
     final row = await _load(session, id);
     if (row.status != ReservationStatus.requested &&
@@ -363,7 +355,6 @@ class ReservationService {
     UuidValue tableId,
   ) async {
     await _requireStaff(session, buildingId);
-    await _prepare(session);
     await settleNoShows(session, buildingId);
     final holding = await _holdingForTable(session, tableId);
     if (holding == null || holding.buildingId != buildingId) {
@@ -384,7 +375,6 @@ class ReservationService {
     Session session,
     UuidValue buildingId,
   ) async {
-    await _prepare(session);
     await settleNoShows(session, buildingId);
     final now = DateTime.now().toUtc();
     final horizon = now.add(reservationSoonWindow);
@@ -424,7 +414,6 @@ class ReservationService {
   /// Turns ended confirmed rows into `noShow`, and unanswered requests into
   /// `cancelled`, so a table can take orders again and the daily cap frees up.
   Future<void> settleNoShows(Session session, UuidValue buildingId) async {
-    await _prepare(session);
     final now = DateTime.now().toUtc();
     final due = await Reservation.db.find(
       session,
@@ -450,19 +439,6 @@ class ReservationService {
         );
       }
     }
-  }
-
-  /// Older builds stored an accepted booking as `booked`. Rewrite those rows
-  /// before the ORM reads them, because that value is no longer a status.
-  Future<void> _prepare(Session session) async {
-    await session.db.unsafeQuery('''
-UPDATE "reservation"
-SET "status" = 'confirmed',
-    "confirmedAt" = COALESCE("confirmedAt", "createdAt"),
-    "confirmedById" = COALESCE("confirmedById", "createdById")
-WHERE "status" = 'booked'
-RETURNING "id"
-''');
   }
 
   Future<void> _settleForCustomer(Session session, UuidValue customerId) async {

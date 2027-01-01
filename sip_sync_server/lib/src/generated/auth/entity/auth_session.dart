@@ -24,7 +24,6 @@ abstract class AuthSession
     required this.actorType,
     required this.actorId,
     required this.tokenHash,
-    required this.refreshTokenHash,
     required this.expiresAt,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
@@ -34,7 +33,6 @@ abstract class AuthSession
     required _i6ch5qy5.ActorType actorType,
     required _is.UuidValue actorId,
     required String tokenHash,
-    required String refreshTokenHash,
     required DateTime expiresAt,
     DateTime? createdAt,
   }) = _AuthSessionImpl;
@@ -51,7 +49,6 @@ abstract class AuthSession
         jsonSerialization['actorId'],
       ),
       tokenHash: jsonSerialization['tokenHash'] as String,
-      refreshTokenHash: jsonSerialization['refreshTokenHash'] as String,
       expiresAt: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['expiresAt'],
       ),
@@ -74,8 +71,6 @@ abstract class AuthSession
 
   String tokenHash;
 
-  String refreshTokenHash;
-
   DateTime expiresAt;
 
   DateTime createdAt;
@@ -91,7 +86,6 @@ abstract class AuthSession
     _i6ch5qy5.ActorType? actorType,
     _is.UuidValue? actorId,
     String? tokenHash,
-    String? refreshTokenHash,
     DateTime? expiresAt,
     DateTime? createdAt,
   });
@@ -103,7 +97,6 @@ abstract class AuthSession
       'actorType': actorType.toJson(),
       'actorId': actorId.toJson(),
       'tokenHash': tokenHash,
-      'refreshTokenHash': refreshTokenHash,
       'expiresAt': expiresAt.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -148,7 +141,6 @@ class _AuthSessionImpl extends AuthSession {
     required _i6ch5qy5.ActorType actorType,
     required _is.UuidValue actorId,
     required String tokenHash,
-    required String refreshTokenHash,
     required DateTime expiresAt,
     DateTime? createdAt,
   }) : super._(
@@ -156,7 +148,6 @@ class _AuthSessionImpl extends AuthSession {
          actorType: actorType,
          actorId: actorId,
          tokenHash: tokenHash,
-         refreshTokenHash: refreshTokenHash,
          expiresAt: expiresAt,
          createdAt: createdAt,
        );
@@ -170,7 +161,6 @@ class _AuthSessionImpl extends AuthSession {
     _i6ch5qy5.ActorType? actorType,
     _is.UuidValue? actorId,
     String? tokenHash,
-    String? refreshTokenHash,
     DateTime? expiresAt,
     DateTime? createdAt,
   }) {
@@ -179,7 +169,6 @@ class _AuthSessionImpl extends AuthSession {
       actorType: actorType ?? this.actorType,
       actorId: actorId ?? this.actorId,
       tokenHash: tokenHash ?? this.tokenHash,
-      refreshTokenHash: refreshTokenHash ?? this.refreshTokenHash,
       expiresAt: expiresAt ?? this.expiresAt,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -206,12 +195,6 @@ class AuthSessionUpdateTable extends _is.UpdateTable<AuthSessionTable> {
     table.tokenHash,
     value,
   );
-
-  _is.ColumnValue<String, String> refreshTokenHash(String value) =>
-      _is.ColumnValue(
-        table.refreshTokenHash,
-        value,
-      );
 
   _is.ColumnValue<DateTime, DateTime> expiresAt(DateTime value) =>
       _is.ColumnValue(
@@ -242,10 +225,6 @@ class AuthSessionTable extends _is.Table<_is.UuidValue?> {
       'tokenHash',
       this,
     );
-    refreshTokenHash = _is.ColumnString(
-      'refreshTokenHash',
-      this,
-    );
     expiresAt = _is.ColumnDateTime(
       'expiresAt',
       this,
@@ -264,8 +243,6 @@ class AuthSessionTable extends _is.Table<_is.UuidValue?> {
 
   late final _is.ColumnString tokenHash;
 
-  late final _is.ColumnString refreshTokenHash;
-
   late final _is.ColumnDateTime expiresAt;
 
   late final _is.ColumnDateTime createdAt;
@@ -276,7 +253,6 @@ class AuthSessionTable extends _is.Table<_is.UuidValue?> {
     actorType,
     actorId,
     tokenHash,
-    refreshTokenHash,
     expiresAt,
     createdAt,
   ];

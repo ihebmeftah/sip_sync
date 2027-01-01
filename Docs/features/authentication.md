@@ -23,7 +23,7 @@ All three clients plus `sip_sync_server`.
 | Employee | `employee` | username + password | no — owner creates |
 | Super admin | `super_admin` | email + password | no — admin invites / seed |
 
-Passwords are hashed (**bcrypt**) on the actor row (`passwordHash`). Sessions are opaque bearer tokens stored hashed in `auth_session` (`tokenHash`, optional `refreshTokenHash`, `actorType`, `actorId`, expiry).
+Passwords are hashed (**bcrypt**) on the actor row (`passwordHash`). Sessions are opaque bearer tokens stored hashed in `auth_session` (`tokenHash`, `actorType`, `actorId`, expiry).
 
 Phone numbers for owners, employees, customers, and venues are stored in **E.164** (`+216…`). Server validation requires a known country dial code.
 

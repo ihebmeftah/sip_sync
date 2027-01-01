@@ -24,7 +24,6 @@ abstract class AuthTokenResult
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
   AuthTokenResult._({
     required this.token,
-    required this.refreshToken,
     required this.expiresAt,
     required this.actorType,
     this.owner,
@@ -35,7 +34,6 @@ abstract class AuthTokenResult
 
   factory AuthTokenResult({
     required String token,
-    required String refreshToken,
     required DateTime expiresAt,
     required _i6ch5qy5.ActorType actorType,
     _ivo6wr7r.OwnerSessionView? owner,
@@ -47,7 +45,6 @@ abstract class AuthTokenResult
   factory AuthTokenResult.fromJson(Map<String, dynamic> jsonSerialization) {
     return AuthTokenResult(
       token: jsonSerialization['token'] as String,
-      refreshToken: jsonSerialization['refreshToken'] as String,
       expiresAt: _isc.DateTimeJsonExtension.fromJson(
         jsonSerialization['expiresAt'],
       ),
@@ -79,8 +76,6 @@ abstract class AuthTokenResult
 
   String token;
 
-  String refreshToken;
-
   DateTime expiresAt;
 
   _i6ch5qy5.ActorType actorType;
@@ -98,7 +93,6 @@ abstract class AuthTokenResult
   @_isc.useResult
   AuthTokenResult copyWith({
     String? token,
-    String? refreshToken,
     DateTime? expiresAt,
     _i6ch5qy5.ActorType? actorType,
     _ivo6wr7r.OwnerSessionView? owner = const _UndefinedAuthTokenResult$owner(),
@@ -114,7 +108,6 @@ abstract class AuthTokenResult
     return {
       '__className__': 'AuthTokenResult',
       'token': token,
-      'refreshToken': refreshToken,
       'expiresAt': expiresAt.toJson(),
       'actorType': actorType.toJson(),
       if (owner != null) 'owner': owner?.toJson(),
@@ -129,7 +122,6 @@ abstract class AuthTokenResult
     return {
       '__className__': 'AuthTokenResult',
       'token': token,
-      'refreshToken': refreshToken,
       'expiresAt': expiresAt.toJson(),
       'actorType': actorType.toJson(),
       if (owner != null) 'owner': owner?.toJsonForProtocol(),
@@ -168,7 +160,6 @@ class _UndefinedAuthTokenResult$superAdmin extends _isc.UndefinedSentinel
 class _AuthTokenResultImpl extends AuthTokenResult {
   _AuthTokenResultImpl({
     required String token,
-    required String refreshToken,
     required DateTime expiresAt,
     required _i6ch5qy5.ActorType actorType,
     _ivo6wr7r.OwnerSessionView? owner,
@@ -177,7 +168,6 @@ class _AuthTokenResultImpl extends AuthTokenResult {
     _igso29pm.SuperAdminSessionView? superAdmin,
   }) : super._(
          token: token,
-         refreshToken: refreshToken,
          expiresAt: expiresAt,
          actorType: actorType,
          owner: owner,
@@ -192,7 +182,6 @@ class _AuthTokenResultImpl extends AuthTokenResult {
   @override
   AuthTokenResult copyWith({
     String? token,
-    String? refreshToken,
     DateTime? expiresAt,
     _i6ch5qy5.ActorType? actorType,
     _ivo6wr7r.OwnerSessionView? owner = const _UndefinedAuthTokenResult$owner(),
@@ -205,7 +194,6 @@ class _AuthTokenResultImpl extends AuthTokenResult {
   }) {
     return AuthTokenResult(
       token: token ?? this.token,
-      refreshToken: refreshToken ?? this.refreshToken,
       expiresAt: expiresAt ?? this.expiresAt,
       actorType: actorType ?? this.actorType,
       owner: owner is _isc.UndefinedSentinel ? this.owner?.copyWith() : owner,

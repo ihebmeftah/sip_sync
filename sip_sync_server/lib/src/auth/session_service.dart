@@ -14,7 +14,6 @@ class SessionService {
   Future<
     ({
       String token,
-      String refreshToken,
       DateTime expiresAt,
       UuidValue sessionId,
     })
@@ -25,7 +24,6 @@ class SessionService {
     required UuidValue actorId,
   }) async {
     final token = _tokens.generateToken();
-    final refresh = _tokens.generateToken();
     final expiresAt = DateTime.now().toUtc().add(_ttl);
     final row = await AuthSession.db.insertRow(
       session,
@@ -33,13 +31,11 @@ class SessionService {
         actorType: actorType,
         actorId: actorId,
         tokenHash: _tokens.hashToken(token),
-        refreshTokenHash: _tokens.hashToken(refresh),
         expiresAt: expiresAt,
       ),
     );
     return (
       token: token,
-      refreshToken: refresh,
       expiresAt: expiresAt,
       sessionId: row.id!,
     );

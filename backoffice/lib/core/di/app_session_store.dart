@@ -9,11 +9,9 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
   AppSessionStore();
 
   static const _tokenKey = 'sip_backoffice_token';
-  static const _refreshKey = 'sip_backoffice_refresh';
   static const _sessionKey = 'sip_backoffice_session';
 
   String? _token;
-  String? refreshToken;
   SuperAdminSessionView? superAdmin;
 
   String? get token => _token;
@@ -31,7 +29,6 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString(_tokenKey);
-    refreshToken = prefs.getString(_refreshKey);
     final raw = prefs.getString(_sessionKey);
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -57,11 +54,9 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
 
   Future<void> applyAuth(AuthTokenResult result) async {
     _token = result.token;
-    refreshToken = result.refreshToken;
     superAdmin = result.superAdmin;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, result.token);
-    await prefs.setString(_refreshKey, result.refreshToken);
     await _persistSession();
     notifyListeners();
   }
@@ -74,11 +69,9 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
 
   Future<void> clear() async {
     _token = null;
-    refreshToken = null;
     superAdmin = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
-    await prefs.remove(_refreshKey);
     await prefs.remove(_sessionKey);
     notifyListeners();
   }

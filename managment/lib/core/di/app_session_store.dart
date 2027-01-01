@@ -9,12 +9,10 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
   AppSessionStore();
 
   static const _tokenKey = 'sip_mgmt_token';
-  static const _refreshKey = 'sip_mgmt_refresh';
   static const _actorKey = 'sip_mgmt_actor';
   static const _sessionKey = 'sip_mgmt_session';
 
   String? _token;
-  String? refreshToken;
   ActorType? _actorType;
   OwnerSessionView? owner;
   EmployeeSessionView? employee;
@@ -42,7 +40,6 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString(_tokenKey);
-    refreshToken = prefs.getString(_refreshKey);
     final actor = prefs.getString(_actorKey);
     _actorType = switch (actor) {
       'owner' => ActorType.owner,
@@ -82,13 +79,11 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
 
   Future<void> applyAuth(AuthTokenResult result) async {
     _token = result.token;
-    refreshToken = result.refreshToken;
     _actorType = result.actorType;
     owner = result.owner;
     employee = result.employee;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_tokenKey, result.token);
-    await prefs.setString(_refreshKey, result.refreshToken);
     await prefs.setString(_actorKey, result.actorType.name);
     await _persistSessionJson();
     notifyListeners();
@@ -110,13 +105,11 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
 
   Future<void> clear() async {
     _token = null;
-    refreshToken = null;
     _actorType = null;
     owner = null;
     employee = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
-    await prefs.remove(_refreshKey);
     await prefs.remove(_actorKey);
     await prefs.remove(_sessionKey);
     notifyListeners();
