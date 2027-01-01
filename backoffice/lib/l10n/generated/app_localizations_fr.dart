@@ -215,9 +215,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get packsTitle => 'Packs';
 
   @override
-  String get screenWorking => 'Cet écran fonctionne.';
-
-  @override
   String get usersTitle => 'Utilisateurs';
 
   @override

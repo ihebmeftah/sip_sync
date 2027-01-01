@@ -481,12 +481,6 @@ abstract class AppLocalizations {
   /// **'Packs'**
   String get packsTitle;
 
-  /// No description provided for @screenWorking.
-  ///
-  /// In en, this message translates to:
-  /// **'This screen is working.'**
-  String get screenWorking;
-
   /// No description provided for @usersTitle.
   ///
   /// In en, this message translates to:

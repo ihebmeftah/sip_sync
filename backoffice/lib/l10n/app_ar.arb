@@ -64,7 +64,6 @@
   "createdAt": "تاريخ الإنشاء",
   "accountCreated": "أُنشئ في {when}",
   "packsTitle": "الباقات",
-  "screenWorking": "هذه الشاشة تعمل.",
   "usersTitle": "المستخدمون",
   "usersSubtitle": "حسابات المكتب التي يمكنها الدخول إلى هذه اللوحة.",
   "buildingsTitle": "المباني",

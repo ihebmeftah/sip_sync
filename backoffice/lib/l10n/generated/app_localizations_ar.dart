@@ -211,9 +211,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get packsTitle => 'الباقات';
 
   @override
-  String get screenWorking => 'هذه الشاشة تعمل.';
-
-  @override
   String get usersTitle => 'المستخدمون';
 
   @override

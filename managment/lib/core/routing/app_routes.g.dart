@@ -258,12 +258,6 @@ RouteBase get $opsShellRoute => ShellRouteData.$route(
       factory: $AccessProfileEditRoute._fromState,
     ),
     GoRouteData.$route(
-      path: '/b/:buildingId/pos',
-      name: 'pos',
-      hasOverriddenOnExit: false,
-      factory: $PosRoute._fromState,
-    ),
-    GoRouteData.$route(
       path: '/b/:buildingId/orders/new/articles',
       name: 'orderCreateArticles',
       hasOverriddenOnExit: false,
@@ -635,30 +629,6 @@ mixin $AccessProfileEditRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/b/${Uri.encodeComponent(_self.buildingId)}/access/${Uri.encodeComponent(_self.accessId)}/edit',
   );
-
-  @override
-  void go(BuildContext context) => context.go(location);
-
-  @override
-  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
-
-  @override
-  void pushReplacement(BuildContext context) =>
-      context.pushReplacement(location);
-
-  @override
-  void replace(BuildContext context) => context.replace(location);
-}
-
-mixin $PosRoute on GoRouteData {
-  static PosRoute _fromState(GoRouterState state) =>
-      PosRoute(buildingId: state.pathParameters['buildingId']!);
-
-  PosRoute get _self => this as PosRoute;
-
-  @override
-  String get location =>
-      GoRouteData.$location('/b/${Uri.encodeComponent(_self.buildingId)}/pos');
 
   @override
   void go(BuildContext context) => context.go(location);

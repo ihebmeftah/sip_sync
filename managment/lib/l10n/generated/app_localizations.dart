@@ -715,12 +715,6 @@ abstract class AppLocalizations {
   /// **'Ingredients'**
   String get navIngredients;
 
-  /// No description provided for @navPos.
-  ///
-  /// In en, this message translates to:
-  /// **'POS'**
-  String get navPos;
-
   /// No description provided for @navOrders.
   ///
   /// In en, this message translates to:
@@ -804,18 +798,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Out of stock: {names}'**
   String orderIngredientOutOfStock(String names);
-
-  /// No description provided for @helloScreen.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello, {screen}'**
-  String helloScreen(String screen);
-
-  /// No description provided for @placeholderBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This screen is not connected to the server yet.'**
-  String get placeholderBody;
 
   /// No description provided for @saveProfile.
   ///
@@ -2401,12 +2383,6 @@ abstract class AppLocalizations {
   /// **'Create order'**
   String get createOrder;
 
-  /// No description provided for @newOrderHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Select a table, then add articles. You are recorded as the launcher.'**
-  String get newOrderHint;
-
   /// No description provided for @orderSelectTablePrompt.
   ///
   /// In en, this message translates to:
@@ -2485,12 +2461,6 @@ abstract class AppLocalizations {
   /// **'Remove unit'**
   String get orderRemoveUnit;
 
-  /// No description provided for @orderTableOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Table (optional)'**
-  String get orderTableOptional;
-
   /// No description provided for @orderNoTable.
   ///
   /// In en, this message translates to:
@@ -2503,18 +2473,6 @@ abstract class AppLocalizations {
   /// **'Table {number}'**
   String orderTableNumber(int number);
 
-  /// No description provided for @orderNeedArticles.
-  ///
-  /// In en, this message translates to:
-  /// **'Add articles in Products before creating an order.'**
-  String get orderNeedArticles;
-
-  /// No description provided for @validationOrderItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Add at least one article.'**
-  String get validationOrderItems;
-
   /// No description provided for @orderItemsLabel.
   ///
   /// In en, this message translates to:
@@ -2526,12 +2484,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Items'**
   String get orderItemsHeading;
-
-  /// No description provided for @orderDetailTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Order · {table}'**
-  String orderDetailTitle(String table);
 
   /// No description provided for @orderRefTitle.
   ///

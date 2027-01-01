@@ -335,9 +335,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navIngredients => 'المكوّنات';
 
   @override
-  String get navPos => 'نقطة البيع';
-
-  @override
   String get navOrders => 'الطلبات';
 
   @override
@@ -383,14 +380,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String orderIngredientOutOfStock(String names) {
     return 'نفد المخزون: $names';
   }
-
-  @override
-  String helloScreen(String screen) {
-    return 'مرحباً، $screen';
-  }
-
-  @override
-  String get placeholderBody => 'هذه الشاشة غير متصلة بالخادم بعد.';
 
   @override
   String get saveProfile => 'حفظ الملف';
@@ -1250,9 +1239,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createOrder => 'إنشاء الطلب';
 
   @override
-  String get newOrderHint => 'اختر طاولة ثم أضف الأصناف. تُسجَّل كمنشئ الطلب.';
-
-  @override
   String get orderSelectTablePrompt => 'اختر طاولة لهذا الطلب.';
 
   @override
@@ -1294,9 +1280,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get orderRemoveUnit => 'إزالة وحدة';
 
   @override
-  String get orderTableOptional => 'الطاولة (اختياري)';
-
-  @override
   String get orderNoTable => 'بدون طاولة';
 
   @override
@@ -1305,21 +1288,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get orderNeedArticles => 'أضف أصنافاً في المنتجات قبل إنشاء طلب.';
-
-  @override
-  String get validationOrderItems => 'أضف صنفاً واحداً على الأقل.';
-
-  @override
   String get orderItemsLabel => 'أصناف';
 
   @override
   String get orderItemsHeading => 'الأصناف';
-
-  @override
-  String orderDetailTitle(String table) {
-    return 'طلب · $table';
-  }
 
   @override
   String orderRefTitle(int ref) {

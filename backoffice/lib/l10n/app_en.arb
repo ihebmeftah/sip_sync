@@ -71,7 +71,6 @@
     "placeholders": { "when": { "type": "String" } }
   },
   "packsTitle": "Packs",
-  "screenWorking": "This screen is working.",
   "usersTitle": "Users",
   "usersSubtitle": "Backoffice accounts that can sign in to this console.",
   "buildingsTitle": "Buildings",

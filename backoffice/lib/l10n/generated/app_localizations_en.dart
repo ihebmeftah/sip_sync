@@ -213,9 +213,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get packsTitle => 'Packs';
 
   @override
-  String get screenWorking => 'This screen is working.';
-
-  @override
   String get usersTitle => 'Users';
 
   @override

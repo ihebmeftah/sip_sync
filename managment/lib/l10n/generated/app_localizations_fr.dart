@@ -349,9 +349,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navIngredients => 'Ingrédients';
 
   @override
-  String get navPos => 'Caisse';
-
-  @override
   String get navOrders => 'Commandes';
 
   @override
@@ -398,15 +395,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String orderIngredientOutOfStock(String names) {
     return 'En rupture : $names';
   }
-
-  @override
-  String helloScreen(String screen) {
-    return 'Bonjour, $screen';
-  }
-
-  @override
-  String get placeholderBody =>
-      'Cet écran n’est pas encore branché au serveur.';
 
   @override
   String get saveProfile => 'Enregistrer le profil';
@@ -1293,10 +1281,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createOrder => 'Créer la commande';
 
   @override
-  String get newOrderHint =>
-      'Choisissez une table, puis ajoutez des articles. Vous êtes enregistré comme lanceur.';
-
-  @override
   String get orderSelectTablePrompt =>
       'Sélectionnez une table pour cette commande.';
 
@@ -1341,9 +1325,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get orderRemoveUnit => 'Retirer une unité';
 
   @override
-  String get orderTableOptional => 'Table (facultatif)';
-
-  @override
   String get orderNoTable => 'Sans table';
 
   @override
@@ -1352,22 +1333,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get orderNeedArticles =>
-      'Ajoutez des articles dans Produits avant de commander.';
-
-  @override
-  String get validationOrderItems => 'Ajoutez au moins un article.';
-
-  @override
   String get orderItemsLabel => 'articles';
 
   @override
   String get orderItemsHeading => 'Articles';
-
-  @override
-  String orderDetailTitle(String table) {
-    return 'Commande · $table';
-  }
 
   @override
   String orderRefTitle(int ref) {

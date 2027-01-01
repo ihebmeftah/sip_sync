@@ -159,7 +159,6 @@ class BuildingEditRoute extends GoRouteData with $BuildingEditRoute {
       path: '/b/:buildingId/access/:accessId/edit',
       name: 'accessProfileEdit',
     ),
-    TypedGoRoute<PosRoute>(path: '/b/:buildingId/pos', name: 'pos'),
     TypedGoRoute<OrderCreateArticlesRoute>(
       path: '/b/:buildingId/orders/new/articles',
       name: 'orderCreateArticles',
@@ -362,17 +361,6 @@ class AccessProfileEditRoute extends GoRouteData with $AccessProfileEditRoute {
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return AccessProfileEditPage(buildingId: buildingId, accessId: accessId);
-  }
-}
-
-class PosRoute extends GoRouteData with $PosRoute {
-  const PosRoute({required this.buildingId});
-
-  final String buildingId;
-
-  @override
-  Widget build(BuildContext context, GoRouterState state) {
-    return OrdersPage(buildingId: buildingId);
   }
 }
 

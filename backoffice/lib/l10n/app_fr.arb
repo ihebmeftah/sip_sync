@@ -64,7 +64,6 @@
   "createdAt": "Créé",
   "accountCreated": "Créé le {when}",
   "packsTitle": "Packs",
-  "screenWorking": "Cet écran fonctionne.",
   "usersTitle": "Utilisateurs",
   "usersSubtitle": "Comptes backoffice autorisés à ouvrir cette console.",
   "buildingsTitle": "Établissements",
