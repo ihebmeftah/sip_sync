@@ -1,7 +1,8 @@
 ---
-description: Distinctive production UI for Sip Sync Flutter apps; reuse core widgets
-globs: "{managment,sip_sync_flutter,backoffice}/**/*.dart"
-alwaysApply: false
+paths:
+  - "managment/**/*.dart"
+  - "sip_sync_flutter/**/*.dart"
+  - "backoffice/**/*.dart"
 ---
 
 # UI design

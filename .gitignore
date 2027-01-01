@@ -8,11 +8,11 @@ pubspec_overrides.yaml
 # Agents
 .dart_skills/
 .agents/
-.claude/
+.claude/*
+!.claude/rules/
+!.claude/skills/
 .gemini/
-.cursor/*
-!.cursor/rules/
-!.cursor/skills/
+.cursor/
 .vscode/mcp.json
 .codex/
 .mcp.json

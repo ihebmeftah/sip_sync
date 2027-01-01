@@ -71,4 +71,4 @@ iOS also needs local-network HTTP (`NSAllowsLocalNetworking` in `Info.plist`); A
 
 ## Agent conventions
 
-See `AGENTS.md`, `.cursor/rules/`, and `.cursor/skills/sip-sync-*`.
+See `CLAUDE.md`, `.claude/rules/`, and `.claude/skills/sip-sync-*`.

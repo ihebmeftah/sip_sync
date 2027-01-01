@@ -16,7 +16,7 @@ Stack on every Flutter app: **MVVM**, **Riverpod + riverpod_generator**, **go_ro
 
 `serverpod start` auto-launches all three Flutter apps (`sip_sync_flutter` :8090, `managment` :8091, `backoffice` :8092). After changing `@riverpod` or `@TypedGoRoute` annotations, run `dart run build_runner build --delete-conflicting-outputs` in that app (commit the `.g.dart` files).
 
-Before implementing a feature, read `.cursor/skills/sip-sync-feature-development/SKILL.md` and the matching `Docs/features/` file (create it if missing). Follow `.cursor/rules/` for architecture, security, i18n, and docs.
+Before implementing a feature, read `.claude/skills/sip-sync-feature-development/SKILL.md` and the matching `Docs/features/` file (create it if missing). Follow `.claude/rules/` for architecture, security, i18n, and docs.
 
 ## Serverpod workflow
 

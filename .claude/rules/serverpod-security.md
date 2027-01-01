@@ -1,7 +1,6 @@
 ---
-description: Endpoint auth, scopes, DTOs, and error handling on the Serverpod backend
-globs: "sip_sync_server/**/*.{dart,yaml}"
-alwaysApply: false
+paths:
+  - "sip_sync_server/**/*.{dart,yaml}"
 ---
 
 # Server security & DTOs
@@ -25,4 +24,4 @@ Never trust the client. Check `session.authenticated` and building membership / 
 
 Change `.spy.yaml` and endpoints — never `lib/src/generated/` or `sip_sync_client`.
 
-See `.cursor/skills/sip-sync-security-and-errors/SKILL.md`.
+See `.claude/skills/sip-sync-security-and-errors/SKILL.md`.

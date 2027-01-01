@@ -1,7 +1,8 @@
 ---
-description: English, Arabic, French localization, RTL, typography, and theming
-globs: "{managment,sip_sync_flutter,backoffice}/**/*.{dart,arb,yaml}"
-alwaysApply: false
+paths:
+  - "managment/**/*.{dart,arb,yaml}"
+  - "sip_sync_flutter/**/*.{dart,arb,yaml}"
+  - "backoffice/**/*.{dart,arb,yaml}"
 ---
 
 # i18n, text, theme

@@ -1,8 +1,3 @@
----
-description: Sip Sync product context, apps, and domain boundaries for every task
-alwaysApply: true
----
-
 # Sip Sync product
 
 Café / restaurant / lounge / bar platform. One Serverpod backend, three Flutter clients. Domain features in `Docs/` and `notes.txt` can change — confirm with the user before large schema work.
@@ -19,7 +14,7 @@ Do not leak owner/employee screens into the customer app, or customer flows into
 
 ## Before coding a feature
 
-1. Read `.cursor/skills/sip-sync-feature-development/SKILL.md`
+1. Read `.claude/skills/sip-sync-feature-development/SKILL.md`
 2. Add or update `Docs/features/<feature>.md`
 3. Server first (auth, DTOs, tests), then the Flutter app(s) that need the feature
 4. Document public APIs in code (dartdoc)

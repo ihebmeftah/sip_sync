@@ -1,8 +1,3 @@
----
-description: Use UUID (UuidValue) for all entity IDs in Serverpod and Flutter
-alwaysApply: true
----
-
 # IDs are UUIDs
 
 Use **UUID**, never `int` serials, for domain primary keys, foreign keys, and protocol ids.

@@ -1,7 +1,8 @@
 ---
-description: Validate Flutter forms in the UI before any server request
-globs: "{managment,sip_sync_flutter,backoffice}/**/*.dart"
-alwaysApply: false
+paths:
+  - "managment/**/*.dart"
+  - "sip_sync_flutter/**/*.dart"
+  - "backoffice/**/*.dart"
 ---
 
 # Form validation before the request

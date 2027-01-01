@@ -1,7 +1,8 @@
 ---
-description: MVVM, Riverpod, go_router, SOLID, and folder layout for Flutter apps
-globs: "{managment,sip_sync_flutter,backoffice}/**/*.dart"
-alwaysApply: false
+paths:
+  - "managment/**/*.dart"
+  - "sip_sync_flutter/**/*.dart"
+  - "backoffice/**/*.dart"
 ---
 
 # Flutter MVVM
@@ -34,4 +35,4 @@ Shared widgets live in `core/widgets`, not copied per screen. Feature widgets th
 
 `MaterialApp.router` + **typed** `go_router` (`go_router_builder`: `@TypedGoRoute` / `GoRouteData`). Navigate with typed routes, not raw path strings. Path params for entities are UUID strings. Auth `redirect` and role guards. No anonymous `Navigator.push` for app flows.
 
-See `.cursor/skills/sip-sync-mvvm-riverpod/SKILL.md`.
+See `.claude/skills/sip-sync-mvvm-riverpod/SKILL.md`.

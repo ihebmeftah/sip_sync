@@ -1,8 +1,3 @@
----
-description: In-code dartdoc and Docs/ feature documentation required with every feature
-alwaysApply: true
----
-
 # Documentation
 
 Every feature ships with code comments **and** a `Docs/` page.
