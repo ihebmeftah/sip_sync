@@ -1,6 +1,6 @@
 # Operations shell (management)
 
-Status: in progress
+Status: finished
 
 ## Apps
 

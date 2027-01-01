@@ -1,6 +1,6 @@
 # Order management
 
-Status: in progress (management wizard; customer pass-order on the menu)
+Status: in progress. See [what is still missing](../README.md#still-missing).
 
 ## Apps
 

@@ -1,6 +1,6 @@
 # Backoffice console
 
-Status: in progress
+Status: finished
 
 ## Apps
 

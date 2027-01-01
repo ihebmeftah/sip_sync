@@ -1,6 +1,6 @@
 # Packs
 
-Status: in progress
+Status: in progress. See [what is still missing](../README.md#still-missing).
 
 ## Apps
 

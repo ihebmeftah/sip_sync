@@ -1,6 +1,6 @@
 # Floor tables
 
-Status: shipped
+Status: finished
 
 ## Apps
 
@@ -39,7 +39,7 @@ Persisted (`venue_table`):
 | `isActive` | default `true` |
 | `createdAt` | |
 
-**Not persisted:** `status` (`available` \| `occupied` \| `reserved`). Returned on `VenueTableView` only. **Occupied** when the table has at least one order with status `progress`; otherwise **available** (reservations later).
+**Not persisted:** `status` (`available` \| `occupied` \| `reserved`). Returned on `VenueTableView` only. **Occupied** when the table has at least one order with status `progress`; **reserved** when a confirmed reservation holds it (see [reservations](reservations.md)); otherwise **available**.
 
 New-order create: if the building’s `tableMultiOrder` is **false**, creating on an occupied table is blocked (UI + server).
 

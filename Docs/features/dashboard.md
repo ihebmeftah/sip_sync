@@ -1,6 +1,6 @@
 # Management dashboard
 
-Status: in progress
+Status: finished
 
 ## Apps
 

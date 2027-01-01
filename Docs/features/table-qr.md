@@ -1,6 +1,6 @@
 # Table QR codes
 
-Status: in progress
+Status: finished
 
 ## Apps
 

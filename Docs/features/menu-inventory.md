@@ -1,10 +1,10 @@
 # Menu & inventory
 
-Status: in progress (categories + articles + ingredients + composition)
+Status: in progress. See [what is still missing](../README.md#still-missing).
 
 ## Apps
 
-Customer menu read comes later; management order create already deducts composition stock (see orders feature).
+`sip_sync_server`, `managment`, and `sip_sync_flutter` (customers read the menu, see [customer discovery](customer-discovery.md)). Creating an order deducts composition stock (see [orders](orders.md)).
 
 ## Actors and permissions
 

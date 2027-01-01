@@ -1,6 +1,6 @@
 # Buildings & multi-location
 
-Status: in progress
+Status: finished
 
 ## Apps
 

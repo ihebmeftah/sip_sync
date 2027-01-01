@@ -1,6 +1,6 @@
 # Reservations
 
-Status: shipped
+Status: finished
 
 ## Apps
 

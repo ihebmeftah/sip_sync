@@ -1,6 +1,6 @@
 # Cash register
 
-Status: shipped
+Status: finished
 
 ## Apps
 
