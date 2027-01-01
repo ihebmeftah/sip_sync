@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/di/onboarding_store.dart';
-import '../../../core/di/service_locator.dart';
+import '../../../core/di/app_providers.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -45,7 +44,7 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
   }
 
   Future<void> _finish() async {
-    await getIt<OnboardingStore>().complete();
+    await ref.read(onboardingStoreProvider).complete();
     if (!mounted) {
       return;
     }

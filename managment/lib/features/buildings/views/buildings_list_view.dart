@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
-import '../../../core/di/building_session.dart';
-import '../../../core/di/service_locator.dart';
 import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
@@ -114,8 +112,12 @@ class BuildingsListView extends ConsumerWidget {
                                       color: scheme.primary,
                                     ),
                               onTap: () {
-                                getIt<BuildingSession>().upsert(building);
-                                getIt<BuildingSession>().select(building.id);
+                                ref
+                                    .read(buildingSessionProvider)
+                                    .upsert(building);
+                                ref
+                                    .read(buildingSessionProvider)
+                                    .select(building.id);
                                 DashboardRoute(buildingId: building.id.uuid)
                                     .go(context);
                               },

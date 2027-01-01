@@ -143,7 +143,7 @@ final class OpenCustomerOrderProvider
   OpenCustomerOrder create() => OpenCustomerOrder();
 }
 
-String _$openCustomerOrderHash() => r'2d5b3fcc30b1c17135ac24194f8cccd16d8cfc77';
+String _$openCustomerOrderHash() => r'29dc30dc328ad60805d092704eae88b1d4e88f00';
 
 /// The customer's open order, kept live while they are signed in.
 ///

@@ -2,13 +2,13 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../di/app_session_store.dart';
-import '../di/service_locator.dart';
+import '../di/app_providers.dart';
 import 'app_routes.dart';
 
 part 'app_router.g.dart';
 
-String? _employeeHome() {
-  final id = getIt<AppSessionStore>().employeeBuildingId;
+String? _employeeHome(AppSessionStore store) {
+  final id = store.employeeBuildingId;
   if (id == null) {
     return null;
   }
@@ -17,7 +17,9 @@ String? _employeeHome() {
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final store = getIt<AppSessionStore>();
+  // Not appSessionStoreProvider: that one is announced on every session change,
+  // which would rebuild the router and lose the current page.
+  final store = ref.watch(sessionStoreProvider);
   return GoRouter(
     initialLocation: const SignInRoute().location,
     refreshListenable: store,
@@ -30,7 +32,7 @@ GoRouter appRouter(Ref ref) {
           location == const ForgotPasswordRoute().location;
       final onBuildings = location.startsWith('/buildings');
       final onOps = location.startsWith('/b/');
-      final employeeHome = _employeeHome();
+      final employeeHome = _employeeHome(store);
 
       if (!signedIn && !onAuth) {
         return const SignInRoute().location;

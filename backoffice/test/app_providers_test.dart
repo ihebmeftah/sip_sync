@@ -1,0 +1,69 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:backoffice/core/di/app_providers.dart';
+import 'package:backoffice/core/di/app_session_store.dart';
+import 'package:backoffice/core/routing/app_router.dart';
+import 'package:backoffice/features/auth/views/sign_in_view.dart';
+import 'package:backoffice/l10n/generated/app_localizations.dart';
+import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sip_sync_client/sip_sync_client.dart';
+
+/// The session store, the client, and the router must survive a session change.
+/// If one of them were rebuilt, the user would be signed out, lose live
+/// updates, or be sent back to the first page.
+void main() {
+  testWidgets('a saved session is there on launch and nothing is rebuilt when '
+      'it changes', (tester) async {
+    SharedPreferences.setMockInitialValues({'sip_backoffice_token': 'token'});
+    final store = AppSessionStore();
+    await store.load();
+    final container = ProviderContainer(
+      overrides: [
+        sessionStoreProvider.overrideWithValue(store),
+        clientProvider.overrideWithValue(Client('http://localhost:8080/')),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(appSessionStoreProvider).isSignedIn, isTrue);
+    final client = container.read(clientProvider);
+    final router = container.read(appRouterProvider);
+    final repository = container.read(packRepositoryProvider);
+
+    await store.clear();
+    await tester.pump();
+
+    final after = container.read(appSessionStoreProvider);
+    expect(after, same(store));
+    expect(after.isSignedIn, isFalse);
+    expect(container.read(clientProvider), same(client));
+    expect(container.read(appRouterProvider), same(router));
+    expect(container.read(packRepositoryProvider), same(repository));
+  });
+
+  testWidgets('signed out, the router opens sign-in', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = AppSessionStore();
+    await store.load();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sessionStoreProvider.overrideWithValue(store),
+          clientProvider.overrideWithValue(Client('http://localhost:8080/')),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) => ShadApp.router(
+            routerConfig: ref.watch(appRouterProvider),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [AppLocalizations.delegate],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SignInView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

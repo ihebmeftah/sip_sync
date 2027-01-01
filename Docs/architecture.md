@@ -4,7 +4,7 @@
 
 - Backend: Serverpod (`sip_sync_server`) + generated `sip_sync_client`
 - Flutter: MVVM, Riverpod + `riverpod_generator`, go_router + `go_router_builder`, `build_runner`
-- DI: Riverpod in widgets; GetIt for Serverpod `Client` and repositories used outside the tree (e.g. router `redirect`)
+- DI: Riverpod only. `loadAppOverrides` (`core/di/app_bootstrap.dart`) loads the saved session and creates the Serverpod `Client` before the first frame, then passes both to `ProviderScope`. Repositories are providers in `core/di/app_providers.dart`. The router and the client use `sessionStoreProvider`, which never changes; widgets that react to sign-in watch `appSessionStoreProvider`
 - i18n: ARB English, Arabic (RTL), French
 - Auth: Serverpod email identity plus Sip Sync profile/roles (`Docs/features/authentication.md`)
 - IDs: `UuidValue` everywhere (tables: `defaultPersist=random_v7`). Auth users already use UUID. Flutter route params are UUID strings → `UuidValue.fromString`.

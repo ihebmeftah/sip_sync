@@ -2,8 +2,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
-import '../../../core/di/building_session.dart';
-import '../../../core/di/service_locator.dart';
 import '../../../core/paging/list_paging.dart';
 import '../../auth/view_models/auth_view_model.dart';
 
@@ -18,7 +16,7 @@ class BuildingsViewModel extends _$BuildingsViewModel {
     _offset = 0;
     final actorId = ref.watch(signedInActorIdProvider);
     if (actorId == null) {
-      getIt<BuildingSession>().replace(const []);
+      ref.read(buildingSessionProvider).replace(const []);
       return BuildingPage(
         items: const [],
         total: 0,
@@ -52,7 +50,7 @@ class BuildingsViewModel extends _$BuildingsViewModel {
       _offset = ((page.total - 1) ~/ listPageSize) * listPageSize;
       return _load();
     }
-    getIt<BuildingSession>().showPage(page.items);
+    ref.read(buildingSessionProvider).showPage(page.items);
     return page;
   }
 }
@@ -93,6 +91,8 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
     required bool allowOutOfStockOrders,
     required bool cashRegisterEnabled,
   }) async {
+    // Read before the save: this screen may be gone when it finishes.
+    final session = ref.read(buildingSessionProvider);
     try {
       final existing = state.asData?.value;
       late final BuildingView saved;
@@ -152,7 +152,7 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
               cashRegisterEnabled: cashRegisterEnabled,
             );
       }
-      getIt<BuildingSession>().upsert(saved);
+      session.upsert(saved);
       await ref.read(buildingsViewModelProvider.notifier).refresh();
       return saved;
     } catch (error) {
@@ -175,6 +175,8 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
     required bool allowOutOfStockOrders,
     required bool cashRegisterEnabled,
   }) async {
+    // Read before the save: this screen may be gone when it finishes.
+    final session = ref.read(buildingSessionProvider);
     final existing = state.asData?.value;
     if (existing == null) {
       throw StateError('Venue configuration is not loaded.');
@@ -206,7 +208,7 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
           allowOutOfStockOrders: allowOutOfStockOrders,
           cashRegisterEnabled: cashRegisterEnabled,
         );
-    getIt<BuildingSession>().upsert(saved);
+    session.upsert(saved);
     state = AsyncData(saved);
     await ref.read(buildingsViewModelProvider.notifier).refresh();
     return saved;

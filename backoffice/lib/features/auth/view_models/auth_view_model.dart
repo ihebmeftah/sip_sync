@@ -3,7 +3,6 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
 import '../../../core/di/app_session_store.dart';
-import '../../../core/di/service_locator.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../data/repositories/super_admin_auth_repository.dart';
 
@@ -35,10 +34,11 @@ class AuthState {
 class AuthViewModel extends _$AuthViewModel {
   SuperAdminAuthRepository get _repository =>
       ref.read(superAdminAuthRepositoryProvider);
-  AppSessionStore get _store => getIt<AppSessionStore>();
+  late AppSessionStore _store;
 
   @override
   AuthState build() {
+    _store = ref.watch(sessionStoreProvider);
     _store.addListener(_onStoreChanged);
     ref.onDispose(() => _store.removeListener(_onStoreChanged));
     Future<void>.microtask(restore);

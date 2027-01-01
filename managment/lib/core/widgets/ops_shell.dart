@@ -12,7 +12,6 @@ import '../../l10n/generated/app_localizations.dart';
 import '../access/floor_access.dart';
 import '../di/app_providers.dart';
 import '../di/building_session.dart';
-import '../di/service_locator.dart';
 import '../di/theme_controller.dart';
 import '../routing/app_routes.dart';
 import '../theme/app_tokens.dart';
@@ -106,7 +105,7 @@ class _OpsShellState extends ConsumerState<OpsShell> {
       return;
     }
     final id = UuidValue.fromString(raw);
-    final session = getIt<BuildingSession>();
+    final session = ref.read(buildingSessionProvider);
     if (session.selectedId != id) {
       session.select(id);
     }

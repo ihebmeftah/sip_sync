@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
-import '../../../core/di/building_session.dart';
-import '../../../core/di/service_locator.dart';
+import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/errors/form_validators.dart';
@@ -492,8 +491,8 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                             }
                             return;
                           }
-                          getIt<BuildingSession>().upsert(saved);
-                          getIt<BuildingSession>().select(saved.id);
+                          ref.read(buildingSessionProvider).upsert(saved);
+                          ref.read(buildingSessionProvider).select(saved.id);
                           showSavedSnackBar(context);
                           DashboardRoute(buildingId: saved.id.uuid).go(context);
                         },

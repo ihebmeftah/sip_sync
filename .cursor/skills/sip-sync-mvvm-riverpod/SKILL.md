@@ -1,6 +1,6 @@
 ---
 name: sip-sync-mvvm-riverpod
-description: MVVM with Riverpod generator, go_router_builder, build_runner, and GetIt for Sip Sync Flutter apps. Use when creating screens, ViewModels, providers, repositories, navigation, or DI.
+description: MVVM with Riverpod generator, go_router_builder, build_runner, and Riverpod DI for Sip Sync Flutter apps. Use when creating screens, ViewModels, providers, repositories, navigation, or DI.
 ---
 
 # MVVM + Riverpod generator + typed go_router
@@ -39,17 +39,21 @@ ref.read(floorViewModelProvider.notifier).refresh();
 
 No `Client` in widgets.
 
-## GetIt (only when needed)
+## Dependency injection (Riverpod only)
 
-Register Serverpod `Client` and repositories in `core/di/service_locator.dart`. Use GetIt from `GoRouter.redirect` and other non-widget code. Riverpod providers wrap GetIt:
+Repositories are keep-alive providers in `core/di/app_providers.dart`:
 
 ```dart
 @Riverpod(keepAlive: true)
 AccountRepository accountRepository(Ref ref) =>
-    getIt<AccountRepository>();
+    AccountRepository(ref.watch(clientProvider));
 ```
 
-Do **not** put ViewModels in GetIt.
+The session store and the Serverpod `Client` must exist before the first frame. `loadAppOverrides` in `core/di/app_bootstrap.dart` creates them and `main` passes them to `ProviderScope`.
+
+- `sessionStoreProvider` never changes. Use it in the router, the client, and repositories.
+- `appSessionStoreProvider` announces every session change. Widgets and ViewModels that react to sign-in watch it.
+- Do not use `ref` inside `ref.onDispose`, and read what you need before an `await` in an auto-dispose notifier.
 
 ## Typed routes (`go_router_builder`)
 

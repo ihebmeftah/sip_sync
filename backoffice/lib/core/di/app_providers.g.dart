@@ -8,12 +8,78 @@ part of 'app_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The one session store for this run. It is loaded before the first frame and
+/// passed in by [loadAppOverrides], and it never changes, so the router and
+/// the client can hold on to it.
+///
+/// Widgets that must rebuild on sign-in or sign-out watch
+/// [appSessionStoreProvider] instead.
+
+@ProviderFor(sessionStore)
+final sessionStoreProvider = SessionStoreProvider._();
+
+/// The one session store for this run. It is loaded before the first frame and
+/// passed in by [loadAppOverrides], and it never changes, so the router and
+/// the client can hold on to it.
+///
+/// Widgets that must rebuild on sign-in or sign-out watch
+/// [appSessionStoreProvider] instead.
+
+final class SessionStoreProvider
+    extends
+        $FunctionalProvider<AppSessionStore, AppSessionStore, AppSessionStore>
+    with $Provider<AppSessionStore> {
+  /// The one session store for this run. It is loaded before the first frame and
+  /// passed in by [loadAppOverrides], and it never changes, so the router and
+  /// the client can hold on to it.
+  ///
+  /// Widgets that must rebuild on sign-in or sign-out watch
+  /// [appSessionStoreProvider] instead.
+  SessionStoreProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sessionStoreProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sessionStoreHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppSessionStore> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppSessionStore create(Ref ref) {
+    return sessionStore(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppSessionStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppSessionStore>(value),
+    );
+  }
+}
+
+String _$sessionStoreHash() => r'fa31b6bb4ab0dd54216b49f1e334558830e96514';
+
+/// Serverpod client for this run, created in [loadAppOverrides].
 
 @ProviderFor(client)
 final clientProvider = ClientProvider._();
 
+/// Serverpod client for this run, created in [loadAppOverrides].
+
 final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
     with $Provider<Client> {
+  /// Serverpod client for this run, created in [loadAppOverrides].
   ClientProvider._()
     : super(
         from: null,
@@ -47,7 +113,7 @@ final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
   }
 }
 
-String _$clientHash() => r'cd1ac107ee15d79c82574cd6d6680bc53670e85b';
+String _$clientHash() => r'57c4e6d7c1e53f3aa40b0ed3ced9aa34c867cc72';
 
 @ProviderFor(superAdminAuthRepository)
 final superAdminAuthRepositoryProvider = SuperAdminAuthRepositoryProvider._();
@@ -95,7 +161,7 @@ final class SuperAdminAuthRepositoryProvider
 }
 
 String _$superAdminAuthRepositoryHash() =>
-    r'6a6c34fa9c369e87109c0c64cc0bad037701f1e3';
+    r'b8b3ec3ad0bdab06e83fe600f890b44bdecec327';
 
 @ProviderFor(adminBuildingRepository)
 final adminBuildingRepositoryProvider = AdminBuildingRepositoryProvider._();
@@ -143,7 +209,7 @@ final class AdminBuildingRepositoryProvider
 }
 
 String _$adminBuildingRepositoryHash() =>
-    r'13875e9c445c18029e13d8e023a2b7618296d820';
+    r'945dd138dfd7eacdb0029221a791c34259efa41d';
 
 @ProviderFor(platformDirectoryRepository)
 final platformDirectoryRepositoryProvider =
@@ -192,7 +258,7 @@ final class PlatformDirectoryRepositoryProvider
 }
 
 String _$platformDirectoryRepositoryHash() =>
-    r'a1ca71ac1820ddcc8362858615657eb2052cb7a7';
+    r'7af7d511237eecbd76ffc08c2baff3a787c97c3a';
 
 @ProviderFor(packRepository)
 final packRepositoryProvider = PackRepositoryProvider._();
@@ -233,7 +299,7 @@ final class PackRepositoryProvider
   }
 }
 
-String _$packRepositoryHash() => r'd401f121657f67a0d50be9ec7cd41401962dc635';
+String _$packRepositoryHash() => r'd9280be19c0c132a76dd89125e0dec3b92efec07';
 
 @ProviderFor(platformStatsRepository)
 final platformStatsRepositoryProvider = PlatformStatsRepositoryProvider._();
@@ -281,15 +347,20 @@ final class PlatformStatsRepositoryProvider
 }
 
 String _$platformStatsRepositoryHash() =>
-    r'c8f452a5910b55198a468904ca62b6f1868faa38';
+    r'b025ea5def1eee804a8842eda7ed4c8f31333961';
+
+/// The session store, announced again each time the session changes.
 
 @ProviderFor(appSessionStore)
 final appSessionStoreProvider = AppSessionStoreProvider._();
+
+/// The session store, announced again each time the session changes.
 
 final class AppSessionStoreProvider
     extends
         $FunctionalProvider<AppSessionStore, AppSessionStore, AppSessionStore>
     with $Provider<AppSessionStore> {
+  /// The session store, announced again each time the session changes.
   AppSessionStoreProvider._()
     : super(
         from: null,
@@ -323,4 +394,4 @@ final class AppSessionStoreProvider
   }
 }
 
-String _$appSessionStoreHash() => r'4119692888a986f5a2fb6225be75421170f4563d';
+String _$appSessionStoreHash() => r'5c4844e680f7788bac4f3101cfd48b6f68288dd8';

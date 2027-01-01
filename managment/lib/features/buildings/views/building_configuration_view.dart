@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
-import '../../../core/di/building_session.dart';
-import '../../../core/di/service_locator.dart';
+import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -316,7 +315,7 @@ class _BuildingConfigurationViewState
                       if (!context.mounted) {
                         return;
                       }
-                      getIt<BuildingSession>().upsert(saved);
+                      ref.read(buildingSessionProvider).upsert(saved);
                       setState(() {
                         _saving = false;
                         _saved = true;

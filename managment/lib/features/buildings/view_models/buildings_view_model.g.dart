@@ -34,7 +34,7 @@ final class BuildingsViewModelProvider
 }
 
 String _$buildingsViewModelHash() =>
-    r'a4adc0a33538a58049db03c27653400ea4b0d741';
+    r'ff183fd8c479b4c54f8478144410725d90bb2e78';
 
 abstract class _$BuildingsViewModel extends $AsyncNotifier<BuildingPage> {
   FutureOr<BuildingPage> build();
@@ -96,7 +96,7 @@ final class BuildingFormViewModelProvider
 }
 
 String _$buildingFormViewModelHash() =>
-    r'5af0a6112f0d90e25bc3a0b397ff13a6b4743245';
+    r'88ecc21276b7b3cd7f216e6126d1052ae98cec5e';
 
 final class BuildingFormViewModelFamily extends $Family
     with

@@ -4,15 +4,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../di/app_session_store.dart';
 import '../di/onboarding_store.dart';
-import '../di/service_locator.dart';
+import '../di/app_providers.dart';
 import 'app_routes.dart';
 
 part 'app_router.g.dart';
 
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
-  final store = getIt<AppSessionStore>();
-  final onboarding = getIt<OnboardingStore>();
+  // Not appSessionStoreProvider: that one is announced on every session change,
+  // which would rebuild the router and lose the current page.
+  final store = ref.watch(sessionStoreProvider);
+  final onboarding = ref.watch(onboardingStoreProvider);
   return GoRouter(
     initialLocation: _initialLocation(store, onboarding),
     refreshListenable: Listenable.merge([store, onboarding]),
@@ -32,8 +34,7 @@ String _initialLocation(AppSessionStore store, OnboardingStore onboarding) {
 }
 
 /// First launch opens onboarding. After that, unsigned users stay on auth.
-/// A signed-in customer always lands on home, including if they skipped
-/// onboarding on an older session.
+/// A signed-in customer always lands on home.
 String? _redirect(
   AppSessionStore store,
   OnboardingStore onboarding,

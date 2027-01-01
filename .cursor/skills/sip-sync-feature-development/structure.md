@@ -7,7 +7,7 @@ lib/
   main.dart
   app.dart
   core/
-    di/             # GetIt service_locator (Client, repositories)
+    di/             # app_bootstrap (session, Client), app_providers (repositories)
     theme/          # ColorScheme, TextTheme, spacing tokens
     l10n/           # app_en.arb, app_ar.arb, app_fr.arb
     routing/        # TypedGoRoute, GoRouter, redirects

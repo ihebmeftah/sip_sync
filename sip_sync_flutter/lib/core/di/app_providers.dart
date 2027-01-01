@@ -7,36 +7,57 @@ import '../../data/repositories/customer_order_repository.dart';
 import '../../data/repositories/customer_reservation_repository.dart';
 import '../../data/repositories/notification_repository.dart';
 import 'app_session_store.dart';
-import 'service_locator.dart';
+import 'onboarding_store.dart';
 
 part 'app_providers.g.dart';
 
+/// The one session store for this run. It is loaded before the first frame and
+/// passed in by [loadAppOverrides], and it never changes, so the router and
+/// the client can hold on to it.
+///
+/// Widgets that must rebuild on sign-in or sign-out watch
+/// [appSessionStoreProvider] instead.
 @Riverpod(keepAlive: true)
-Client client(Ref ref) => getIt<Client>();
+AppSessionStore sessionStore(Ref ref) =>
+    throw UnimplementedError('Overridden in loadAppOverrides.');
+
+/// Whether the customer finished onboarding. Loaded before the first frame.
+@Riverpod(keepAlive: true)
+OnboardingStore onboardingStore(Ref ref) =>
+    throw UnimplementedError('Overridden in loadAppOverrides.');
+
+/// Serverpod client for this run, created in [loadAppOverrides].
+@Riverpod(keepAlive: true)
+Client client(Ref ref) =>
+    throw UnimplementedError('Overridden in loadAppOverrides.');
 
 @Riverpod(keepAlive: true)
 CustomerAuthRepository customerAuthRepository(Ref ref) =>
-    getIt<CustomerAuthRepository>();
+    CustomerAuthRepository(
+      ref.watch(clientProvider),
+      ref.watch(sessionStoreProvider),
+    );
 
 @Riverpod(keepAlive: true)
 CustomerDiscoveryRepository customerDiscoveryRepository(Ref ref) =>
-    getIt<CustomerDiscoveryRepository>();
+    CustomerDiscoveryRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 CustomerOrderRepository customerOrderRepository(Ref ref) =>
-    getIt<CustomerOrderRepository>();
+    CustomerOrderRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 CustomerReservationRepository customerReservationRepository(Ref ref) =>
-    getIt<CustomerReservationRepository>();
+    CustomerReservationRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 NotificationRepository notificationRepository(Ref ref) =>
-    getIt<NotificationRepository>();
+    NotificationRepository(ref.watch(clientProvider));
 
+/// The session store, announced again each time the session changes.
 @Riverpod(keepAlive: true)
 AppSessionStore appSessionStore(Ref ref) {
-  final store = getIt<AppSessionStore>();
+  final store = ref.watch(sessionStoreProvider);
   void listener() => ref.invalidateSelf();
   store.addListener(listener);
   ref.onDispose(() => store.removeListener(listener));

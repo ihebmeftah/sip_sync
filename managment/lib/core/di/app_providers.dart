@@ -18,68 +18,94 @@ import '../../data/repositories/reservation_repository.dart';
 import '../../data/repositories/venue_table_repository.dart';
 import 'app_session_store.dart';
 import 'building_session.dart';
-import 'service_locator.dart';
 
 part 'app_providers.g.dart';
 
+/// The one session store for this run. It is loaded before the first frame and
+/// passed in by [loadAppOverrides], and it never changes, so the router and
+/// the client can hold on to it.
+///
+/// Widgets that must rebuild on sign-in or sign-out watch
+/// [appSessionStoreProvider] instead.
 @Riverpod(keepAlive: true)
-Client client(Ref ref) => getIt<Client>();
+AppSessionStore sessionStore(Ref ref) =>
+    throw UnimplementedError('Overridden in loadAppOverrides.');
+
+/// The venue the owner or employee is working in. Widgets watch
+/// [buildingSelectionProvider]; this is for changing the selection.
+@Riverpod(keepAlive: true)
+BuildingSession buildingSession(Ref ref) {
+  final session = BuildingSession();
+  ref.onDispose(session.dispose);
+  return session;
+}
+
+/// Serverpod client for this run, created in [loadAppOverrides].
+@Riverpod(keepAlive: true)
+Client client(Ref ref) =>
+    throw UnimplementedError('Overridden in loadAppOverrides.');
 
 @Riverpod(keepAlive: true)
-OwnerAuthRepository ownerAuthRepository(Ref ref) =>
-    getIt<OwnerAuthRepository>();
+OwnerAuthRepository ownerAuthRepository(Ref ref) => OwnerAuthRepository(
+  ref.watch(clientProvider),
+  ref.watch(sessionStoreProvider),
+);
 
 @Riverpod(keepAlive: true)
-BuildingRepository buildingRepository(Ref ref) => getIt<BuildingRepository>();
+BuildingRepository buildingRepository(Ref ref) =>
+    BuildingRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 DashboardRepository dashboardRepository(Ref ref) =>
-    getIt<DashboardRepository>();
+    DashboardRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 CashRegisterRepository cashRegisterRepository(Ref ref) =>
-    getIt<CashRegisterRepository>();
+    CashRegisterRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
-EmployeeRepository employeeRepository(Ref ref) => getIt<EmployeeRepository>();
+EmployeeRepository employeeRepository(Ref ref) =>
+    EmployeeRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 EmployeeAccessRepository employeeAccessRepository(Ref ref) =>
-    getIt<EmployeeAccessRepository>();
+    EmployeeAccessRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 VenueTableRepository venueTableRepository(Ref ref) =>
-    getIt<VenueTableRepository>();
+    VenueTableRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 MenuCategoryRepository menuCategoryRepository(Ref ref) =>
-    getIt<MenuCategoryRepository>();
+    MenuCategoryRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 MenuArticleRepository menuArticleRepository(Ref ref) =>
-    getIt<MenuArticleRepository>();
+    MenuArticleRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 IngredientRepository ingredientRepository(Ref ref) =>
-    getIt<IngredientRepository>();
+    IngredientRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 ArticleCompositionRepository articleCompositionRepository(Ref ref) =>
-    getIt<ArticleCompositionRepository>();
+    ArticleCompositionRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
-OrderRepository orderRepository(Ref ref) => getIt<OrderRepository>();
+OrderRepository orderRepository(Ref ref) =>
+    OrderRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
-PackRepository packRepository(Ref ref) => getIt<PackRepository>();
+PackRepository packRepository(Ref ref) =>
+    PackRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 ReservationRepository reservationRepository(Ref ref) =>
-    getIt<ReservationRepository>();
+    ReservationRepository(ref.watch(clientProvider));
 
 @Riverpod(keepAlive: true)
 NotificationRepository notificationRepository(Ref ref) =>
-    getIt<NotificationRepository>();
+    NotificationRepository(ref.watch(clientProvider));
 
 /// Enabled public plans. The owner compares them; support still changes the venue.
 @riverpod
@@ -87,9 +113,10 @@ Future<List<PackPublicView>> publicPacks(Ref ref) {
   return ref.watch(packRepositoryProvider).listPublic();
 }
 
+/// The session store, announced again each time the session changes.
 @Riverpod(keepAlive: true)
 AppSessionStore appSessionStore(Ref ref) {
-  final store = getIt<AppSessionStore>();
+  final store = ref.watch(sessionStoreProvider);
   void listener() => ref.invalidateSelf();
   store.addListener(listener);
   ref.onDispose(() => store.removeListener(listener));
@@ -100,7 +127,7 @@ AppSessionStore appSessionStore(Ref ref) {
 class BuildingSelection extends _$BuildingSelection {
   @override
   BuildingView? build() {
-    final session = getIt<BuildingSession>();
+    final session = ref.watch(buildingSessionProvider);
     void onChange() => state = session.selected;
     session.addListener(onChange);
     ref.onDispose(() => session.removeListener(onChange));

@@ -4,7 +4,6 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 import '../../../core/di/app_providers.dart';
 import '../../../core/di/app_session_store.dart';
 import '../../../core/di/building_session.dart';
-import '../../../core/di/service_locator.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../data/repositories/owner_auth_repository.dart';
 
@@ -37,10 +36,13 @@ UuidValue? signedInActorId(Ref ref) {
 @Riverpod(keepAlive: true)
 class AuthViewModel extends _$AuthViewModel {
   OwnerAuthRepository get _repo => ref.read(ownerAuthRepositoryProvider);
-  AppSessionStore get _store => getIt<AppSessionStore>();
+  late AppSessionStore _store;
+  late BuildingSession _buildings;
 
   @override
   AuthState build() {
+    _store = ref.watch(sessionStoreProvider);
+    _buildings = ref.watch(buildingSessionProvider);
     _store.addListener(_onStoreChanged);
     ref.onDispose(() => _store.removeListener(_onStoreChanged));
     Future<void>.microtask(restore);
@@ -48,7 +50,7 @@ class AuthViewModel extends _$AuthViewModel {
   }
 
   void _onStoreChanged() {
-    // Force dependents that read the store via GetIt to rebuild when needed.
+    // Force dependents that read the store directly to rebuild when needed.
     ref.invalidate(signedInActorIdProvider);
   }
 
@@ -67,16 +69,16 @@ class AuthViewModel extends _$AuthViewModel {
         final me = await _repo.employeeMe();
         await _store.setEmployee(me);
         // Id only — [OpsShell] hydrates full [BuildingView] once.
-        getIt<BuildingSession>().select(me.buildingId);
+        _buildings.select(me.buildingId);
       } else {
         // Token without actor metadata — force re-login.
         await _store.clear();
-        getIt<BuildingSession>().clear();
+        _buildings.clear();
       }
       state = state.copyWith(isLoading: false);
     } catch (error) {
       await _store.clear();
-      getIt<BuildingSession>().clear();
+      _buildings.clear();
       state = state.copyWith(
         isLoading: false,
         errorKey: mapError(error).l10nKey,
@@ -108,7 +110,7 @@ class AuthViewModel extends _$AuthViewModel {
       );
       final buildingId = result.employee!.buildingId;
       // Id only — [OpsShell] hydrates full [BuildingView] once on entry.
-      getIt<BuildingSession>().select(buildingId);
+      _buildings.select(buildingId);
       state = state.copyWith(isLoading: false);
       return true;
     } catch (error) {
@@ -188,7 +190,7 @@ class AuthViewModel extends _$AuthViewModel {
 
   Future<void> signOut() async {
     await _repo.signOut();
-    getIt<BuildingSession>().clear();
+    _buildings.clear();
     state = const AuthState();
   }
 }

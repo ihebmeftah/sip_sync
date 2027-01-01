@@ -8,12 +8,128 @@ part of 'app_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The one session store for this run. It is loaded before the first frame and
+/// passed in by [loadAppOverrides], and it never changes, so the router and
+/// the client can hold on to it.
+///
+/// Widgets that must rebuild on sign-in or sign-out watch
+/// [appSessionStoreProvider] instead.
+
+@ProviderFor(sessionStore)
+final sessionStoreProvider = SessionStoreProvider._();
+
+/// The one session store for this run. It is loaded before the first frame and
+/// passed in by [loadAppOverrides], and it never changes, so the router and
+/// the client can hold on to it.
+///
+/// Widgets that must rebuild on sign-in or sign-out watch
+/// [appSessionStoreProvider] instead.
+
+final class SessionStoreProvider
+    extends
+        $FunctionalProvider<AppSessionStore, AppSessionStore, AppSessionStore>
+    with $Provider<AppSessionStore> {
+  /// The one session store for this run. It is loaded before the first frame and
+  /// passed in by [loadAppOverrides], and it never changes, so the router and
+  /// the client can hold on to it.
+  ///
+  /// Widgets that must rebuild on sign-in or sign-out watch
+  /// [appSessionStoreProvider] instead.
+  SessionStoreProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sessionStoreProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sessionStoreHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppSessionStore> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppSessionStore create(Ref ref) {
+    return sessionStore(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppSessionStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppSessionStore>(value),
+    );
+  }
+}
+
+String _$sessionStoreHash() => r'fa31b6bb4ab0dd54216b49f1e334558830e96514';
+
+/// The venue the owner or employee is working in. Widgets watch
+/// [buildingSelectionProvider]; this is for changing the selection.
+
+@ProviderFor(buildingSession)
+final buildingSessionProvider = BuildingSessionProvider._();
+
+/// The venue the owner or employee is working in. Widgets watch
+/// [buildingSelectionProvider]; this is for changing the selection.
+
+final class BuildingSessionProvider
+    extends
+        $FunctionalProvider<BuildingSession, BuildingSession, BuildingSession>
+    with $Provider<BuildingSession> {
+  /// The venue the owner or employee is working in. Widgets watch
+  /// [buildingSelectionProvider]; this is for changing the selection.
+  BuildingSessionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'buildingSessionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$buildingSessionHash();
+
+  @$internal
+  @override
+  $ProviderElement<BuildingSession> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  BuildingSession create(Ref ref) {
+    return buildingSession(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BuildingSession value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BuildingSession>(value),
+    );
+  }
+}
+
+String _$buildingSessionHash() => r'e5d3bc8029759a70737830531f868d754a35692f';
+
+/// Serverpod client for this run, created in [loadAppOverrides].
 
 @ProviderFor(client)
 final clientProvider = ClientProvider._();
 
+/// Serverpod client for this run, created in [loadAppOverrides].
+
 final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
     with $Provider<Client> {
+  /// Serverpod client for this run, created in [loadAppOverrides].
   ClientProvider._()
     : super(
         from: null,
@@ -47,7 +163,7 @@ final class ClientProvider extends $FunctionalProvider<Client, Client, Client>
   }
 }
 
-String _$clientHash() => r'cd1ac107ee15d79c82574cd6d6680bc53670e85b';
+String _$clientHash() => r'57c4e6d7c1e53f3aa40b0ed3ced9aa34c867cc72';
 
 @ProviderFor(ownerAuthRepository)
 final ownerAuthRepositoryProvider = OwnerAuthRepositoryProvider._();
@@ -95,7 +211,7 @@ final class OwnerAuthRepositoryProvider
 }
 
 String _$ownerAuthRepositoryHash() =>
-    r'0512ee2aec5e3e8d0e742f61f90bce5f7a05c568';
+    r'fb28df66fe8f20097b44982f4478dee742ba16b6';
 
 @ProviderFor(buildingRepository)
 final buildingRepositoryProvider = BuildingRepositoryProvider._();
@@ -143,7 +259,7 @@ final class BuildingRepositoryProvider
 }
 
 String _$buildingRepositoryHash() =>
-    r'6c7f41e1ecb66a8ddd889faec57caa201f470381';
+    r'847431671559f96583e1ad812a095ef461bb89f6';
 
 @ProviderFor(dashboardRepository)
 final dashboardRepositoryProvider = DashboardRepositoryProvider._();
@@ -191,7 +307,7 @@ final class DashboardRepositoryProvider
 }
 
 String _$dashboardRepositoryHash() =>
-    r'c729569633960b9a3a4df6c6e9fa611805a9e665';
+    r'f1170088dd520c6948b7ddb916534b5c3c3386e7';
 
 @ProviderFor(cashRegisterRepository)
 final cashRegisterRepositoryProvider = CashRegisterRepositoryProvider._();
@@ -239,7 +355,7 @@ final class CashRegisterRepositoryProvider
 }
 
 String _$cashRegisterRepositoryHash() =>
-    r'bd398afc7764dcc6affee60c077c6e10e4ee36da';
+    r'10bb8a28d0447629ff5ce58eb1ac39833bb3aa34';
 
 @ProviderFor(employeeRepository)
 final employeeRepositoryProvider = EmployeeRepositoryProvider._();
@@ -287,7 +403,7 @@ final class EmployeeRepositoryProvider
 }
 
 String _$employeeRepositoryHash() =>
-    r'ef1b4c01ecac48242df944ddc03227ef80daaa19';
+    r'4f2f65b6bf07682f1f8bc0e86ce29a5af1727553';
 
 @ProviderFor(employeeAccessRepository)
 final employeeAccessRepositoryProvider = EmployeeAccessRepositoryProvider._();
@@ -335,7 +451,7 @@ final class EmployeeAccessRepositoryProvider
 }
 
 String _$employeeAccessRepositoryHash() =>
-    r'867b2f16b8d4c47bf02b6d50af82210e30cbd34d';
+    r'31b00a4b2c9eaddf8283eba3a71f24c3babb97d7';
 
 @ProviderFor(venueTableRepository)
 final venueTableRepositoryProvider = VenueTableRepositoryProvider._();
@@ -383,7 +499,7 @@ final class VenueTableRepositoryProvider
 }
 
 String _$venueTableRepositoryHash() =>
-    r'635bd24db8db29d775ebefa6c97df4518167f91c';
+    r'507042233ffcfc78889fdd02b1569309f8f87155';
 
 @ProviderFor(menuCategoryRepository)
 final menuCategoryRepositoryProvider = MenuCategoryRepositoryProvider._();
@@ -431,7 +547,7 @@ final class MenuCategoryRepositoryProvider
 }
 
 String _$menuCategoryRepositoryHash() =>
-    r'eafd4c43edabf4098ead91cfbe2327a59d5f73cf';
+    r'95d6e70a4b8cd8523a2507ac894f82a3fad7a3ad';
 
 @ProviderFor(menuArticleRepository)
 final menuArticleRepositoryProvider = MenuArticleRepositoryProvider._();
@@ -479,7 +595,7 @@ final class MenuArticleRepositoryProvider
 }
 
 String _$menuArticleRepositoryHash() =>
-    r'823fabf37abaf733fff3533635409471602c822a';
+    r'4bad42bcac5e1e28d08188322a7f3ce32b606b39';
 
 @ProviderFor(ingredientRepository)
 final ingredientRepositoryProvider = IngredientRepositoryProvider._();
@@ -527,7 +643,7 @@ final class IngredientRepositoryProvider
 }
 
 String _$ingredientRepositoryHash() =>
-    r'82d1d21a9f5b09af39310d0b2b711556510012da';
+    r'74007ecb40e894738a35f83bef7f65f550e72276';
 
 @ProviderFor(articleCompositionRepository)
 final articleCompositionRepositoryProvider =
@@ -576,7 +692,7 @@ final class ArticleCompositionRepositoryProvider
 }
 
 String _$articleCompositionRepositoryHash() =>
-    r'2e6943f9bdf3ec55bd9926cee37728bdccfde15b';
+    r'7a2dbdef0c3dc97dfbabfe8c5f8ce8e328faa704';
 
 @ProviderFor(orderRepository)
 final orderRepositoryProvider = OrderRepositoryProvider._();
@@ -618,7 +734,7 @@ final class OrderRepositoryProvider
   }
 }
 
-String _$orderRepositoryHash() => r'123bae3919b9677cdc746da0f56d37ca35bdb5c1';
+String _$orderRepositoryHash() => r'014a7307c5fe5e05e461ae050a5cbdc391017702';
 
 @ProviderFor(packRepository)
 final packRepositoryProvider = PackRepositoryProvider._();
@@ -659,7 +775,7 @@ final class PackRepositoryProvider
   }
 }
 
-String _$packRepositoryHash() => r'd401f121657f67a0d50be9ec7cd41401962dc635';
+String _$packRepositoryHash() => r'd9280be19c0c132a76dd89125e0dec3b92efec07';
 
 @ProviderFor(reservationRepository)
 final reservationRepositoryProvider = ReservationRepositoryProvider._();
@@ -707,7 +823,7 @@ final class ReservationRepositoryProvider
 }
 
 String _$reservationRepositoryHash() =>
-    r'd4d1c69704e8443d2312c5ca9f90d1b933980c6e';
+    r'57535911d7f552776af18bff320b173f7caef15d';
 
 @ProviderFor(notificationRepository)
 final notificationRepositoryProvider = NotificationRepositoryProvider._();
@@ -755,7 +871,7 @@ final class NotificationRepositoryProvider
 }
 
 String _$notificationRepositoryHash() =>
-    r'1de6b71af2c529868ddafae293383a067e1281e6';
+    r'35892f3e3d8d5ddb3891b1cd795bc4078b1daffe';
 
 /// Enabled public plans. The owner compares them; support still changes the venue.
 
@@ -803,13 +919,18 @@ final class PublicPacksProvider
 
 String _$publicPacksHash() => r'd45cabd355a19fee5aa456bd7d7fa5d853bd7b57';
 
+/// The session store, announced again each time the session changes.
+
 @ProviderFor(appSessionStore)
 final appSessionStoreProvider = AppSessionStoreProvider._();
+
+/// The session store, announced again each time the session changes.
 
 final class AppSessionStoreProvider
     extends
         $FunctionalProvider<AppSessionStore, AppSessionStore, AppSessionStore>
     with $Provider<AppSessionStore> {
+  /// The session store, announced again each time the session changes.
   AppSessionStoreProvider._()
     : super(
         from: null,
@@ -843,7 +964,7 @@ final class AppSessionStoreProvider
   }
 }
 
-String _$appSessionStoreHash() => r'4119692888a986f5a2fb6225be75421170f4563d';
+String _$appSessionStoreHash() => r'5c4844e680f7788bac4f3101cfd48b6f68288dd8';
 
 @ProviderFor(BuildingSelection)
 final buildingSelectionProvider = BuildingSelectionProvider._();
@@ -877,7 +998,7 @@ final class BuildingSelectionProvider
   }
 }
 
-String _$buildingSelectionHash() => r'80ea972d407c9100b52c96acfd5b2b767ea05a4e';
+String _$buildingSelectionHash() => r'a4d3925e68f35c93f8ae404b8d2bfc6c8fc35e77';
 
 abstract class _$BuildingSelection extends $Notifier<BuildingView?> {
   BuildingView? build();
