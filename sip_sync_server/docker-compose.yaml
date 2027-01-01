@@ -3,7 +3,7 @@ services:
   postgres:
     image: ghcr.io/serverpod/postgres:16
     ports:
-      - "8090:5432"
+      - "5433:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: sip_sync
@@ -14,7 +14,7 @@ services:
   redis:
     image: redis:6.2.6
     ports:
-      - "8091:6379"
+      - "6380:6379"
     command: redis-server --requirepass "drsiOE9IG8kPHTxFq1e0m6fYKh6SqhNB"
     environment:
       - REDIS_REPLICATION_MODE=master
