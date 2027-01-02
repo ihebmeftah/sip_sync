@@ -36,7 +36,7 @@ final class MyReservationsProvider
   MyReservations create() => MyReservations();
 }
 
-String _$myReservationsHash() => r'54eb73fc4ff924c8aa3ec90b545312a3fd708b8a';
+String _$myReservationsHash() => r'7f1467c2b01b2ddfd00f66e6009f6c58a743852e';
 
 /// Upcoming bookings for the signed-in customer.
 

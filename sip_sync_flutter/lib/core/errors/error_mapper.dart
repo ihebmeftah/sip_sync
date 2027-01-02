@@ -1,8 +1,45 @@
+import 'dart:async';
+
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import 'failure.dart';
 
+/// True when the server no longer accepts this session's token.
+bool isSessionRejected(Object error) => error is ServerpodClientUnauthorized;
+
+/// True when a failed `me()` means the saved session is over.
+///
+/// Anything else (offline, a timeout, a server fault) says nothing about the
+/// session, so the user must stay signed in.
+bool endsSavedSession(Object error) =>
+    isSessionRejected(error) ||
+    error is ServerpodClientForbidden ||
+    (error is AccountException &&
+        const {
+          AccountErrorCode.notAuthorized,
+          AccountErrorCode.notFound,
+          AccountErrorCode.accountDisabled,
+          AccountErrorCode.appAccessDenied,
+        }.contains(error.code));
+
 Failure mapError(Object error) {
+  if (error is ServerpodClientException) {
+    return Failure(switch (error) {
+      ServerpodClientNetworkException() => 'errorCannotReachServer',
+      ServerpodClientUnauthorized() => 'errorSessionExpired',
+      ServerpodClientForbidden() => 'errorNotAuthorized',
+      ServerpodClientNotFound() => 'errorNotFound',
+      ServerpodClientBadRequest() => 'errorInvalidInput',
+      ServerpodClientInternalServerError() => 'errorServer',
+      ServerpodClientUnknownHttpException(:final statusCode)
+          when statusCode >= 500 =>
+        'errorServer',
+      _ => 'errorGeneric',
+    });
+  }
+  if (error is MethodStreamException || error is TimeoutException) {
+    return const Failure('errorCannotReachServer');
+  }
   if (error is NotificationException) {
     return Failure(switch (error.code) {
       NotificationErrorCode.invalidInput => 'errorInvalidInput',
@@ -111,6 +148,9 @@ String _packFailureKey(PackException error) {
 
 String lookupError(dynamic l10n, String key) {
   return switch (key) {
+    'errorCannotReachServer' => l10n.errorCannotReachServer,
+    'errorSessionExpired' => l10n.errorSessionExpired,
+    'errorServer' => l10n.errorServer,
     'errorInvalidInput' => l10n.errorInvalidInput,
     'errorEmailTaken' => l10n.errorEmailTaken,
     'errorUsernameTaken' => l10n.errorUsernameTaken,
@@ -122,7 +162,7 @@ String lookupError(dynamic l10n, String key) {
     'errorCannotDeleteDefaultAdmin' => l10n.errorCannotDeleteDefaultAdmin,
     'errorPasswordTooWeak' => l10n.errorPasswordTooWeak,
     'errorProfileIncomplete' => l10n.errorProfileIncomplete,
-    'errorAccountDisabled' => l10n.errorGeneric,
+    'errorAccountDisabled' => l10n.errorAccountDisabled,
     'errorPlaceLookup' => l10n.errorPlaceLookup,
     'errorTableOccupied' => l10n.errorTableOccupied,
     'errorInsufficientStock' => l10n.errorInsufficientStock,

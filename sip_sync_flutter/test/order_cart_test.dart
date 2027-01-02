@@ -77,8 +77,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 dish · 5.50 TND'), findsOneWidget);
 
-    await tester.tap(find.text('Pass order'));
+    await tester.tap(find.text('Review order'));
     await tester.pumpAndSettle();
+    expect(find.text('Scan table'), findsOneWidget);
     expect(
       find.text('Scan the QR code on your table to send this order.'),
       findsOneWidget,

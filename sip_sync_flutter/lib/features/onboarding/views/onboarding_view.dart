@@ -75,55 +75,48 @@ class _OnboardingViewState extends ConsumerState<OnboardingView> {
                 onPageChanged: (index) => setState(() => _index = index),
                 itemBuilder: (context, index) {
                   final page = _pages[index];
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.xl,
-                      AppSpacing.md,
-                      AppSpacing.xl,
-                      AppSpacing.xl,
-                    ),
-                    children: [
-                      Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: Column(
-                            children: [
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: scheme.primaryContainer,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadii.xl,
-                                  ),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(AppSpacing.lg),
-                                  child: Icon(
-                                    page.icon,
-                                    size: 40,
-                                    color: scheme.onPrimaryContainer,
-                                  ),
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(AppSpacing.xl),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: Column(
+                          children: [
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: scheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.xl,
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.lg),
-                              Text(
-                                page.title(l10n),
-                                textAlign: TextAlign.center,
-                                style: text.headlineMedium,
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Text(
-                                page.body(l10n),
-                                textAlign: TextAlign.center,
-                                style: text.bodyLarge?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  height: 1.45,
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.xl),
+                                child: Icon(
+                                  page.icon,
+                                  size: 56,
+                                  color: scheme.onPrimaryContainer,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Text(
+                              page.title(l10n),
+                              textAlign: TextAlign.center,
+                              style: text.headlineMedium,
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              page.body(l10n),
+                              textAlign: TextAlign.center,
+                              style: text.bodyLarge?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   );
                 },
               ),

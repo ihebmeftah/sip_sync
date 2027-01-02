@@ -7,9 +7,13 @@ import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_info_band.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/back_fallback.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../notifications/view_models/notification_toasts.dart';
 import '../view_models/customer_reservations_view_model.dart';
 import '../view_models/venue_detail_view_model.dart';
 import '../widgets/venue_chrome.dart';
@@ -33,29 +37,102 @@ class _VenueReserveViewState extends ConsumerState<VenueReserveView> {
     final signedIn = ref.watch(appSessionStoreProvider).isSignedIn;
     final detail = ref.watch(venueDetailViewModelProvider(widget.buildingId));
     final mine = ref.watch(myReservationsProvider);
+    ref.listen(notificationToastsProvider, (previous, next) {
+      // The venue just answered a request, so the list below is out of date.
+      if (next.length > (previous?.length ?? 0) &&
+          next.first.kind == AppNotificationKind.reservation) {
+        ref.invalidate(myReservationsProvider);
+      }
+    });
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: const VenueBackButton(),
-        title: Text(l10n.reserveTable),
-        actions: const [LocaleMenuButton()],
-      ),
-      body: SafeArea(
-        top: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppBreakpoints.pageMax),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              children: [
-                if (!signedIn)
-                  AppFilledButton(
-                    label: l10n.signInToReserve,
-                    onPressed: () => const SignInRoute().go(context),
-                  )
-                else
-                  detail.when(
+    return BackFallback(
+      onBack: () => goToVisitParent(context, buildingId: widget.buildingId),
+      child: Scaffold(
+        appBar: AppBar(
+          leading: VenueBackButton(buildingId: widget.buildingId),
+          title: Text(l10n.reserveTable),
+          actions: const [LocaleMenuButton()],
+        ),
+        body: SafeArea(
+          top: false,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.pageMax,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                children: [
+                  if (!signedIn)
+                    AppFilledButton(
+                      label: l10n.signInToReserve,
+                      onPressed: () => const SignInRoute().go(context),
+                    )
+                  else
+                    detail.when(
+                      loading: () => const AppScreenLoader(compact: true),
+                      error: (error, _) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          LoadFailureNotice(error: error),
+                          AppErrorBanner(
+                            message: lookupError(l10n, mapError(error).l10nKey),
+                          ),
+                          AppTonalButton(
+                            label: l10n.retry,
+                            busy: detail.isLoading,
+                            onPressed: () => ref.invalidate(
+                              venueDetailViewModelProvider(widget.buildingId),
+                            ),
+                          ),
+                        ],
+                      ),
+                      data: (page) {
+                        if (page.reservationsClosedByVenue) {
+                          return AppInfoBand(
+                            message: l10n.errorReservationsDisabled,
+                          );
+                        }
+                        if (!page.reservationsEnabled) {
+                          return AppInfoBand(
+                            message: l10n.errorPackFeatureReservations,
+                          );
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              page.venue.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              l10n.reservationLead,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            AppFilledButton(
+                              label: l10n.reserveTable,
+                              icon: AppIcons.table,
+                              onPressed: () => showReserveRequestDialog(
+                                context,
+                                buildingId: page.venue.id,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    l10n.reservationMine,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  mine.when(
                     loading: () => const AppScreenLoader(compact: true),
                     error: (error, _) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,73 +141,54 @@ class _VenueReserveViewState extends ConsumerState<VenueReserveView> {
                         AppErrorBanner(
                           message: lookupError(l10n, mapError(error).l10nKey),
                         ),
+                        AppTonalButton(
+                          label: l10n.retry,
+                          busy: mine.isLoading,
+                          onPressed: () =>
+                              ref.invalidate(myReservationsProvider),
+                        ),
                       ],
                     ),
-                    data: (page) {
-                      if (page.reservationsClosedByVenue) {
-                        return AppFilledButton(
-                          label: l10n.reservationBook,
-                          onPressed: null,
+                    data: (rows) {
+                      final here = [
+                        for (final row in rows)
+                          if (row.buildingId.uuid == widget.buildingId) row,
+                      ];
+                      if (here.isEmpty) {
+                        return Text(
+                          l10n.reservationEmpty,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
                         );
                       }
-                      if (!page.reservationsEnabled) {
-                        return Text(l10n.errorPackFeatureReservations);
-                      }
-                      return AppFilledButton(
-                        label: l10n.reservationBook,
-                        onPressed: () => showReserveRequestDialog(
-                          context,
-                          buildingId: page.venue.id,
-                        ),
+                      return Column(
+                        children: [
+                          for (final row in here)
+                            _ReservationCard(
+                              key: ValueKey(row.id.uuid),
+                              row: row,
+                              busy: _busyId == row.id,
+                              onCancel:
+                                  _busyId == null &&
+                                      // The server refuses once it started.
+                                      row.startsAt.isAfter(DateTime.now()) &&
+                                      (row.status ==
+                                              ReservationStatus.requested ||
+                                          row.status ==
+                                              ReservationStatus.confirmed)
+                                  ? () => _cancel(row.id)
+                                  : null,
+                            ),
+                        ],
                       );
                     },
                   ),
-                const SizedBox(height: AppSpacing.xl),
-                Text(
-                  l10n.reservationMine,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                mine.when(
-                  loading: () => const AppScreenLoader(compact: true),
-                  error: (error, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      LoadFailureNotice(error: error),
-                      AppErrorBanner(
-                        message: lookupError(l10n, mapError(error).l10nKey),
-                      ),
-                    ],
-                  ),
-                  data: (rows) {
-                    final here = [
-                      for (final row in rows)
-                        if (row.buildingId.uuid == widget.buildingId) row,
-                    ];
-                    if (here.isEmpty) {
-                      return Text(l10n.reservationEmpty);
-                    }
-                    return Column(
-                      children: [
-                        for (final row in here)
-                          _ReservationCard(
-                            key: ValueKey(row.id.uuid),
-                            row: row,
-                            busy: _busyId == row.id,
-                            onCancel:
-                                _busyId == null &&
-                                    (row.status ==
-                                            ReservationStatus.requested ||
-                                        row.status ==
-                                            ReservationStatus.confirmed)
-                                ? () => _cancel(row.id)
-                                : null,
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -139,12 +197,41 @@ class _VenueReserveViewState extends ConsumerState<VenueReserveView> {
   }
 
   Future<void> _cancel(UuidValue id) async {
+    final l10n = AppLocalizations.of(context)!;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.reservationCancelAsk),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.reservationKeep),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.reservationCancel),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted || _busyId != null) {
+      return;
+    }
     setState(() => _busyId = id);
     try {
       await ref.read(myReservationsProvider.notifier).cancel(id);
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          l10n.reservationCancelDone,
+          kind: AppNoticeKind.success,
+        );
+      }
     } catch (error) {
       if (mounted) {
         showMappedError(context, error);
+        // The venue may have changed it first. Show its real status.
+        ref.invalidate(myReservationsProvider);
       }
     } finally {
       if (mounted) {
@@ -174,6 +261,7 @@ class _ReservationCard extends StatelessWidget {
     final localizations = MaterialLocalizations.of(context);
     final start = row.startsAt.toLocal();
     final pending = row.status == ReservationStatus.requested;
+    final summary = _summary(l10n, row);
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       color: scheme.surfaceContainerLowest,
@@ -193,10 +281,13 @@ class _ReservationCard extends StatelessWidget {
             Row(
               children: [
                 _StatusChip(status: row.status),
-                const Spacer(),
-                Text(
-                  localizations.formatMediumDate(start),
-                  style: text.titleSmall,
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    localizations.formatMediumDate(start),
+                    textAlign: TextAlign.end,
+                    style: text.titleSmall,
+                  ),
                 ),
               ],
             ),
@@ -205,8 +296,10 @@ class _ReservationCard extends StatelessWidget {
               '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(start))} – ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(row.endsAt.toLocal()))}',
               style: text.titleMedium,
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(_summary(l10n, row), style: text.bodyMedium),
+            if (summary != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(summary, style: text.bodyMedium),
+            ],
             if (busy) ...[
               const SizedBox(height: AppSpacing.sm),
               const SizedBox(
@@ -230,17 +323,16 @@ class _ReservationCard extends StatelessWidget {
     );
   }
 
-  String _summary(AppLocalizations l10n, ReservationView row) {
+  /// What the status chip does not already say.
+  String? _summary(AppLocalizations l10n, ReservationView row) {
+    final tables = row.tableNumbers.map(l10n.tableNumber).join(', ');
     return switch (row.status) {
       ReservationStatus.requested => l10n.reservationAwaitingConfirmation,
       ReservationStatus.confirmed when row.tableNumbers.isEmpty =>
         l10n.reservationAwaitingTable,
-      ReservationStatus.confirmed =>
-        '${l10n.reservationStatusConfirmed} · ${row.tableNumbers.join(', ')}',
-      ReservationStatus.arrived =>
-        '${l10n.reservationStatusArrived} · ${row.tableNumbers.join(', ')}',
-      ReservationStatus.cancelled => l10n.reservationStatusCancelled,
-      ReservationStatus.noShow => l10n.reservationStatusNoShow,
+      ReservationStatus.confirmed ||
+      ReservationStatus.arrived => tables.isEmpty ? null : tables,
+      ReservationStatus.cancelled || ReservationStatus.noShow => null,
     };
   }
 }
@@ -348,7 +440,7 @@ class _ReserveRequestDialogState extends ConsumerState<_ReserveRequestDialog> {
       child: Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppBreakpoints.formMax),
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -359,20 +451,22 @@ class _ReserveRequestDialogState extends ConsumerState<_ReserveRequestDialog> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.reservationDate),
-                  subtitle: Text(
-                    MaterialLocalizations.of(context).formatMediumDate(_date),
-                  ),
+                _PickerField(
+                  label: l10n.reservationDate,
+                  value: MaterialLocalizations.of(
+                    context,
+                  ).formatMediumDate(_date),
+                  icon: AppIcons.calendar,
                   onTap: _saving ? null : _pickDate,
                 ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.reservationStart),
-                  subtitle: Text(_start.format(context)),
+                const SizedBox(height: AppSpacing.lg),
+                _PickerField(
+                  label: l10n.reservationStart,
+                  value: _start.format(context),
+                  icon: AppIcons.schedule,
                   onTap: _saving ? null : _pickTime,
                 ),
+                const SizedBox(height: AppSpacing.md),
                 if (_errorKey != null)
                   AppErrorBanner(message: lookupError(l10n, _errorKey!)),
                 const SizedBox(height: AppSpacing.md),
@@ -412,26 +506,39 @@ class _ReserveRequestDialogState extends ConsumerState<_ReserveRequestDialog> {
   }
 
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      // The dialog can stay open past midnight, and the picker fails on a
+      // date before its first one.
+      initialDate: _date.isBefore(today) ? today : _date,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
     );
-    if (picked != null) {
-      setState(() => _date = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _date = picked;
+        _errorKey = null;
+      });
     }
   }
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(context: context, initialTime: _start);
-    if (picked == null) {
+    if (picked == null || !mounted) {
       return;
     }
-    setState(() => _start = picked);
+    setState(() {
+      _start = picked;
+      _errorKey = null;
+    });
   }
 
   Future<void> _submit() async {
+    if (_saving) {
+      return;
+    }
     final start = _combine(_start);
     if (!start.isAfter(DateTime.now())) {
       setState(() => _errorKey = 'reservationWindow');
@@ -450,19 +557,51 @@ class _ReserveRequestDialogState extends ConsumerState<_ReserveRequestDialog> {
               startsAt: start.toUtc(),
             ),
           );
-      ref.read(myReservationsProvider.notifier).remember(created);
       if (mounted) {
-        popWithSnackBar(context, AppLocalizations.of(context)!.noticeSaved);
+        ref.read(myReservationsProvider.notifier).remember(created);
+        popWithSnackBar(context, AppLocalizations.of(context)!.reservationSent);
       }
     } catch (error) {
       if (mounted) {
         setState(() => _errorKey = mapError(error).l10nKey);
-        showMappedError(context, error);
+        // With no answer, the request may still have arrived. The list shows
+        // it, so the customer does not send a second one.
+        ref.invalidate(myReservationsProvider);
       }
     } finally {
       if (mounted) {
         setState(() => _saving = false);
       }
     }
+  }
+}
+
+/// Looks like the app's other fields, and opens a picker when tapped.
+class _PickerField extends StatelessWidget {
+  const _PickerField({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        onTap: onTap,
+        child: InputDecorator(
+          decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
+          child: Text(value, style: Theme.of(context).textTheme.bodyLarge),
+        ),
+      ),
+    );
   }
 }

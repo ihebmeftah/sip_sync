@@ -21,8 +21,8 @@ class OnboardingStore extends ChangeNotifier {
       return;
     }
     _complete = true;
+    notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_key, true);
-    notifyListeners();
   }
 }

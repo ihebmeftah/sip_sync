@@ -9,6 +9,9 @@ class CustomerAuthRepository {
   final Client _client;
   final AppSessionStore _store;
 
+  /// Signing out must work offline, so the server gets only a short chance.
+  static const _signOutWait = Duration(seconds: 3);
+
   Future<AuthTokenResult> register({
     required String email,
     required String password,
@@ -74,7 +77,7 @@ class CustomerAuthRepository {
 
   Future<void> signOut() async {
     try {
-      await _client.customerAuth.logout();
+      await _client.customerAuth.logout().timeout(_signOutWait);
     } catch (_) {}
     await _store.clear();
   }

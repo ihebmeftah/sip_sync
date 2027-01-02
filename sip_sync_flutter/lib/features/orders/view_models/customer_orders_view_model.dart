@@ -85,6 +85,9 @@ class CustomerOrders extends _$CustomerOrders {
     if (current == null || current.loadingMore || !current.hasMore) {
       return;
     }
+    // A new filter rebuilds this provider. The page for the old window must
+    // not replace the new list.
+    final scope = ref;
     state = AsyncData(
       current.copyWith(loadingMore: true, clearMoreError: true),
     );
@@ -97,19 +100,26 @@ class CustomerOrders extends _$CustomerOrders {
             limit: listPageSize,
             offset: current.orders.length,
           );
+      if (!scope.mounted) {
+        return;
+      }
       final seen = {for (final order in current.orders) order.id};
+      final added = [
+        for (final order in page.items)
+          if (!seen.contains(order.id)) order,
+      ];
       state = AsyncData(
         current.copyWith(
-          orders: [
-            ...current.orders,
-            for (final order in page.items)
-              if (!seen.contains(order.id)) order,
-          ],
-          total: page.total,
+          orders: [...current.orders, ...added],
+          // A page with nothing new is the end, whatever the count says.
+          total: added.isEmpty ? current.orders.length : page.total,
           loadingMore: false,
         ),
       );
     } catch (error) {
+      if (!scope.mounted) {
+        return;
+      }
       state = AsyncData(
         current.copyWith(
           loadingMore: false,

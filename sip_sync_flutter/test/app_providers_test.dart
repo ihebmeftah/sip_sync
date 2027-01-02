@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 import 'package:sip_sync_flutter/core/di/app_providers.dart';
 import 'package:sip_sync_flutter/core/di/app_session_store.dart';
+import 'package:sip_sync_flutter/core/di/locale_controller.dart';
+import 'package:sip_sync_flutter/core/di/saved_preferences.dart';
 import 'package:sip_sync_flutter/core/di/onboarding_store.dart';
 import 'package:sip_sync_flutter/core/routing/app_router.dart';
 import 'package:sip_sync_flutter/features/onboarding/views/onboarding_view.dart';
@@ -44,6 +46,38 @@ void main() {
     expect(container.read(clientProvider), same(client));
     expect(container.read(appRouterProvider), same(router));
     expect(container.read(customerOrderRepositoryProvider), same(repository));
+  });
+
+  test('widgets that watch the session are told when it ends', () async {
+    SharedPreferences.setMockInitialValues({'sip_customer_token': 'token'});
+    final store = AppSessionStore();
+    await store.load();
+    final container = ProviderContainer(
+      overrides: [sessionStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+    var told = 0;
+    container.listen(appSessionStoreProvider, (_, _) => told++);
+
+    await store.clear();
+    await container.pump();
+
+    expect(told, greaterThan(0));
+  });
+
+  test('the chosen language is there on the next launch', () async {
+    SharedPreferences.setMockInitialValues({});
+    for (final expected in ['en', 'ar']) {
+      final saved = await SavedPreferences.load();
+      final container = ProviderContainer(
+        overrides: [savedPreferencesProvider.overrideWithValue(saved)],
+      );
+      expect(container.read(localeControllerProvider).languageCode, expected);
+      container
+          .read(localeControllerProvider.notifier)
+          .setLocale(const Locale('ar'));
+      container.dispose();
+    }
   });
 
   testWidgets('signed out, the router opens onboarding', (tester) async {

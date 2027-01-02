@@ -131,6 +131,7 @@ class AppTextField extends StatefulWidget {
     this.helperText,
     this.validator,
     this.onChanged,
+    this.onSubmitted,
     this.inputFormatters,
     this.compact = false,
     this.readOnly = false,
@@ -145,6 +146,9 @@ class AppTextField extends StatefulWidget {
   final String? helperText;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
+
+  /// Runs on the keyboard's done key, so the last field can send the form.
+  final VoidCallback? onSubmitted;
   final List<TextInputFormatter>? inputFormatters;
   final bool compact;
   final bool readOnly;
@@ -168,6 +172,9 @@ class _AppTextFieldState extends State<AppTextField> {
         keyboardType: widget.keyboardType,
         textInputAction: widget.textInputAction,
         onChanged: widget.onChanged,
+        onFieldSubmitted: widget.onSubmitted == null
+            ? null
+            : (_) => widget.onSubmitted!(),
         inputFormatters: widget.inputFormatters,
         validator: widget.validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,

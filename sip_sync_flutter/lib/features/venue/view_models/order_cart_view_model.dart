@@ -46,12 +46,13 @@ class OrderCart extends _$OrderCart {
   List<CartLine> build(String buildingId) => const [];
 
   /// Adds one unit of [article], up to 99 of that dish and 200 units total.
-  void add(CustomerArticlePreview article) {
+  /// Returns false when the order is full.
+  bool add(CustomerArticlePreview article) {
     final id = article.id.uuid;
     final current = [...state];
     final index = current.indexWhere((line) => line.articleId == id);
     if (cartUnits(current) >= 200) {
-      return;
+      return false;
     }
     if (index < 0) {
       state = [
@@ -63,25 +64,29 @@ class OrderCart extends _$OrderCart {
           quantity: 1,
         ),
       ];
-      return;
+      return true;
     }
     if (current[index].quantity >= 99) {
-      return;
+      return false;
     }
     current[index] = current[index].copyWith(
       quantity: current[index].quantity + 1,
     );
     state = current;
+    return true;
   }
 
   /// Removes one unit. The line disappears at zero.
-  void remove(String articleId) {
+  void remove(String articleId) => take(articleId, 1);
+
+  /// Removes [units] of one dish, such as the ones the server accepted.
+  void take(String articleId, int units) {
     final current = [...state];
     final index = current.indexWhere((line) => line.articleId == articleId);
     if (index < 0) {
       return;
     }
-    final next = current[index].quantity - 1;
+    final next = current[index].quantity - units;
     if (next <= 0) {
       current.removeAt(index);
     } else {
@@ -89,7 +94,4 @@ class OrderCart extends _$OrderCart {
     }
     state = current;
   }
-
-  /// Drops the selection after the order is accepted.
-  void clear() => state = const [];
 }

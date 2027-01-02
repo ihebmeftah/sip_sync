@@ -106,7 +106,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorEmailTaken =>
-      'Cet e-mail est déjà utilisé avec un autre mot de passe.';
+      'Cet e-mail a déjà un compte. Connectez-vous ou utilisez un autre e-mail.';
 
   @override
   String get errorUsernameTaken => 'Ce nom d\'utilisateur est pris.';
@@ -228,10 +228,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorLocationDisabled =>
-      'Les services de localisation sont désactivés.';
+      'La localisation est désactivée. Activez-la ou saisissez une adresse.';
 
   @override
-  String get errorLocationFailed => 'Impossible de lire votre position.';
+  String get errorLocationFailed =>
+      'Impossible de lire votre position. Réessayez ou saisissez une adresse.';
 
   @override
   String get osmAttribution => '© Contributeurs OpenStreetMap';
@@ -408,7 +409,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tableScanCamera =>
-      'Caméra indisponible. Autorisez l\'accès et réessayez.';
+      'La caméra est indisponible. Autorisez l\'accès à la caméra dans vos réglages, puis réessayez.';
 
   @override
   String get yourTable => 'Votre table';
@@ -817,4 +818,95 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get emptyVenueOrders =>
       'Aucune commande dans ce lieu sur cette période.';
+
+  @override
+  String get errorCannotReachServer =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get errorSessionExpired =>
+      'Votre session est terminée. Reconnectez-vous.';
+
+  @override
+  String get errorServer =>
+      'Le serveur a rencontré un problème. Réessayez dans un instant.';
+
+  @override
+  String get pageNotFound => 'Cette page n\'existe pas.';
+
+  @override
+  String get goHome => 'Aller à l\'accueil';
+
+  @override
+  String get errorAccountDisabled => 'Ce compte employé est désactivé.';
+
+  @override
+  String get placeNoMatch =>
+      'Aucune adresse trouvée. Essayez une rue ou une ville.';
+
+  @override
+  String get mapTilesFailed =>
+      'Le fond de carte n\'a pas pu se charger. Les repères fonctionnent toujours.';
+
+  @override
+  String get cartLimit => 'Une commande ne peut pas en contenir davantage.';
+
+  @override
+  String get orderFailedTable =>
+      'Cette table a déjà une commande en cours. Scannez une autre table ou demandez au personnel. Vos plats sont conservés.';
+
+  @override
+  String get orderFailedStock =>
+      'Un article de cette commande vient d\'être épuisé. Retirez-le, puis renvoyez la commande.';
+
+  @override
+  String get orderFailedRegister =>
+      'La caisse est fermée : les commandes ne sont pas encore possibles. Demandez au personnel. Vos plats sont conservés.';
+
+  @override
+  String get orderFailedGone =>
+      'Un plat ou votre table n\'est plus disponible. Retirez le plat ou scannez de nouveau la table.';
+
+  @override
+  String get orderFailedClosed =>
+      'Votre commande en cours a été clôturée. Scannez votre table pour en commencer une autre. Vos plats sont conservés.';
+
+  @override
+  String get orderFailedNoAnswer =>
+      'Pas de réponse du serveur. Vos plats sont conservés. Réessayez : nous vérifions d\'abord si la commande est arrivée, pour ne pas l\'envoyer deux fois.';
+
+  @override
+  String get dishUnavailable => 'Plus disponible';
+
+  @override
+  String get reservationCancelAsk => 'Annuler cette réservation ?';
+
+  @override
+  String get reservationKeep => 'La garder';
+
+  @override
+  String get reservationCancelDone => 'Réservation annulée.';
+
+  @override
+  String get reservationSent =>
+      'Demande envoyée. L\'établissement va la confirmer.';
+
+  @override
+  String get errorCurrentPassword => 'Le mot de passe actuel est incorrect.';
+
+  @override
+  String get browseMenu => 'Voir le menu';
+
+  @override
+  String get reviewOrder => 'Voir la commande';
+
+  @override
+  String get signOutAsk => 'Se déconnecter de ce compte ?';
+
+  @override
+  String get cancel => 'Annuler';
+
+  @override
+  String get reservationLead =>
+      'Choisissez une date et une heure. L\'établissement confirme ensuite votre demande.';
 }

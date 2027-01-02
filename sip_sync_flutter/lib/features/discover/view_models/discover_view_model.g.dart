@@ -44,7 +44,7 @@ final class DiscoverViewModelProvider
   }
 }
 
-String _$discoverViewModelHash() => r'b3b6cbb8b93b461991a58d7db22d0be3054de087';
+String _$discoverViewModelHash() => r'164ef0fa32122cea5262c6a449bd8b952fd1475a';
 
 /// Nearby venues for the signed-in customer: place, list or map, and distance.
 

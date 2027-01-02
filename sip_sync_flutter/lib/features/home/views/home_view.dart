@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -12,6 +13,7 @@ import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/page_band.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
+import '../../auth/widgets/sign_out_dialog.dart';
 import '../../discover/venue_distance.dart';
 import '../../discover/view_models/discover_view_model.dart';
 import '../../../core/paging/list_paging.dart';
@@ -117,19 +119,22 @@ class _HomeViewState extends ConsumerState<HomeView> {
       bottomNavigationBar: PageBand(
         child: Material(
           color: Theme.of(context).colorScheme.surface,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: AppFilledButton(
-              label: l10n.scanTable,
-              icon: AppIcons.qrScan,
-              onPressed: open == null
-                  ? () => const TableScanRoute().go(context)
-                  : null,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.md,
+              ),
+              child: AppFilledButton(
+                label: l10n.scanTable,
+                icon: AppIcons.qrScan,
+                onPressed: open == null
+                    ? () => const TableScanRoute().go(context)
+                    : null,
+              ),
             ),
           ),
         ),
@@ -165,15 +170,15 @@ class _DiscoverPane extends ConsumerWidget {
         showErrorKey(context, key);
       }
     });
-    final session = ref.watch(authViewModelProvider).session;
+    final auth = ref.watch(authViewModelProvider);
+    final session = auth.session;
     final name = session?.firstName ?? '';
     final ranked = discover.ranked;
     final showNearbyEmpty =
         discover.place != null &&
         discover.nearbyOnly &&
         discover.venues.isEmpty &&
-        !discover.loadingVenues &&
-        discover.errorKey == null;
+        !discover.loadingVenues;
     final banner = discover.errorKey == null
         ? null
         : lookupError(l10n, discover.errorKey!);
@@ -189,7 +194,7 @@ class _DiscoverPane extends ConsumerWidget {
                 children: [
                   Text(
                     l10n.welcome(name),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.headlineSmall,
                   ),
@@ -212,9 +217,16 @@ class _DiscoverPane extends ConsumerWidget {
             const LocaleMenuButton(),
             IconButton(
               tooltip: l10n.signOut,
-              onPressed: () =>
-                  ref.read(authViewModelProvider.notifier).signOut(),
-              icon: const Icon(AppIcons.logout),
+              onPressed: auth.signingOut
+                  ? null
+                  : () => confirmSignOut(context, ref),
+              icon: auth.signingOut
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: AppBusyIndicator(),
+                    )
+                  : const Icon(AppIcons.logout),
             ),
           ],
         ),
@@ -223,6 +235,8 @@ class _DiscoverPane extends ConsumerWidget {
           key: searchKey,
           controller: address,
           textInputAction: TextInputAction.search,
+          // The server refuses a longer address.
+          inputFormatters: [LengthLimitingTextInputFormatter(200)],
           onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           decoration: InputDecoration(
             labelText: l10n.placeHint,
@@ -284,6 +298,13 @@ class _DiscoverPane extends ConsumerWidget {
             ),
           ),
         ],
+        if (discover.noMatch) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            l10n.placeNoMatch,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -312,15 +333,21 @@ class _DiscoverPane extends ConsumerWidget {
                 ),
               if (showMap) const SizedBox(width: AppSpacing.sm),
               FilterChip(
-                label: Text(
-                  discover.nearbyOnly ? l10n.nearbyFilter : l10n.allVenues,
-                ),
+                label: Text(l10n.nearbyFilter),
+                showCheckmark: true,
                 selected: discover.place != null && discover.nearbyOnly,
-                onSelected: discover.place == null
-                    ? null
-                    : (selected) => ref
-                          .read(discoverViewModelProvider.notifier)
-                          .setNearbyOnly(selected),
+                onSelected: (selected) {
+                  final notifier = ref.read(discoverViewModelProvider.notifier);
+                  if (discover.place != null) {
+                    notifier.setNearbyOnly(selected);
+                    return;
+                  }
+                  // "Nearby" needs a place first. A refusal shows what to do.
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  if (!discover.locating) {
+                    notifier.useCurrentLocation();
+                  }
+                },
               ),
             ],
           ),
@@ -345,6 +372,8 @@ class _DiscoverPane extends ConsumerWidget {
 
     final results = _Results(
       loading: discover.loadingVenues,
+      errorKey: discover.venuesErrorKey,
+      moreErrorKey: discover.moreErrorKey,
       empty: discover.venues.isEmpty,
       nearbyEmpty: showNearbyEmpty,
       mapMode: showMap && discover.mode == DiscoverViewMode.map,
@@ -411,6 +440,8 @@ class _MapPane extends ConsumerWidget {
 class _Results extends ConsumerWidget {
   const _Results({
     required this.loading,
+    required this.errorKey,
+    required this.moreErrorKey,
     required this.empty,
     required this.nearbyEmpty,
     required this.mapMode,
@@ -420,6 +451,8 @@ class _Results extends ConsumerWidget {
   });
 
   final bool loading;
+  final String? errorKey;
+  final String? moreErrorKey;
   final bool empty;
   final bool nearbyEmpty;
   final bool mapMode;
@@ -432,6 +465,16 @@ class _Results extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     if (loading) {
       return const AppScreenLoader();
+    }
+    final failed = errorKey;
+    if (failed != null) {
+      return _EmptyPane(
+        icon: AppIcons.error,
+        message: lookupError(l10n, failed),
+        retryLabel: l10n.retry,
+        onRetry: () =>
+            ref.read(discoverViewModelProvider.notifier).loadVenues(),
+      );
     }
     if (nearbyEmpty) {
       return _EmptyPane(
@@ -454,7 +497,8 @@ class _Results extends ConsumerWidget {
     }
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
-        if (nearListEnd(notification)) {
+        // After a failure the row at the end offers a retry instead.
+        if (moreErrorKey == null && nearListEnd(notification)) {
           ref.read(discoverViewModelProvider.notifier).loadMoreVenues();
         }
         return false;
@@ -465,6 +509,15 @@ class _Results extends ConsumerWidget {
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
           if (index >= ranked.length) {
+            final failed = moreErrorKey;
+            if (failed != null) {
+              return _MoreFailed(
+                message: lookupError(l10n, failed),
+                onRetry: () => ref
+                    .read(discoverViewModelProvider.notifier)
+                    .loadMoreVenues(),
+              );
+            }
             final loadingMore = ref
                 .watch(discoverViewModelProvider)
                 .loadingMore;
@@ -485,13 +538,37 @@ class _Results extends ConsumerWidget {
   }
 }
 
+class _MoreFailed extends StatelessWidget {
+  const _MoreFailed({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppErrorBanner(message: message),
+        AppTonalButton(
+          label: AppLocalizations.of(context)!.retry,
+          onPressed: onRetry,
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    );
+  }
+}
+
 class _EmptyPane extends StatelessWidget {
   const _EmptyPane({
+    this.icon = AppIcons.storefront,
     required this.message,
     required this.onRetry,
     required this.retryLabel,
   });
 
+  final IconData icon;
   final String message;
   final VoidCallback onRetry;
   final String retryLabel;
@@ -503,12 +580,13 @@ class _EmptyPane extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
-        child: Padding(
+        // The place bar and its messages can leave little height.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(AppIcons.storefront, size: 36, color: scheme.primary),
+              Icon(icon, size: 36, color: scheme.primary),
               const SizedBox(height: AppSpacing.md),
               Text(
                 message,

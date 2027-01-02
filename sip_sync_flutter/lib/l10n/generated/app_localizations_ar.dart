@@ -102,7 +102,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorInvalidInput => 'تحقق من النموذج وحاول مجدداً.';
 
   @override
-  String get errorEmailTaken => 'هذا البريد مستخدم بكلمة مرور مختلفة.';
+  String get errorEmailTaken =>
+      'هذا البريد لديه حساب بالفعل. سجّل الدخول أو استخدم بريدًا آخر.';
 
   @override
   String get errorUsernameTaken => 'اسم المستخدم محجوز.';
@@ -220,10 +221,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'إذن الموقع مغلق. اكتب عنواناً بدلاً من ذلك.';
 
   @override
-  String get errorLocationDisabled => 'خدمات الموقع متوقفة.';
+  String get errorLocationDisabled =>
+      'خدمات الموقع متوقفة. فعّلها أو اكتب عنوانًا.';
 
   @override
-  String get errorLocationFailed => 'تعذّر قراءة موقعك.';
+  String get errorLocationFailed =>
+      'تعذّرت قراءة موقعك. أعد المحاولة أو اكتب عنوانًا.';
 
   @override
   String get osmAttribution => '© مساهمو OpenStreetMap';
@@ -407,7 +410,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tableScanCamera =>
-      'الكاميرا غير متاحة. اسمح بالوصول ثم أعد المحاولة.';
+      'الكاميرا غير متاحة. اسمح بالوصول إليها من الإعدادات ثم أعد المحاولة.';
 
   @override
   String get yourTable => 'طاولتك';
@@ -801,4 +804,91 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emptyVenueOrders => 'لا طلبات في هذا المكان خلال هذه الفترة.';
+
+  @override
+  String get errorCannotReachServer =>
+      'تعذّر الوصول إلى الخادم. تحقّق من الاتصال وأعد المحاولة.';
+
+  @override
+  String get errorSessionExpired => 'انتهت جلستك. سجّل الدخول من جديد.';
+
+  @override
+  String get errorServer => 'حدثت مشكلة في الخادم. أعد المحاولة بعد قليل.';
+
+  @override
+  String get pageNotFound => 'هذه الصفحة غير موجودة.';
+
+  @override
+  String get goHome => 'الذهاب إلى الصفحة الرئيسية';
+
+  @override
+  String get errorAccountDisabled => 'حساب الموظف معطّل.';
+
+  @override
+  String get placeNoMatch => 'لا يوجد عنوان مطابق. جرّب اسم شارع أو مدينة.';
+
+  @override
+  String get mapTilesFailed =>
+      'تعذّر تحميل خلفية الخريطة. ما زالت العلامات تعمل.';
+
+  @override
+  String get cartLimit => 'لا يمكن للطلب أن يحتوي على المزيد من هذا.';
+
+  @override
+  String get orderFailedTable =>
+      'لهذه الطاولة طلب مفتوح بالفعل. امسح طاولة أخرى أو اسأل الموظفين. أطباقك محفوظة.';
+
+  @override
+  String get orderFailedStock =>
+      'نفد شيء من هذا الطلب. أزله ثم أرسل الطلب من جديد.';
+
+  @override
+  String get orderFailedRegister =>
+      'صندوق هذا المكان مغلق ولا يمكنه استقبال الطلبات الآن. اسأل الموظفين. أطباقك محفوظة.';
+
+  @override
+  String get orderFailedGone =>
+      'لم يعد أحد الأطباق أو طاولتك متاحًا. أزل الطبق أو امسح الطاولة من جديد.';
+
+  @override
+  String get orderFailedClosed =>
+      'أُغلق طلبك المفتوح. امسح طاولتك لبدء طلب جديد. أطباقك محفوظة.';
+
+  @override
+  String get orderFailedNoAnswer =>
+      'لا رد من الخادم. أطباقك محفوظة. أعد المحاولة: نتحقق أولًا من وصول الطلب حتى لا يُرسل مرتين.';
+
+  @override
+  String get dishUnavailable => 'لم يعد متاحًا';
+
+  @override
+  String get reservationCancelAsk => 'هل تريد إلغاء هذا الحجز؟';
+
+  @override
+  String get reservationKeep => 'الاحتفاظ به';
+
+  @override
+  String get reservationCancelDone => 'تم إلغاء الحجز.';
+
+  @override
+  String get reservationSent => 'أُرسل الطلب. سيؤكده المكان.';
+
+  @override
+  String get errorCurrentPassword => 'كلمة المرور الحالية غير صحيحة.';
+
+  @override
+  String get browseMenu => 'تصفح القائمة';
+
+  @override
+  String get reviewOrder => 'مراجعة الطلب';
+
+  @override
+  String get signOutAsk => 'هل تريد تسجيل الخروج من هذا الحساب؟';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get reservationLead =>
+      'اختر التاريخ ووقت البداية، ثم يؤكد المكان طلبك.';
 }

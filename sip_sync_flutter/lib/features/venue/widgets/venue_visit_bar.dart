@@ -27,7 +27,7 @@ class VenueVisitBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: SizedBox(
-        height: 78,
+        height: 84,
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.bottomCenter,
@@ -72,6 +72,8 @@ class VenueVisitBar extends StatelessWidget {
             ),
             Positioned(
               top: 0,
+              bottom: 0,
+              width: 72,
               child: _ScanKnob(label: l10n.venueScan, onPressed: onScan),
             ),
           ],
@@ -108,13 +110,17 @@ class _VisitTab extends StatelessWidget {
             children: [
               Icon(icon, size: 22, color: color),
               const SizedBox(height: 2),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              // A long label such as "Commandes" shrinks instead of being cut.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: text.labelMedium?.copyWith(
+                    color: color,
+                    letterSpacing: 0,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -134,34 +140,40 @@ class _ScanKnob extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: AppColors.apricot,
-          elevation: 6,
-          shadowColor: AppColors.apricotDeep.withValues(alpha: 0.45),
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: const SizedBox(
-              width: 56,
-              height: 56,
-              child: Icon(AppIcons.qrScan, color: AppColors.paper, size: 28),
+    return GestureDetector(
+      // The label belongs to the button, so a tap on it scans too.
+      behavior: HitTestBehavior.opaque,
+      onTap: onPressed,
+      child: Column(
+        children: [
+          Material(
+            color: AppColors.apricot,
+            elevation: 6,
+            shadowColor: AppColors.apricotDeep.withValues(alpha: 0.45),
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: const SizedBox.square(
+                dimension: 52,
+                child: Icon(AppIcons.qrScan, color: AppColors.paper, size: 26),
+              ),
             ),
           ),
-        ),
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: text.labelSmall?.copyWith(
-            color: AppColors.apricotDeep,
-            fontWeight: FontWeight.w700,
+          const Spacer(),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.labelMedium?.copyWith(
+              color: AppColors.apricotDeep,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-      ],
+          // Same line as the other tab labels.
+          const SizedBox(height: 11),
+        ],
+      ),
     );
   }
 }

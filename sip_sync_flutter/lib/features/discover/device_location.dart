@@ -28,6 +28,21 @@ class DeviceLocationFailed extends DeviceLocationException {
 /// Reads the current position after asking for when-in-use permission.
 class DeviceLocationReader {
   Future<DeviceLocation> current() async {
+    try {
+      return await _read();
+    } on DeviceLocationException {
+      rethrow;
+    } on PermissionDeniedException {
+      // A browser reports a refusal here instead of as a permission value.
+      throw const DeviceLocationDenied();
+    } on LocationServiceDisabledException {
+      throw const DeviceLocationDisabled();
+    } catch (_) {
+      throw const DeviceLocationFailed();
+    }
+  }
+
+  Future<DeviceLocation> _read() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       throw const DeviceLocationDisabled();
@@ -43,19 +58,15 @@ class DeviceLocationReader {
       throw const DeviceLocationDenied();
     }
 
-    try {
-      final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 12),
-        ),
-      );
-      return DeviceLocation(
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
-    } catch (_) {
-      throw const DeviceLocationFailed();
-    }
+    final position = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        timeLimit: Duration(seconds: 12),
+      ),
+    );
+    return DeviceLocation(
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
   }
 }

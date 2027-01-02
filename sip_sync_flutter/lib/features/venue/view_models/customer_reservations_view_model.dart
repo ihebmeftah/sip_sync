@@ -17,6 +17,8 @@ class MyReservations extends _$MyReservations {
   void remember(ReservationView view) {
     final current = state.asData?.value;
     if (current == null) {
+      // The list never loaded, so load it with the new booking in it.
+      ref.invalidateSelf();
       return;
     }
     state = AsyncData([
@@ -30,10 +32,18 @@ class MyReservations extends _$MyReservations {
   ///
   /// Replaces that row so the rest of the list stays put.
   Future<void> cancel(UuidValue id) async {
+    final scope = ref;
     final updated = await ref
         .read(customerReservationRepositoryProvider)
         .cancel(id);
-    final current = state.asData?.value ?? const <ReservationView>[];
+    if (!scope.mounted) {
+      return;
+    }
+    final current = state.asData?.value;
+    if (current == null) {
+      ref.invalidateSelf();
+      return;
+    }
     state = AsyncData([
       for (final row in current)
         if (row.id == id) updated else row,

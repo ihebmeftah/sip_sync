@@ -98,7 +98,7 @@ final class CustomerOrdersProvider
   CustomerOrders create() => CustomerOrders();
 }
 
-String _$customerOrdersHash() => r'2f12be41d41ffbe437b46b8cca44693f8f45dfea';
+String _$customerOrdersHash() => r'c3a4d8a04a569f78d007aab587bd81e2042079f5';
 
 /// Orders the signed-in customer placed in the selected window, all venues.
 

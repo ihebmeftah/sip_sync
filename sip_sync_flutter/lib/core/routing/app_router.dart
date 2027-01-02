@@ -5,7 +5,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../di/app_session_store.dart';
 import '../di/onboarding_store.dart';
 import '../di/app_providers.dart';
+import '../widgets/app_status_views.dart';
 import 'app_routes.dart';
+import 'route_ids.dart';
 
 part 'app_router.g.dart';
 
@@ -19,6 +21,9 @@ GoRouter appRouter(Ref ref) {
     initialLocation: _initialLocation(store, onboarding),
     refreshListenable: Listenable.merge([store, onboarding]),
     redirect: (context, state) => _redirect(store, onboarding, state),
+    errorBuilder: (context, state) => AppRouteErrorView(
+      onHome: () => context.go(_initialLocation(store, onboarding)),
+    ),
     routes: $appRoutes,
   );
 }
@@ -48,7 +53,8 @@ String? _redirect(
       location == const RegisterRoute().location;
   final onOnboarding = location == const OnboardingRoute().location;
 
-  if (signedIn && (onAuth || onOnboarding)) {
+  if (signedIn &&
+      (onAuth || onOnboarding || !hasValidRouteIds(state.pathParameters))) {
     return const HomeRoute().location;
   }
   if (!signedIn && !onboarded && !onOnboarding) {

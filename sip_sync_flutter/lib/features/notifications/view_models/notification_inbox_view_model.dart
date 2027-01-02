@@ -1,10 +1,11 @@
-import 'dart:async';
-
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
+import '../../../core/errors/error_mapper.dart';
 import '../../../core/paging/list_paging.dart';
+import '../../../data/repositories/live_feed.dart';
+import '../../auth/view_models/auth_view_model.dart';
 import 'notification_toasts.dart';
 
 part 'notification_inbox_view_model.g.dart';
@@ -24,6 +25,8 @@ class NotificationInboxState {
     this.currentMonth = false,
     this.unreadOnly = false,
     this.appliedBuildingId,
+    this.filtering = false,
+    this.moreErrorKey,
   });
 
   final List<AppNotificationView> items;
@@ -38,6 +41,12 @@ class NotificationInboxState {
   /// Venue the screen last focused. Null until that screen opens.
   final String? appliedBuildingId;
 
+  /// A filter was just changed and [items] still belong to the previous one.
+  final bool filtering;
+
+  /// Why the next page did not load.
+  final String? moreErrorKey;
+
   bool get hasMore => items.length < total;
 
   NotificationInboxState copyWith({
@@ -50,6 +59,9 @@ class NotificationInboxState {
     bool? currentMonth,
     bool? unreadOnly,
     String? appliedBuildingId,
+    bool? filtering,
+    String? moreErrorKey,
+    bool clearMoreError = false,
   }) {
     return NotificationInboxState(
       items: items ?? this.items,
@@ -61,6 +73,8 @@ class NotificationInboxState {
       currentMonth: currentMonth ?? this.currentMonth,
       unreadOnly: unreadOnly ?? this.unreadOnly,
       appliedBuildingId: appliedBuildingId ?? this.appliedBuildingId,
+      filtering: filtering ?? this.filtering,
+      moreErrorKey: clearMoreError ? null : (moreErrorKey ?? this.moreErrorKey),
     );
   }
 }
@@ -69,26 +83,39 @@ class NotificationInboxState {
 /// raises [NotificationInboxState.unread] for the badge.
 @Riverpod(keepAlive: true)
 class NotificationInbox extends _$NotificationInbox {
-  StreamSubscription<AppNotificationView>? _live;
+  UuidValue? _customerId;
   UuidValue? _buildingId;
   var _thisBuilding = false;
   var _currentMonth = false;
   var _unreadOnly = false;
   var _focused = false;
 
+  /// Counts list loads, so a slow answer for an old filter is dropped.
+  var _load = 0;
+
   @override
   Future<NotificationInboxState> build() async {
-    final signedIn = ref.watch(appSessionStoreProvider).isSignedIn;
-    _buildingId = null;
-    _thisBuilding = false;
-    _currentMonth = false;
-    _unreadOnly = false;
-    _focused = false;
-    if (!signedIn) {
+    final customerId = ref.watch(signedInCustomerIdProvider);
+    if (customerId != _customerId) {
+      // Kept on a retry: the notices screen asks for its venue only once.
+      _customerId = customerId;
+      _buildingId = null;
+      _thisBuilding = false;
+      _currentMonth = false;
+      _unreadOnly = false;
+      _focused = false;
+    }
+    if (customerId == null) {
       return const NotificationInboxState(items: [], total: 0, unread: 0);
     }
+    final live = LiveFeed<AppNotificationView>(
+      open: ref.read(notificationRepositoryProvider).watch,
+      onEvent: _onLive,
+      resync: _catchUp,
+    );
+    ref.onDispose(live.close);
+    live.start();
     final unread = await ref.read(notificationRepositoryProvider).unreadCount();
-    await _listen();
     if (_focused && _buildingId != null) {
       final page = await _page(offset: 0);
       final freshUnread = await ref
@@ -122,40 +149,66 @@ class NotificationInbox extends _$NotificationInbox {
   }
 
   /// [value] keeps the focused venue. False shows every venue.
-  Future<void> setThisBuilding(bool value) async {
-    if (_thisBuilding == value) {
-      return;
-    }
-    _thisBuilding = value;
-    await refresh();
-  }
+  Future<void> setThisBuilding(bool value) => _filter(thisBuilding: value);
 
   /// [value] limits the list to the current calendar month.
-  Future<void> setCurrentMonth(bool value) async {
-    if (_currentMonth == value) {
-      return;
-    }
-    _currentMonth = value;
-    await refresh();
-  }
+  Future<void> setCurrentMonth(bool value) => _filter(currentMonth: value);
 
   /// [value] hides alerts that were already opened.
-  Future<void> setUnreadOnly(bool value) async {
-    if (_unreadOnly == value) {
+  Future<void> setUnreadOnly(bool value) => _filter(unreadOnly: value);
+
+  /// Moves the chips at once, then loads. A failure puts the old filter back,
+  /// so the chips always match the list and can be tapped again.
+  Future<void> _filter({
+    bool? thisBuilding,
+    bool? currentMonth,
+    bool? unreadOnly,
+  }) async {
+    final before = (_thisBuilding, _currentMonth, _unreadOnly);
+    final after = (
+      thisBuilding ?? _thisBuilding,
+      currentMonth ?? _currentMonth,
+      unreadOnly ?? _unreadOnly,
+    );
+    if (before == after) {
       return;
     }
-    _unreadOnly = value;
-    await refresh();
+    void apply((bool, bool, bool) filter, {required bool filtering}) {
+      _thisBuilding = filter.$1;
+      _currentMonth = filter.$2;
+      _unreadOnly = filter.$3;
+      final current = state.asData?.value;
+      if (current != null) {
+        state = AsyncData(_stamp(current.copyWith(filtering: filtering)));
+      }
+    }
+
+    apply(after, filtering: true);
+    final load = _load + 1;
+    try {
+      await refresh();
+    } catch (_) {
+      if (load == _load) {
+        apply(before, filtering: false);
+      }
+      rethrow;
+    }
   }
 
   /// Reloads the first page and the badge. Keeps the live stream.
   Future<void> refresh() async {
-    final signedIn = ref.read(appSessionStoreProvider).isSignedIn;
-    if (!signedIn) {
+    if (_customerId == null) {
       return;
     }
+    final scope = ref;
+    final load = ++_load;
     final page = await _page(offset: 0);
-    final unread = await ref.read(notificationRepositoryProvider).unreadCount();
+    final unread = await scope
+        .read(notificationRepositoryProvider)
+        .unreadCount();
+    if (!scope.mounted || load != _load) {
+      return;
+    }
     state = AsyncData(
       _stamp(
         NotificationInboxState(
@@ -167,41 +220,82 @@ class NotificationInbox extends _$NotificationInbox {
     );
   }
 
-  /// Appends the next page.
-  Future<void> loadMore() async {
-    final current = state.asData?.value;
-    if (current == null || current.loadingMore || !current.hasMore) {
+  /// Loads what arrived while the stream was down.
+  Future<void> _catchUp() async {
+    if (_focused) {
+      await refresh();
       return;
     }
-    state = AsyncData(current.copyWith(loadingMore: true));
+    final scope = ref;
+    final unread = await ref.read(notificationRepositoryProvider).unreadCount();
+    if (!scope.mounted || state.isLoading) {
+      return;
+    }
+    final current =
+        state.asData?.value ??
+        const NotificationInboxState(items: [], total: 0, unread: 0);
+    state = AsyncData(current.copyWith(unread: unread));
+  }
+
+  /// Appends the next page.
+  Future<void> loadMore() async {
+    final before = state.asData?.value;
+    if (before == null ||
+        before.loadingMore ||
+        before.filtering ||
+        !before.hasMore) {
+      return;
+    }
+    final scope = ref;
+    final load = _load;
+    state = AsyncData(before.copyWith(loadingMore: true, clearMoreError: true));
     try {
-      final page = await _page(offset: current.items.length);
+      final page = await _page(offset: before.items.length);
+      // Read again: a live alert may have arrived during the request.
+      final current = scope.mounted ? state.asData?.value : null;
+      if (current == null || load != _load) {
+        return;
+      }
       final seen = {for (final row in current.items) row.id};
+      final added = [
+        for (final row in page.items)
+          if (!seen.contains(row.id)) row,
+      ];
       state = AsyncData(
         current.copyWith(
-          items: [
-            ...current.items,
-            for (final row in page.items)
-              if (!seen.contains(row.id)) row,
-          ],
-          total: page.total,
+          items: [...current.items, ...added],
+          // A page with nothing new is the end, whatever the count says.
+          total: added.isEmpty ? current.items.length : page.total,
           loadingMore: false,
         ),
       );
-    } catch (_) {
-      state = AsyncData(current.copyWith(loadingMore: false));
+    } catch (error) {
+      final current = scope.mounted ? state.asData?.value : null;
+      if (current == null || load != _load) {
+        return;
+      }
+      state = AsyncData(
+        current.copyWith(
+          loadingMore: false,
+          moreErrorKey: mapError(error).l10nKey,
+        ),
+      );
     }
   }
 
   /// Marks [id] read when it is still unread, then returns the row for navigation.
   Future<AppNotificationView?> markRead(UuidValue id) async {
-    final current = state.asData?.value;
+    final scope = ref;
     final saved = await ref.read(notificationRepositoryProvider).markRead(id);
+    final current = scope.mounted ? state.asData?.value : null;
     if (current == null) {
       return saved;
     }
-    final wasUnread = current.items.any((row) => row.id == id && !row.read);
-    final hide = _unreadOnly && wasUnread;
+    final listed = current.items.any((row) => row.id == id);
+    // A toast can be for a row the list does not hold.
+    final wasUnread =
+        !listed || current.items.any((row) => row.id == id && !row.read);
+    final hide = _unreadOnly && listed && wasUnread;
     state = AsyncData(
       current.copyWith(
         items: [
@@ -223,6 +317,7 @@ class NotificationInbox extends _$NotificationInbox {
     if (current == null || current.markingAll) {
       return;
     }
+    final scope = ref;
     state = AsyncData(current.copyWith(markingAll: true));
     try {
       final month = _monthBounds();
@@ -233,10 +328,14 @@ class NotificationInbox extends _$NotificationInbox {
             createdFrom: month?.$1,
             createdTo: month?.$2,
           );
-      await refresh();
-    } catch (error) {
-      state = AsyncData(current.copyWith(markingAll: false));
-      rethrow;
+      if (scope.mounted) {
+        await refresh();
+      }
+    } finally {
+      final latest = scope.mounted ? state.asData?.value : null;
+      if (latest != null && latest.markingAll) {
+        state = AsyncData(latest.copyWith(markingAll: false));
+      }
     }
   }
 
@@ -254,24 +353,15 @@ class NotificationInbox extends _$NotificationInbox {
         );
   }
 
-  Future<void> _listen() async {
-    await _live?.cancel();
-    _live = ref
-        .read(notificationRepositoryProvider)
-        .watch()
-        .listen(_onLive, onError: (_, _) {});
-    ref.onDispose(() {
-      _live?.cancel();
-      _live = null;
-    });
-  }
-
   void _onLive(AppNotificationView view) {
     final current = state.asData?.value;
-    if (current == null || current.items.any((row) => row.id == view.id)) {
+    if (current != null && current.items.any((row) => row.id == view.id)) {
       return;
     }
     ref.read(notificationToastsProvider.notifier).push(view);
+    if (current == null) {
+      return;
+    }
     final shown = _matches(view);
     state = AsyncData(
       current.copyWith(

@@ -9,6 +9,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/back_fallback.dart';
 import '../../../core/widgets/page_band.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../venue/menu_price.dart';
@@ -17,6 +18,9 @@ import '../../venue/widgets/venue_chrome.dart';
 import '../../../core/paging/list_paging.dart';
 import '../order_cancellation_label.dart';
 import '../order_history_range.dart';
+import '../widgets/order_status_chip.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../view_models/customer_orders_view_model.dart';
 
 /// History of orders this customer passed, with a way back to the open one.
@@ -27,34 +31,38 @@ class OrderHistoryView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final open = ref.watch(openCustomerOrderProvider).asData?.value;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PageBand(
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: AppSpacing.sm,
-                  ),
-                  child: Row(
-                    children: [
-                      const VenueBackButton(),
-                      if (open != null)
-                        TextButton(
-                          onPressed: () =>
-                              VenueRoute(id: open.buildingId.uuid).go(context),
-                          child: Text(l10n.currentOrder),
-                        ),
-                    ],
+    return BackFallback(
+      onBack: () => goToVisitParent(context),
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PageBand(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      children: [
+                        const VenueBackButton(),
+                        if (open != null)
+                          TextButton(
+                            onPressed: () =>
+                                VenueRoute(id: open.buildingId.uuid)
+                                    .go(context),
+                            child: Text(l10n.currentOrder),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            const Expanded(child: CustomerOrdersView()),
-          ],
+              const Expanded(child: CustomerOrdersView()),
+            ],
+          ),
         ),
       ),
     );
@@ -86,7 +94,8 @@ class _CustomerOrdersViewState extends ConsumerState<CustomerOrdersView> {
     final matches = board.orders.where(
       (order) => order.buildingId.uuid == buildingId,
     );
-    if (matches.isEmpty) {
+    // A short list cannot be scrolled, so it has to fill itself.
+    if (matches.length < listPageSize ~/ 2) {
       ref.read(customerOrdersProvider.notifier).loadMore();
     }
   }
@@ -95,7 +104,6 @@ class _CustomerOrdersViewState extends ConsumerState<CustomerOrdersView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final filter = ref.watch(orderHistoryFilterControllerProvider);
     final orders = ref.watch(customerOrdersProvider);
     final buildingId = widget.buildingId;
@@ -153,6 +161,7 @@ class _CustomerOrdersViewState extends ConsumerState<CustomerOrdersView> {
                       ),
                       AppTonalButton(
                         label: l10n.retry,
+                        busy: orders.isLoading,
                         onPressed: () => ref.invalidate(customerOrdersProvider),
                       ),
                     ],
@@ -169,24 +178,25 @@ class _CustomerOrdersViewState extends ConsumerState<CustomerOrdersView> {
                         (_) => _pullThisVenue(board),
                       );
                     }
+                    final moreError = board.moreErrorKey;
+                    if (rows.isEmpty && moreError != null) {
+                      return _MoreFailed(errorKey: moreError);
+                    }
                     if (rows.isEmpty) {
-                      if (_onlyThisVenue &&
-                          board.hasMore &&
-                          board.moreErrorKey == null) {
+                      if (_onlyThisVenue && board.hasMore) {
                         return const AppScreenLoader();
                       }
-                      return Text(
-                        _onlyThisVenue
+                      return AppEmptyView(
+                        icon: AppIcons.receipt,
+                        message: _onlyThisVenue
                             ? l10n.emptyVenueOrders
                             : l10n.emptyOrders,
-                        style: text.bodyLarge?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
                       );
                     }
                     return NotificationListener<ScrollNotification>(
                       onNotification: (notification) {
-                        if (nearListEnd(notification)) {
+                        // After a failure the last row offers a retry.
+                        if (moreError == null && nearListEnd(notification)) {
                           ref.read(customerOrdersProvider.notifier).loadMore();
                         }
                         return false;
@@ -197,13 +207,8 @@ class _CustomerOrdersViewState extends ConsumerState<CustomerOrdersView> {
                             const SizedBox(height: AppSpacing.md),
                         itemBuilder: (context, index) {
                           if (index >= rows.length) {
-                            if (board.moreErrorKey != null) {
-                              return AppTonalButton(
-                                label: l10n.retry,
-                                onPressed: () => ref
-                                    .read(customerOrdersProvider.notifier)
-                                    .loadMore(),
-                              );
+                            if (moreError != null) {
+                              return _MoreFailed(errorKey: moreError);
                             }
                             if (!board.loadingMore) {
                               return const SizedBox(height: AppSpacing.md);
@@ -221,6 +226,29 @@ class _CustomerOrdersViewState extends ConsumerState<CustomerOrdersView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The next page of orders did not load.
+class _MoreFailed extends ConsumerWidget {
+  const _MoreFailed({required this.errorKey});
+
+  final String errorKey;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppErrorBanner(message: lookupError(l10n, errorKey)),
+        AppTonalButton(
+          label: l10n.retry,
+          onPressed: () => ref.read(customerOrdersProvider.notifier).loadMore(),
+        ),
+      ],
     );
   }
 }
@@ -304,7 +332,7 @@ class _OrderCard extends StatelessWidget {
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.sm),
-              _StatusChip(status: row.status),
+              OrderStatusChip(status: row.status),
               if (row.cancellationReason != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(
@@ -315,42 +343,6 @@ class _OrderCard extends StatelessWidget {
                 ),
               ],
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
-
-  final OrderStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
-    final (label, color) = switch (status) {
-      OrderStatus.progress => (l10n.orderStatusProgress, AppColors.moss),
-      OrderStatus.payed => (l10n.orderStatusPayed, AppColors.apricot),
-      OrderStatus.cancelled => (l10n.orderStatusCancelled, AppColors.rose),
-    };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        child: Text(
-          label,
-          style: text.labelLarge?.copyWith(
-            color: color,
-            fontWeight: FontWeight.w700,
           ),
         ),
       ),

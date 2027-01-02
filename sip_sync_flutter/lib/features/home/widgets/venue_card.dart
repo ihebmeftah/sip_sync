@@ -4,6 +4,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../discover/venue_distance.dart';
+import '../../venue/widgets/venue_chrome.dart';
 
 /// Public venue row: type, distance, address, and hours without ops fields.
 class VenueCard extends StatelessWidget {
@@ -100,7 +101,7 @@ class VenueCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               _MetaLine(
                 icon: AppIcons.place,
-                label: venue.address,
+                label: isolateText(venue.address),
                 lines: overlay ? 1 : 2,
               ),
               if (!overlay) ...[

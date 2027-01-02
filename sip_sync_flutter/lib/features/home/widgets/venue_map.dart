@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,10 +32,30 @@ class VenueMap extends ConsumerStatefulWidget {
 
 class _VenueMapState extends ConsumerState<VenueMap> {
   final _controller = MapController();
+  final _reloadTiles = StreamController<void>.broadcast();
   var _ready = false;
+  var _tilesFailed = false;
+
+  void _onTileError() {
+    if (_tilesFailed) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_tilesFailed) {
+        setState(() => _tilesFailed = true);
+      }
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _retryTiles() {
+    setState(() => _tilesFailed = false);
+    _reloadTiles.add(null);
+  }
 
   @override
   void dispose() {
+    _reloadTiles.close();
     _controller.dispose();
     super.dispose();
   }
@@ -108,6 +130,9 @@ class _VenueMapState extends ConsumerState<VenueMap> {
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'dev.sip_sync.customer',
+                reset: _reloadTiles.stream,
+                errorTileCallback: (_, _, _) => _onTileError(),
+                evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
               ),
               MarkerLayer(
                 markers: [
@@ -150,6 +175,35 @@ class _VenueMapState extends ConsumerState<VenueMap> {
               ),
             ],
           ),
+          if (_tilesFailed)
+            PositionedDirectional(
+              top: AppSpacing.xxl + AppSpacing.sm,
+              start: AppSpacing.sm,
+              end: AppSpacing.sm,
+              child: Material(
+                color: scheme.surface.withValues(alpha: 0.94),
+                borderRadius: BorderRadius.circular(AppRadii.sm),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.mapTilesFailed,
+                          style: text.bodySmall,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _retryTiles,
+                        child: Text(l10n.retry),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           PositionedDirectional(
             top: AppSpacing.sm,
             start: AppSpacing.sm,

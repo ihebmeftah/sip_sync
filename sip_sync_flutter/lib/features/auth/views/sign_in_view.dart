@@ -28,6 +28,21 @@ class _SignInViewState extends ConsumerState<SignInView> {
   final _password = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // "Email taken" came from the register form. Keep the other messages:
+      // "your session has ended" is why this page opened.
+      if (mounted &&
+          FormServerError.isFieldScoped(
+            ref.read(authViewModelProvider).errorKey,
+          )) {
+        ref.read(authViewModelProvider.notifier).clearError();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
@@ -35,10 +50,16 @@ class _SignInViewState extends ConsumerState<SignInView> {
   }
 
   void _clearServerError() {
-    if (ref.read(authViewModelProvider).errorKey == null) {
+    final errorKey = ref.read(authViewModelProvider).errorKey;
+    if (errorKey == null) {
       return;
     }
     ref.read(authViewModelProvider.notifier).clearError();
+    if (!FormServerError.isFieldScoped(errorKey)) {
+      // Only a message on a field needs a new check. Checking anyway would
+      // mark fields the customer has not reached yet.
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _formKey.currentState?.validate();
@@ -63,6 +84,28 @@ class _SignInViewState extends ConsumerState<SignInView> {
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
     );
+  }
+
+  Future<void> _signIn() async {
+    if (ref.read(authViewModelProvider).isLoading) {
+      return;
+    }
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    final ok = await ref
+        .read(authViewModelProvider.notifier)
+        .login(_email.text.trim(), _password.text);
+    if (!mounted || ok) {
+      return;
+    }
+    final errorKey = ref.read(authViewModelProvider).errorKey;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _reveal(errorKey);
+      }
+    });
   }
 
   @override
@@ -111,6 +154,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
               obscure: true,
               prefixIcon: AppIcons.lock,
               textInputAction: TextInputAction.done,
+              onSubmitted: _signIn,
               onChanged: (_) => _clearServerError(),
               validator: (value) {
                 final local = FormValidators.password(l10n, value);
@@ -135,28 +179,16 @@ class _SignInViewState extends ConsumerState<SignInView> {
             AppFilledButton(
               label: l10n.signIn,
               busy: auth.isLoading,
-              onPressed: () async {
-                FocusManager.instance.primaryFocus?.unfocus();
-                if (!(_formKey.currentState?.validate() ?? false)) {
-                  return;
-                }
-                final ok = await ref
-                    .read(authViewModelProvider.notifier)
-                    .login(_email.text.trim(), _password.text);
-                if (!mounted || ok) {
-                  return;
-                }
-                final errorKey = ref.read(authViewModelProvider).errorKey;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) {
-                    _reveal(errorKey);
-                  }
-                });
-              },
+              onPressed: _signIn,
             ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(
-              onPressed: () => const RegisterRoute().go(context),
+              onPressed: auth.isLoading
+                  ? null
+                  : () {
+                      ref.read(authViewModelProvider.notifier).clearError();
+                      const RegisterRoute().go(context);
+                    },
               child: Text(l10n.noAccount),
             ),
           ],

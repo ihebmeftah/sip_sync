@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/routing/app_router.dart';
+import '../../../core/routing/app_routes.dart';
 
 import '../../../core/errors/app_notice.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -170,7 +171,11 @@ class _NotificationToastHostState extends ConsumerState<NotificationToastHost> {
       return;
     }
     final buildingId = _items.first.buildingId.uuid;
-    ref.read(appRouterProvider).go('/venues/$buildingId?notices=1');
+    final notices = Uri(
+      path: VenueRoute(id: buildingId).location,
+      queryParameters: const {'notices': '1'},
+    );
+    ref.read(appRouterProvider).go(notices.toString());
     ref.read(notificationToastsProvider.notifier).dismissAll();
   }
 

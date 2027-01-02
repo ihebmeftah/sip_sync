@@ -41,19 +41,25 @@ class AuthShell extends StatelessWidget {
                 ],
               );
             }
+            // An open keyboard leaves little room, and the form needs it. The
+            // box stays in the tree so the form below keeps its focus.
+            final roomy = constraints.maxHeight >= 480;
             return Column(
               children: [
                 SizedBox(
-                  height: math.min(220, constraints.maxHeight * 0.28),
+                  height: roomy
+                      ? math.min(184, constraints.maxHeight * 0.24)
+                      : 0,
                   width: double.infinity,
-                  child: _HeroPanel(l10n: l10n, expanded: false),
+                  child: roomy ? _HeroPanel(l10n: l10n, expanded: false) : null,
                 ),
                 Expanded(
                   child: ColoredBox(
                     color: Theme.of(
                       context,
                     ).colorScheme.surfaceContainerLowest,
-                    child: _FormPane(form: form),
+                    // The hero already covers the status bar.
+                    child: _FormPane(form: form, topInset: !roomy),
                   ),
                 ),
               ],
@@ -66,13 +72,15 @@ class AuthShell extends StatelessWidget {
 }
 
 class _FormPane extends StatelessWidget {
-  const _FormPane({required this.form});
+  const _FormPane({required this.form, this.topInset = true});
 
   final Widget form;
+  final bool topInset;
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      top: topInset,
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -116,11 +124,18 @@ class _HeroPanel extends StatelessWidget {
         const CustomPaint(painter: _DaylightPainter()),
         SafeArea(
           child: Padding(
-            padding: EdgeInsets.all(expanded ? AppSpacing.xxl : AppSpacing.xl),
+            padding: expanded
+                ? const EdgeInsets.all(AppSpacing.xxl)
+                : const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.sm,
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                  ),
             child: Align(
               alignment: AlignmentDirectional.bottomStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
+              child: _ShrinkToFit(
+                maxWidth: 460,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,6 +169,29 @@ class _HeroPanel extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Scales the hero copy down when a long translation or a short window leaves
+/// it less height than it needs.
+class _ShrinkToFit extends StatelessWidget {
+  const _ShrinkToFit({required this.maxWidth, required this.child});
+
+  final double maxWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.bottomStart,
+        child: SizedBox(
+          width: math.min(maxWidth, constraints.maxWidth),
+          child: child,
+        ),
+      ),
     );
   }
 }

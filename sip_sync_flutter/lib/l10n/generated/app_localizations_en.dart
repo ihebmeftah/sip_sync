@@ -105,7 +105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorEmailTaken =>
-      'This email is already used with a different password.';
+      'This email already has an account. Sign in, or use another email.';
 
   @override
   String get errorUsernameTaken => 'That username is taken.';
@@ -224,10 +224,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location permission is off. Type an address instead.';
 
   @override
-  String get errorLocationDisabled => 'Location services are turned off.';
+  String get errorLocationDisabled =>
+      'Location services are off. Turn them on, or type an address.';
 
   @override
-  String get errorLocationFailed => 'Could not read your location.';
+  String get errorLocationFailed =>
+      'Could not read your location. Try again, or type an address.';
 
   @override
   String get osmAttribution => '© OpenStreetMap contributors';
@@ -403,7 +405,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tableScanCamera =>
-      'Camera is unavailable. Allow camera access and try again.';
+      'The camera is unavailable. Allow camera access in your settings, then try again.';
 
   @override
   String get yourTable => 'Your table';
@@ -808,4 +810,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyVenueOrders => 'No orders at this venue in this period.';
+
+  @override
+  String get errorCannotReachServer =>
+      'Can\'t reach the server. Check your connection and try again.';
+
+  @override
+  String get errorSessionExpired => 'Your session has ended. Sign in again.';
+
+  @override
+  String get errorServer => 'The server had a problem. Try again in a moment.';
+
+  @override
+  String get pageNotFound => 'This page doesn\'t exist.';
+
+  @override
+  String get goHome => 'Go to home';
+
+  @override
+  String get errorAccountDisabled => 'This staff account is disabled.';
+
+  @override
+  String get placeNoMatch => 'No address matches. Try a street or a city.';
+
+  @override
+  String get mapTilesFailed =>
+      'The map background could not load. The pins still work.';
+
+  @override
+  String get cartLimit => 'One order cannot hold more of this.';
+
+  @override
+  String get orderFailedTable =>
+      'This table already has an open order. Scan another table or ask the staff. Your dishes are kept.';
+
+  @override
+  String get orderFailedStock =>
+      'Something on this order just ran out. Remove it, then send the order again.';
+
+  @override
+  String get orderFailedRegister =>
+      'This venue\'s cash register is closed, so it cannot take orders yet. Ask the staff. Your dishes are kept.';
+
+  @override
+  String get orderFailedGone =>
+      'A dish or your table is no longer available. Remove the dish, or scan the table again.';
+
+  @override
+  String get orderFailedClosed =>
+      'Your open order was closed. Scan your table to start a new one. Your dishes are kept.';
+
+  @override
+  String get orderFailedNoAnswer =>
+      'No answer from the server. Your dishes are kept. Try again: we first check if the order arrived, so it is not sent twice.';
+
+  @override
+  String get dishUnavailable => 'No longer available';
+
+  @override
+  String get reservationCancelAsk => 'Cancel this reservation?';
+
+  @override
+  String get reservationKeep => 'Keep it';
+
+  @override
+  String get reservationCancelDone => 'Reservation cancelled.';
+
+  @override
+  String get reservationSent => 'Request sent. The venue will confirm it.';
+
+  @override
+  String get errorCurrentPassword => 'The current password is incorrect.';
+
+  @override
+  String get browseMenu => 'Browse the menu';
+
+  @override
+  String get reviewOrder => 'Review order';
+
+  @override
+  String get signOutAsk => 'Sign out of this account?';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get reservationLead =>
+      'Pick a date and a start time. The venue then confirms your request.';
 }

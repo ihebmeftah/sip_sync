@@ -39,7 +39,7 @@ final class NotificationInboxProvider
   NotificationInbox create() => NotificationInbox();
 }
 
-String _$notificationInboxHash() => r'cdc0d54f81da9aa2b81ad6000c0e4f10d1853f2c';
+String _$notificationInboxHash() => r'9bfe24e19b579cc14b3d472c3aa210877ac86aa0';
 
 /// The signed-in customer's alerts. A live stream inserts new rows and
 /// raises [NotificationInboxState.unread] for the badge.

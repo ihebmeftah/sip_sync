@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -67,6 +69,7 @@ class _VenueNoticesViewState extends ConsumerState<VenueNoticesView> {
                 ),
                 AppTonalButton(
                   label: l10n.retry,
+                  busy: inbox.isLoading,
                   onPressed: () => ref.invalidate(notificationInboxProvider),
                 ),
               ],
@@ -107,10 +110,14 @@ class _VenueNoticesViewState extends ConsumerState<VenueNoticesView> {
                         .read(notificationInboxProvider.notifier)
                         .setUnreadOnly(value),
                   ),
-                  onMarkAll: page.markingAll ? null : _markAll,
+                  onMarkAll: page.markingAll || page.unread == 0
+                      ? null
+                      : _markAll,
                 ),
                 Expanded(
-                  child: page.items.isEmpty
+                  child: page.filtering
+                      ? const AppScreenLoader()
+                      : page.items.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.all(AppSpacing.xl),
                           child: Column(
@@ -140,7 +147,9 @@ class _VenueNoticesViewState extends ConsumerState<VenueNoticesView> {
                         )
                       : NotificationListener<ScrollNotification>(
                           onNotification: (notification) {
-                            if (nearListEnd(notification)) {
+                            // After a failure the last row offers a retry.
+                            if (page.moreErrorKey == null &&
+                                nearListEnd(notification)) {
                               ref
                                   .read(notificationInboxProvider.notifier)
                                   .loadMore();
@@ -150,11 +159,35 @@ class _VenueNoticesViewState extends ConsumerState<VenueNoticesView> {
                           child: ListView.separated(
                             padding: const EdgeInsets.all(AppSpacing.lg),
                             itemCount:
-                                page.items.length + (page.loadingMore ? 1 : 0),
+                                page.items.length +
+                                (page.loadingMore || page.moreErrorKey != null
+                                    ? 1
+                                    : 0),
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: AppSpacing.sm),
                             itemBuilder: (context, index) {
                               if (index >= page.items.length) {
+                                final failed = page.moreErrorKey;
+                                if (failed != null) {
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      AppErrorBanner(
+                                        message: lookupError(l10n, failed),
+                                      ),
+                                      AppTonalButton(
+                                        label: l10n.retry,
+                                        onPressed: () => ref
+                                            .read(
+                                              notificationInboxProvider
+                                                  .notifier,
+                                            )
+                                            .loadMore(),
+                                      ),
+                                    ],
+                                  );
+                                }
                                 return const AppScreenLoader(compact: true);
                               }
                               final row = page.items[index];
@@ -186,13 +219,39 @@ class _VenueNoticesViewState extends ConsumerState<VenueNoticesView> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          notificationBody(l10n, row),
-                                          style: text.titleMedium?.copyWith(
-                                            fontWeight: row.read
-                                                ? FontWeight.w500
-                                                : FontWeight.w700,
-                                          ),
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                notificationBody(l10n, row),
+                                                style: text.titleMedium
+                                                    ?.copyWith(
+                                                      fontWeight: row.read
+                                                          ? FontWeight.w500
+                                                          : FontWeight.w700,
+                                                    ),
+                                              ),
+                                            ),
+                                            if (!row.read)
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsetsDirectional.only(
+                                                      start: AppSpacing.sm,
+                                                      top: 6,
+                                                    ),
+                                                child: Semantics(
+                                                  label: l10n
+                                                      .notificationUnreadOnly,
+                                                  child: Badge(
+                                                    smallSize: 10,
+                                                    backgroundColor:
+                                                        scheme.primary,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
                                         ),
                                         const SizedBox(height: AppSpacing.xs),
                                         Text(
@@ -249,19 +308,16 @@ class _VenueNoticesViewState extends ConsumerState<VenueNoticesView> {
     () => ref.read(notificationInboxProvider.notifier).markAllRead(),
   );
 
-  Future<void> _open(AppNotificationView row) async {
-    try {
-      if (!row.read) {
-        await ref.read(notificationInboxProvider.notifier).markRead(row.id);
-      }
-    } catch (error) {
-      if (mounted) {
-        showMappedError(context, error);
-      }
-      return;
-    }
-    if (!mounted) {
-      return;
+  void _open(AppNotificationView row) {
+    if (!row.read) {
+      // Opening the order is what the customer asked for. If marking fails,
+      // the row just stays unread.
+      unawaited(
+        ref
+            .read(notificationInboxProvider.notifier)
+            .markRead(row.id)
+            .then<void>((_) {}, onError: (_, _) {}),
+      );
     }
     switch (row.kind) {
       case AppNotificationKind.reservation:

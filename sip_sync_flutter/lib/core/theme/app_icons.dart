@@ -13,6 +13,7 @@ abstract final class AppIcons {
   static const list = Symbols.view_list_rounded;
   static const map = Symbols.map_rounded;
   static const walk = Symbols.directions_walk_rounded;
+  static const calendar = Symbols.calendar_month_rounded;
   static const schedule = Symbols.schedule_rounded;
   static const coffee = Symbols.coffee_rounded;
   static const restaurant = Symbols.restaurant_rounded;

@@ -5,7 +5,6 @@ import 'package:sealed_countries/sealed_countries.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../errors/form_validators.dart';
 import '../phone/phone_numbers.dart';
-import '../theme/app_icons.dart';
 import '../theme/app_tokens.dart';
 import 'app_controls.dart';
 
@@ -51,6 +50,11 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   }
 
   void _applyIncoming(String raw) {
+    if (PhoneNumbers.compose(_country, _national.text) == raw) {
+      // Our own value coming back. Splitting it again would switch the
+      // customer's country where two share a code, such as +1.
+      return;
+    }
     final split = PhoneNumbers.split(raw);
     if (split != null) {
       _country = split.$1;
@@ -121,7 +125,6 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
               helperText: l10n.phoneCountryHint(
                 '${_country.emoji} ${_country.name.common} (+$dial)',
               ),
-              prefixIcon: AppIcons.phone,
               compact: true,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,

@@ -8,19 +8,22 @@ part of 'profile_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Lives with the profile screen, so an old message is gone on the next visit.
 
 @ProviderFor(ProfileViewModel)
 final profileViewModelProvider = ProfileViewModelProvider._();
 
+/// Lives with the profile screen, so an old message is gone on the next visit.
 final class ProfileViewModelProvider
     extends $NotifierProvider<ProfileViewModel, ProfileUiState> {
+  /// Lives with the profile screen, so an old message is gone on the next visit.
   ProfileViewModelProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'profileViewModelProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -41,7 +44,9 @@ final class ProfileViewModelProvider
   }
 }
 
-String _$profileViewModelHash() => r'821360c32a12204f43765376e076604397d0aa18';
+String _$profileViewModelHash() => r'464a356255e8a0bd6934c28d71393d8af7d7e18f';
+
+/// Lives with the profile screen, so an old message is gone on the next visit.
 
 abstract class _$ProfileViewModel extends $Notifier<ProfileUiState> {
   ProfileUiState build();

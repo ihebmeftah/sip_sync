@@ -12,16 +12,21 @@ class AuthState {
   const AuthState({
     this.session,
     this.isLoading = false,
+    this.signingOut = false,
     this.errorKey,
   });
 
   final CustomerSessionView? session;
   final bool isLoading;
+
+  /// Sign-out gives the server a few seconds, so its button shows progress.
+  final bool signingOut;
   final String? errorKey;
 
   AuthState copyWith({
     CustomerSessionView? session,
     bool? isLoading,
+    bool? signingOut,
     String? errorKey,
     bool clearError = false,
     bool clearSession = false,
@@ -29,10 +34,17 @@ class AuthState {
     return AuthState(
       session: clearSession ? null : (session ?? this.session),
       isLoading: isLoading ?? this.isLoading,
+      signingOut: signingOut ?? this.signingOut,
       errorKey: clearError ? null : (errorKey ?? this.errorKey),
     );
   }
 }
+
+/// Who is signed in, or null. Changes only when the customer does, so live
+/// streams are not reopened each time the session is saved.
+@Riverpod(keepAlive: true)
+UuidValue? signedInCustomerId(Ref ref) =>
+    ref.watch(authViewModelProvider).session?.id;
 
 @Riverpod(keepAlive: true)
 class AuthViewModel extends _$AuthViewModel {
@@ -58,9 +70,22 @@ class AuthViewModel extends _$AuthViewModel {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final session = await _repository.me();
+      if (!ref.mounted || !_store.isSignedIn) {
+        // Signed out while this was loading. Do not bring the session back.
+        return;
+      }
       await _store.setCustomer(session);
       state = state.copyWith(session: session, isLoading: false);
     } catch (error) {
+      if (!ref.mounted) {
+        return;
+      }
+      if (!endsSavedSession(error)) {
+        // Offline or a server fault: keep the saved session. Each screen shows
+        // its own error with a retry.
+        state = state.copyWith(isLoading: false);
+        return;
+      }
       await _store.clear();
       state = state.copyWith(
         isLoading: false,
@@ -127,13 +152,22 @@ class AuthViewModel extends _$AuthViewModel {
   }
 
   Future<void> signOut() async {
-    await _repository.signOut();
-    state = const AuthState();
+    if (state.signingOut) {
+      return;
+    }
+    state = state.copyWith(signingOut: true);
+    try {
+      await _repository.signOut();
+    } finally {
+      state = const AuthState();
+    }
   }
 
   void _onStoreChanged() {
     if (!_store.isSignedIn) {
-      state = const AuthState();
+      state = AuthState(
+        errorKey: _store.isExpired ? 'errorSessionExpired' : null,
+      );
     } else if (_store.customer != null) {
       state = state.copyWith(session: _store.customer);
     }

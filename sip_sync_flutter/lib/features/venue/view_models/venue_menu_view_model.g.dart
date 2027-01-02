@@ -54,7 +54,7 @@ final class VenueMenuViewModelProvider
 }
 
 String _$venueMenuViewModelHash() =>
-    r'4c4a06a3c80e5373b668ea3856b4369d286d5342';
+    r'bb6bd5f0d361e62311928a66f1303d7f213d6c88';
 
 /// Customer menu for one building, loaded in catalog order.
 

@@ -9,6 +9,8 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/paging/list_paging.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_info_band.dart';
+import '../../../core/widgets/back_fallback.dart';
 import '../../../core/widgets/page_band.dart';
 import '../../../core/widgets/app_loader.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -16,6 +18,7 @@ import '../menu_price.dart';
 import '../view_models/order_cart_view_model.dart';
 import '../view_models/venue_menu_view_model.dart';
 import '../widgets/menu_image_slot.dart';
+import '../widgets/quantity_stepper.dart';
 import '../widgets/venue_chrome.dart';
 
 /// Full menu: a sticky category rail and one flowing section per category.
@@ -89,7 +92,14 @@ class _VenueMenuViewState extends ConsumerState<VenueMenuView> {
   }
 
   bool _followScroll(ScrollNotification notification) {
-    if (nearListEnd(notification)) {
+    final failed =
+        ref
+            .read(venueMenuViewModelProvider(widget.buildingId))
+            .value
+            ?.moreErrorKey !=
+        null;
+    // After a failure the end of the menu offers a retry instead.
+    if (!failed && nearListEnd(notification)) {
       ref
           .read(venueMenuViewModelProvider(widget.buildingId).notifier)
           .loadMore();
@@ -121,6 +131,8 @@ class _VenueMenuViewState extends ConsumerState<VenueMenuView> {
     final body = menu.when(
       loading: () => const AppScreenLoader(),
       error: (error, _) => _MenuMessage(
+        buildingId: widget.buildingId,
+        retrying: menu.isLoading,
         failure: error,
         embedded: widget.embedded,
         message: lookupError(l10n, mapError(error).l10nKey),
@@ -146,7 +158,11 @@ class _VenueMenuViewState extends ConsumerState<VenueMenuView> {
     if (widget.embedded) {
       return body;
     }
-    return Scaffold(body: SafeArea(child: body));
+    return BackFallback(
+      onBack: () => goToVisitParent(context, buildingId: widget.buildingId),
+      // The list and the cart bar handle the bottom inset themselves.
+      child: Scaffold(body: SafeArea(bottom: false, child: body)),
+    );
   }
 }
 
@@ -185,9 +201,9 @@ class _MenuBody extends ConsumerWidget {
       return Column(
         children: [
           if (!embedded)
-            const Align(
+            Align(
               alignment: AlignmentDirectional.centerStart,
-              child: VenueBackButton(),
+              child: VenueBackButton(buildingId: buildingId),
             ),
           const Spacer(),
           Icon(AppIcons.menuBook, size: 56, color: scheme.primary),
@@ -225,25 +241,24 @@ class _MenuBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (!embedded) const VenueBackButton(),
-                      if (!menu.customerOrdering && !menu.orderingClosedByVenue)
+                      if (!embedded) VenueBackButton(buildingId: buildingId),
+                      if (!menu.customerOrdering)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.md,
+                            AppSpacing.sm,
+                            0,
                             0,
                             AppSpacing.md,
-                            AppSpacing.md,
                           ),
-                          child: Text(
-                            l10n.orderingUnavailable,
-                            style: text.bodyMedium?.copyWith(
-                              color: scheme.error,
-                            ),
+                          child: AppInfoBand(
+                            message: menu.orderingClosedByVenue
+                                ? l10n.errorCustomerOrderingDisabled
+                                : l10n.orderingUnavailable,
                           ),
                         ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
+                          horizontal: AppSpacing.sm,
                         ),
                         child: Text(
                           l10n.menu,
@@ -258,7 +273,7 @@ class _MenuBody extends ConsumerWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md,
+                          horizontal: AppSpacing.sm,
                         ),
                         child: Text(
                           title,
@@ -280,14 +295,16 @@ class _MenuBody extends ConsumerWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
+                padding: EdgeInsets.fromLTRB(
                   AppSpacing.lg,
                   AppSpacing.lg,
                   AppSpacing.lg,
-                  AppSpacing.xxl,
+                  AppSpacing.xxl +
+                      (embedded ? 0 : MediaQuery.paddingOf(context).bottom),
                 ),
                 sliver: SliverToBoxAdapter(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var index = 0; index < sections.length; index++)
                         Padding(
@@ -304,7 +321,21 @@ class _MenuBody extends ConsumerWidget {
                           ),
                         ),
                       if (menu.loadingMore)
-                        const AppScreenLoader(compact: true),
+                        const AppScreenLoader(compact: true)
+                      else if (menu.moreErrorKey != null) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        AppErrorBanner(
+                          message: lookupError(l10n, menu.moreErrorKey!),
+                        ),
+                        AppTonalButton(
+                          label: l10n.retry,
+                          onPressed: () => ref
+                              .read(
+                                venueMenuViewModelProvider(buildingId).notifier,
+                              )
+                              .loadMore(),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -320,6 +351,7 @@ class _MenuBody extends ConsumerWidget {
         if (cart.isNotEmpty &&
             (menu.customerOrdering || menu.orderingClosedByVenue))
           _CartBar(
+            embedded: embedded,
             buildingId: buildingId,
             venueName: title,
             currencyCode: menu.currencyCode,
@@ -334,6 +366,7 @@ class _MenuBody extends ConsumerWidget {
 
 class _CartBar extends StatelessWidget {
   const _CartBar({
+    required this.embedded,
     required this.buildingId,
     required this.venueName,
     required this.currencyCode,
@@ -342,6 +375,8 @@ class _CartBar extends StatelessWidget {
     required this.canPass,
   });
 
+  /// The visit bar below already keeps clear of the screen edge.
+  final bool embedded;
   final String buildingId;
   final String venueName;
   final String currencyCode;
@@ -359,6 +394,7 @@ class _CartBar extends StatelessWidget {
         elevation: 8,
         child: SafeArea(
           top: false,
+          bottom: !embedded,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
@@ -379,7 +415,7 @@ class _CartBar extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
                 AppFilledButton(
                   expand: false,
-                  label: l10n.passOrder,
+                  label: l10n.reviewOrder,
                   onPressed: canPass
                       ? () => OrderReviewRoute(
                           id: buildingId,
@@ -489,11 +525,11 @@ class _CategoryChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 200),
+          constraints: const BoxConstraints(maxWidth: 200, minHeight: 44),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
-              vertical: AppSpacing.sm,
+              vertical: AppSpacing.md,
             ),
             child: Text(
               label,
@@ -529,6 +565,24 @@ class _MenuSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    if (section.articles.isEmpty) {
+      // Quiet, so the sections with dishes stand out.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            section.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: text.titleMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+          Text(
+            l10n.emptyMenuSection,
+            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -548,20 +602,14 @@ class _MenuSection extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.md),
-        if (section.articles.isEmpty)
-          Text(
-            l10n.emptyMenuSection,
-            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-          )
-        else
-          for (final article in section.articles) ...[
-            _ArticleRow(
-              buildingId: buildingId,
-              article: article,
-              currencyCode: currencyCode,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
+        for (final article in section.articles) ...[
+          _ArticleRow(
+            buildingId: buildingId,
+            article: article,
+            currencyCode: currencyCode,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
       ],
     );
   }
@@ -611,6 +659,22 @@ class _ArticleRow extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final ingredients = formatIngredientLine(article.ingredientNames);
+    final blocked = _addBlocked(ref);
+    void add() {
+      final ordering = ref
+          .read(venueMenuViewModelProvider(buildingId))
+          .asData
+          ?.value
+          .customerOrdering;
+      if (ordering == false) {
+        showAppSnackBar(context, l10n.errorPackFeatureOrdering);
+        return;
+      }
+      if (!cart.add(article)) {
+        showAppSnackBar(context, l10n.cartLimit);
+      }
+    }
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerLowest,
@@ -629,9 +693,9 @@ class _ArticleRow extends ConsumerWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const MenuImageSlot(size: 64),
                       const SizedBox(width: AppSpacing.md),
@@ -668,78 +732,47 @@ class _ArticleRow extends ConsumerWidget {
                                 ),
                               ),
                             ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.lg),
-
-                      Column(
-                        children: [
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: scheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: AppSpacing.sm,
-                              ),
-                              child: Text(
-                                formatMenuPrice(article.price, currencyCode),
-                                maxLines: 1,
+                            if (blocked) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                l10n.articleOutOfStock(
+                                  article.outOfStockIngredientNames.join(', '),
+                                ),
+                                maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: text.labelLarge?.copyWith(
-                                  color: scheme.onPrimaryContainer,
-                                  fontWeight: FontWeight.w700,
+                                style: text.bodySmall?.copyWith(
+                                  color: scheme.error,
                                 ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _QtyButton(
-                                tooltip: l10n.addArticle,
-                                icon: AppIcons.add,
-                                onPressed: _addBlocked(ref) || _venueClosed(ref)
-                                    ? null
-                                    : () {
-                                        final ordering = ref
-                                            .read(
-                                              venueMenuViewModelProvider(
-                                                buildingId,
-                                              ),
-                                            )
-                                            .asData
-                                            ?.value
-                                            .customerOrdering;
-                                        if (ordering == false) {
-                                          showAppSnackBar(
-                                            context,
-                                            l10n.errorPackFeatureOrdering,
-                                          );
-                                          return;
-                                        }
-                                        cart.add(article);
-                                      },
-                              ),
-                              if (quantity > 0) ...[
-                                Text(
-                                  '$quantity',
-                                  textAlign: TextAlign.center,
-                                  style: text.titleMedium,
+                            ],
+                            const SizedBox(height: AppSpacing.xs),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    formatMenuPrice(
+                                      article.price,
+                                      currencyCode,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.labelLarge?.copyWith(
+                                      color: scheme.onPrimaryContainer,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
-                                _QtyButton(
-                                  tooltip: l10n.removeArticle,
-                                  icon: AppIcons.remove,
-                                  onPressed: () => cart.remove(article.id.uuid),
+                                QuantityStepper(
+                                  quantity: quantity,
+                                  onAdd: blocked || _venueClosed(ref)
+                                      ? null
+                                      : add,
+                                  onRemove: () => cart.remove(article.id.uuid),
                                 ),
                               ],
-                            ],
-                          ),
-                        ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -753,36 +786,18 @@ class _ArticleRow extends ConsumerWidget {
   }
 }
 
-class _QtyButton extends StatelessWidget {
-  const _QtyButton({
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      visualDensity: VisualDensity.compact,
-      icon: Icon(icon),
-    );
-  }
-}
-
 class _MenuMessage extends StatelessWidget {
   const _MenuMessage({
+    required this.buildingId,
+    required this.retrying,
     required this.failure,
     required this.embedded,
     required this.message,
     required this.onRetry,
   });
 
+  final String buildingId;
+  final bool retrying;
   final Object failure;
   final bool embedded;
   final String message;
@@ -797,13 +812,17 @@ class _MenuMessage extends StatelessWidget {
         children: [
           LoadFailureNotice(error: failure),
           if (!embedded)
-            const Align(
+            Align(
               alignment: AlignmentDirectional.centerStart,
-              child: VenueBackButton(),
+              child: VenueBackButton(buildingId: buildingId),
             ),
           const Spacer(),
           AppErrorBanner(message: message),
-          AppTonalButton(label: l10n.retry, onPressed: onRetry),
+          AppTonalButton(
+            label: l10n.retry,
+            busy: retrying,
+            onPressed: onRetry,
+          ),
           const Spacer(),
         ],
       ),

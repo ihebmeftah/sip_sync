@@ -9,7 +9,7 @@ abstract final class AppColors {
   static const ink = Color(0xFF241C18);
   static const paper = Color(0xFFFFF8F3);
   static const field = Color(0xFFFFFFFF);
-  static const apricot = Color(0xFFC45C38);
+  static const apricot = Color(0xFFB04E2C);
   static const apricotDeep = Color(0xFF8C3A22);
   static const clay = Color(0xFFF6DDD2);
   static const moss = Color(0xFF2F6B56);

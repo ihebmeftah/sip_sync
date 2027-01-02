@@ -149,6 +149,7 @@ class VenueMenuViewModel extends _$VenueMenuViewModel {
     if (current == null || current.loadingMore || !current.hasMore) {
       return;
     }
+    final scope = ref;
     while (current != null &&
         current.hasMore &&
         (target == null || current.articles.length < target)) {
@@ -164,14 +165,21 @@ class VenueMenuViewModel extends _$VenueMenuViewModel {
               limit: listPageSize,
               offset: loading.articles.length,
             );
+        if (!scope.mounted) {
+          return;
+        }
         final seen = {for (final article in loading.articles) article.id};
+        final added = [
+          for (final article in page.articles)
+            if (!seen.contains(article.id)) article,
+        ];
         current = loading.copyWith(
-          articles: [
-            ...loading.articles,
-            for (final article in page.articles)
-              if (!seen.contains(article.id)) article,
-          ],
-          totalArticles: page.totalArticles,
+          articles: [...loading.articles, ...added],
+          // A page with nothing new is the end, whatever the count says.
+          // Otherwise this loop would ask forever.
+          totalArticles: added.isEmpty
+              ? loading.articles.length
+              : page.totalArticles,
           loadingMore: false,
         );
         state = AsyncData(current);
@@ -179,6 +187,9 @@ class VenueMenuViewModel extends _$VenueMenuViewModel {
           return;
         }
       } catch (error) {
+        if (!scope.mounted) {
+          return;
+        }
         state = AsyncData(
           loading.copyWith(
             loadingMore: false,

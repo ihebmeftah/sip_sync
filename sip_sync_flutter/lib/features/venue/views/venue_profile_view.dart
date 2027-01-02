@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
+import '../../../core/errors/form_server_error.dart';
 import '../../../core/errors/form_validators.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_icons.dart';
@@ -11,7 +12,12 @@ import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_phone_field.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
+import '../../auth/widgets/sign_out_dialog.dart';
 import '../../profile/view_models/profile_view_model.dart';
+
+/// The server's answer to a wrong current password. The shared message talks
+/// about an email, which this form does not ask for.
+const _wrongPassword = 'errorInvalidCredentials';
 
 /// Customer account on a venue visit: name, phone, and password.
 class VenueProfileView extends ConsumerStatefulWidget {
@@ -59,6 +65,36 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
     _filled = true;
   }
 
+  void _editProfile() =>
+      ref.read(profileViewModelProvider.notifier).clearProfileResult();
+
+  void _editPassword() =>
+      ref.read(profileViewModelProvider.notifier).clearPasswordResult();
+
+  Future<void> _submitProfile() async {
+    if (ref.read(profileViewModelProvider).saving ||
+        !(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    await ref
+        .read(profileViewModelProvider.notifier)
+        .save(
+          phoneNumber: _phone,
+          firstName: _first.text.trim(),
+          lastName: _last.text.trim(),
+        );
+    _showFieldErrors(_formKey);
+  }
+
+  /// Runs the validators once more, now that they know the server's answer.
+  void _showFieldErrors(GlobalKey<FormState> form) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        form.currentState?.validate();
+      }
+    });
+  }
+
   Future<void> _submitPassword() async {
     if (!(_passwordFormKey.currentState?.validate() ?? false)) {
       return;
@@ -69,7 +105,11 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
           currentPassword: _currentPassword.text,
           newPassword: _newPassword.text,
         );
-    if (!mounted || !ok) {
+    if (!mounted) {
+      return;
+    }
+    if (!ok) {
+      _showFieldErrors(_passwordFormKey);
       return;
     }
     _currentPassword.clear();
@@ -81,7 +121,8 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
-    final session = ref.watch(authViewModelProvider).session;
+    final auth = ref.watch(authViewModelProvider);
+    final session = auth.session;
     final ui = ref.watch(profileViewModelProvider);
     ref.listen(profileViewModelProvider, (previous, next) {
       if (next.saved && previous?.saved != true) {
@@ -99,11 +140,15 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
         );
       }
       final key = next.errorKey;
-      if (key != null && key != previous?.errorKey) {
+      if (key != null &&
+          !FormServerError.phone.contains(key) &&
+          key != previous?.errorKey) {
         showErrorKey(context, key);
       }
       final passwordKey = next.passwordErrorKey;
-      if (passwordKey != null && passwordKey != previous?.passwordErrorKey) {
+      if (passwordKey != null &&
+          passwordKey != _wrongPassword &&
+          passwordKey != previous?.passwordErrorKey) {
         showErrorKey(context, passwordKey);
       }
     });
@@ -138,7 +183,7 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
       );
     }
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         AppSurfaceCard(
           child: Form(
@@ -152,6 +197,8 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   controller: _first,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _editProfile(),
                   label: l10n.firstName,
                   prefixIcon: AppIcons.person,
                   validator: (value) =>
@@ -159,6 +206,8 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
                 ),
                 AppTextField(
                   controller: _last,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _editProfile(),
                   label: l10n.lastName,
                   prefixIcon: AppIcons.person,
                   validator: (value) =>
@@ -174,9 +223,18 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
                 AppPhoneField(
                   label: l10n.phone,
                   value: _phone,
-                  onChanged: (value) => setState(() => _phone = value),
+                  serverError: FormServerError.message(
+                    l10n,
+                    ui.errorKey,
+                    FormServerError.phone,
+                  ),
+                  onChanged: (value) {
+                    setState(() => _phone = value);
+                    _editProfile();
+                  },
                 ),
-                if (ui.errorKey != null)
+                if (ui.errorKey != null &&
+                    !FormServerError.phone.contains(ui.errorKey))
                   AppErrorBanner(message: lookupError(l10n, ui.errorKey!)),
                 if (ui.saved)
                   Padding(
@@ -191,22 +249,7 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
                 AppFilledButton(
                   label: l10n.saveProfile,
                   busy: ui.saving,
-                  onPressed: () {
-                    if (!(_formKey.currentState?.validate() ?? false)) {
-                      return;
-                    }
-                    final phoneError = FormValidators.phone(l10n, _phone);
-                    if (phoneError != null) {
-                      return;
-                    }
-                    ref
-                        .read(profileViewModelProvider.notifier)
-                        .save(
-                          phoneNumber: _phone,
-                          firstName: _first.text,
-                          lastName: _last.text,
-                        );
-                  },
+                  onPressed: _submitProfile,
                 ),
               ],
             ),
@@ -228,13 +271,28 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
                   label: l10n.currentPassword,
                   obscure: true,
                   prefixIcon: AppIcons.lock,
-                  validator: (value) => FormValidators.password(l10n, value),
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _editPassword(),
+                  validator: (value) {
+                    final local = FormValidators.password(l10n, value);
+                    if (local != null) {
+                      return local;
+                    }
+                    return ref
+                                .read(profileViewModelProvider)
+                                .passwordErrorKey ==
+                            _wrongPassword
+                        ? l10n.errorCurrentPassword
+                        : null;
+                  },
                 ),
                 AppTextField(
                   controller: _newPassword,
                   label: l10n.newPassword,
                   obscure: true,
                   prefixIcon: AppIcons.lock,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _editPassword(),
                   validator: (value) => FormValidators.password(l10n, value),
                 ),
                 AppTextField(
@@ -242,6 +300,9 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
                   label: l10n.confirmPassword,
                   obscure: true,
                   prefixIcon: AppIcons.lock,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: _submitPassword,
+                  onChanged: (_) => _editPassword(),
                   validator: (value) {
                     if (value != _newPassword.text) {
                       return l10n.validationPasswordMatch;
@@ -249,7 +310,8 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
                     return FormValidators.password(l10n, value);
                   },
                 ),
-                if (ui.passwordErrorKey != null)
+                if (ui.passwordErrorKey != null &&
+                    ui.passwordErrorKey != _wrongPassword)
                   AppErrorBanner(
                     message: lookupError(l10n, ui.passwordErrorKey!),
                   ),
@@ -276,7 +338,8 @@ class _VenueProfileViewState extends ConsumerState<VenueProfileView> {
         AppTonalButton(
           label: l10n.signOut,
           icon: AppIcons.logout,
-          onPressed: () => ref.read(authViewModelProvider.notifier).signOut(),
+          busy: auth.signingOut,
+          onPressed: () => confirmSignOut(context, ref),
         ),
       ],
     );

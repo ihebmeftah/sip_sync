@@ -61,7 +61,7 @@ final class OrderCartProvider
   }
 }
 
-String _$orderCartHash() => r'cb36ed3afc1590b1f98357f75bc8ddce7e81c18e';
+String _$orderCartHash() => r'626d457c7575fbf3b2f1d0c5c0210c3f239903c6';
 
 /// Dishes selected for one venue. Survives the scan screen.
 

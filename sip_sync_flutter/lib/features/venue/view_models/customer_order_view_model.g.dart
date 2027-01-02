@@ -8,21 +8,33 @@ part of 'customer_order_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Sends the cart for one venue and clears it when the server accepts.
+/// Sends the cart for one venue. Dishes leave the cart only once the server
+/// has them.
+///
+/// Kept alive so leaving the review while an order is on its way still clears
+/// the cart, and coming back does not offer to send it again.
 
 @ProviderFor(OrderPass)
 final orderPassProvider = OrderPassFamily._();
 
-/// Sends the cart for one venue and clears it when the server accepts.
+/// Sends the cart for one venue. Dishes leave the cart only once the server
+/// has them.
+///
+/// Kept alive so leaving the review while an order is on its way still clears
+/// the cart, and coming back does not offer to send it again.
 final class OrderPassProvider extends $AsyncNotifierProvider<OrderPass, void> {
-  /// Sends the cart for one venue and clears it when the server accepts.
+  /// Sends the cart for one venue. Dishes leave the cart only once the server
+  /// has them.
+  ///
+  /// Kept alive so leaving the review while an order is on its way still clears
+  /// the cart, and coming back does not offer to send it again.
   OrderPassProvider._({
     required OrderPassFamily super.from,
     required String super.argument,
   }) : super(
          retry: null,
          name: r'orderPassProvider',
-         isAutoDispose: true,
+         isAutoDispose: false,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -52,9 +64,13 @@ final class OrderPassProvider extends $AsyncNotifierProvider<OrderPass, void> {
   }
 }
 
-String _$orderPassHash() => r'db69052512795b6d2da90a599b4f2323eee6ed41';
+String _$orderPassHash() => r'c628988ecf8aa997653588c04fffb939ee68e08d';
 
-/// Sends the cart for one venue and clears it when the server accepts.
+/// Sends the cart for one venue. Dishes leave the cart only once the server
+/// has them.
+///
+/// Kept alive so leaving the review while an order is on its way still clears
+/// the cart, and coming back does not offer to send it again.
 
 final class OrderPassFamily extends $Family
     with
@@ -71,10 +87,14 @@ final class OrderPassFamily extends $Family
         name: r'orderPassProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: true,
+        isAutoDispose: false,
       );
 
-  /// Sends the cart for one venue and clears it when the server accepts.
+  /// Sends the cart for one venue. Dishes leave the cart only once the server
+  /// has them.
+  ///
+  /// Kept alive so leaving the review while an order is on its way still clears
+  /// the cart, and coming back does not offer to send it again.
 
   OrderPassProvider call(String buildingId) =>
       OrderPassProvider._(argument: buildingId, from: this);
@@ -83,7 +103,11 @@ final class OrderPassFamily extends $Family
   String toString() => r'orderPassProvider';
 }
 
-/// Sends the cart for one venue and clears it when the server accepts.
+/// Sends the cart for one venue. Dishes leave the cart only once the server
+/// has them.
+///
+/// Kept alive so leaving the review while an order is on its way still clears
+/// the cart, and coming back does not offer to send it again.
 
 abstract class _$OrderPass extends $AsyncNotifier<void> {
   late final _$args = ref.$arg as String;
@@ -109,7 +133,8 @@ abstract class _$OrderPass extends $AsyncNotifier<void> {
 /// The customer's open order, kept live while they are signed in.
 ///
 /// Staff status changes, payment, and cancellation arrive on the same
-/// stream, so the visit unlocks without a refresh.
+/// stream, so the visit unlocks without a refresh. The first load is a plain
+/// request, so a network that blocks sockets does not hold up ordering.
 
 @ProviderFor(OpenCustomerOrder)
 final openCustomerOrderProvider = OpenCustomerOrderProvider._();
@@ -117,13 +142,15 @@ final openCustomerOrderProvider = OpenCustomerOrderProvider._();
 /// The customer's open order, kept live while they are signed in.
 ///
 /// Staff status changes, payment, and cancellation arrive on the same
-/// stream, so the visit unlocks without a refresh.
+/// stream, so the visit unlocks without a refresh. The first load is a plain
+/// request, so a network that blocks sockets does not hold up ordering.
 final class OpenCustomerOrderProvider
     extends $AsyncNotifierProvider<OpenCustomerOrder, CustomerOrderView?> {
   /// The customer's open order, kept live while they are signed in.
   ///
   /// Staff status changes, payment, and cancellation arrive on the same
-  /// stream, so the visit unlocks without a refresh.
+  /// stream, so the visit unlocks without a refresh. The first load is a plain
+  /// request, so a network that blocks sockets does not hold up ordering.
   OpenCustomerOrderProvider._()
     : super(
         from: null,
@@ -143,12 +170,13 @@ final class OpenCustomerOrderProvider
   OpenCustomerOrder create() => OpenCustomerOrder();
 }
 
-String _$openCustomerOrderHash() => r'29dc30dc328ad60805d092704eae88b1d4e88f00';
+String _$openCustomerOrderHash() => r'8788737096b1122962e713abebf5088119d8a907';
 
 /// The customer's open order, kept live while they are signed in.
 ///
 /// Staff status changes, payment, and cancellation arrive on the same
-/// stream, so the visit unlocks without a refresh.
+/// stream, so the visit unlocks without a refresh. The first load is a plain
+/// request, so a network that blocks sockets does not hold up ordering.
 
 abstract class _$OpenCustomerOrder extends $AsyncNotifier<CustomerOrderView?> {
   FutureOr<CustomerOrderView?> build();

@@ -7,6 +7,7 @@ import '../../../core/di/app_providers.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/paging/list_paging.dart';
 import '../../../data/repositories/customer_discovery_repository.dart';
+import '../../auth/view_models/auth_view_model.dart';
 import '../device_location.dart';
 import '../venue_distance.dart';
 
@@ -44,7 +45,10 @@ class DiscoverState {
     this.locating = false,
     this.searching = false,
     this.suggestions = const [],
+    this.noMatch = false,
     this.errorKey,
+    this.venuesErrorKey,
+    this.moreErrorKey,
     this.selectedId,
   });
 
@@ -58,7 +62,19 @@ class DiscoverState {
   final bool locating;
   final bool searching;
   final List<PlaceHit> suggestions;
+
+  /// The address search finished and found nothing.
+  final bool noMatch;
+
+  /// Why the address or the device position did not work. Venues are still
+  /// there to browse.
   final String? errorKey;
+
+  /// Why the venue list did not load.
+  final String? venuesErrorKey;
+
+  /// Why the next page of venues did not load.
+  final String? moreErrorKey;
   final UuidValue? selectedId;
 
   bool get hasMore => venues.length < totalVenues;
@@ -81,9 +97,13 @@ class DiscoverState {
     bool? locating,
     bool? searching,
     List<PlaceHit>? suggestions,
+    bool? noMatch,
     String? errorKey,
+    String? venuesErrorKey,
+    String? moreErrorKey,
     UuidValue? selectedId,
     bool clearError = false,
+    bool clearVenueErrors = false,
     bool clearPlace = false,
     bool clearSelection = false,
   }) {
@@ -98,7 +118,14 @@ class DiscoverState {
       locating: locating ?? this.locating,
       searching: searching ?? this.searching,
       suggestions: suggestions ?? this.suggestions,
+      noMatch: noMatch ?? this.noMatch,
       errorKey: clearError ? null : (errorKey ?? this.errorKey),
+      venuesErrorKey: clearVenueErrors
+          ? null
+          : (venuesErrorKey ?? this.venuesErrorKey),
+      moreErrorKey: clearVenueErrors
+          ? null
+          : (moreErrorKey ?? this.moreErrorKey),
       selectedId: clearSelection ? null : (selectedId ?? this.selectedId),
     );
   }
@@ -113,22 +140,39 @@ class DiscoverViewModel extends _$DiscoverViewModel {
   final _location = DeviceLocationReader();
   Timer? _searchDebounce;
 
+  // Each counts its own requests, so a slow answer never replaces the result
+  // of something the customer did later.
+  var _venueLoad = 0;
+  var _placeChoice = 0;
+
   @override
   DiscoverState build() {
+    // Starts over after a new sign-in. Otherwise the list keeps the "session
+    // ended" error, or the previous customer's place.
+    ref.watch(signedInCustomerIdProvider);
     ref.onDispose(() => _searchDebounce?.cancel());
-    Future<void>.microtask(loadVenues);
+    _venueLoad++;
+    _placeChoice++;
+    if (ref.read(sessionStoreProvider).isSignedIn) {
+      Future<void>.microtask(loadVenues);
+    }
     return const DiscoverState();
   }
 
   Future<void> loadVenues() async {
     state = state.copyWith(
       loadingVenues: true,
+      loadingMore: false,
       venues: const [],
       totalVenues: 0,
-      clearError: true,
+      clearVenueErrors: true,
     );
+    final load = ++_venueLoad;
     try {
       final page = await _page(0);
+      if (!ref.mounted || load != _venueLoad) {
+        return;
+      }
       state = state.copyWith(
         venues: page.items,
         totalVenues: page.total,
@@ -136,9 +180,12 @@ class DiscoverViewModel extends _$DiscoverViewModel {
         loadingMore: false,
       );
     } catch (error) {
+      if (!ref.mounted || load != _venueLoad) {
+        return;
+      }
       state = state.copyWith(
         loadingVenues: false,
-        errorKey: mapError(error).l10nKey,
+        venuesErrorKey: mapError(error).l10nKey,
       );
     }
   }
@@ -148,23 +195,31 @@ class DiscoverViewModel extends _$DiscoverViewModel {
     if (state.loadingVenues || state.loadingMore || !state.hasMore) {
       return;
     }
-    state = state.copyWith(loadingMore: true, clearError: true);
+    final load = _venueLoad;
+    state = state.copyWith(loadingMore: true, clearVenueErrors: true);
     try {
       final page = await _page(state.venues.length);
+      if (!ref.mounted || load != _venueLoad) {
+        return;
+      }
       final seen = {for (final venue in state.venues) venue.id};
+      final added = [
+        for (final venue in page.items)
+          if (!seen.contains(venue.id)) venue,
+      ];
       state = state.copyWith(
-        venues: [
-          ...state.venues,
-          for (final venue in page.items)
-            if (!seen.contains(venue.id)) venue,
-        ],
-        totalVenues: page.total,
+        venues: [...state.venues, ...added],
+        // A page with nothing new is the end, whatever the count says.
+        totalVenues: added.isEmpty ? state.venues.length : page.total,
         loadingMore: false,
       );
     } catch (error) {
+      if (!ref.mounted || load != _venueLoad) {
+        return;
+      }
       state = state.copyWith(
         loadingMore: false,
-        errorKey: mapError(error).l10nKey,
+        moreErrorKey: mapError(error).l10nKey,
       );
     }
   }
@@ -208,6 +263,10 @@ class DiscoverViewModel extends _$DiscoverViewModel {
   void onQueryChanged(String query) {
     _searchDebounce?.cancel();
     final trimmed = query.trim();
+    // Typing takes over from a location request that is still waiting, such
+    // as an unanswered permission prompt.
+    _placeChoice++;
+    state = state.copyWith(locating: false, noMatch: false);
     if (trimmed.length < 3) {
       state = state.copyWith(suggestions: const [], searching: false);
       return;
@@ -218,11 +277,22 @@ class DiscoverViewModel extends _$DiscoverViewModel {
   }
 
   Future<void> _search(String query) async {
+    final choice = _placeChoice;
     state = state.copyWith(searching: true, clearError: true);
     try {
       final hits = await _repository.searchPlaces(query);
-      state = state.copyWith(suggestions: hits, searching: false);
+      if (!ref.mounted || choice != _placeChoice) {
+        return;
+      }
+      state = state.copyWith(
+        suggestions: hits,
+        searching: false,
+        noMatch: hits.isEmpty,
+      );
     } catch (error) {
+      if (!ref.mounted || choice != _placeChoice) {
+        return;
+      }
       state = state.copyWith(
         searching: false,
         suggestions: const [],
@@ -233,6 +303,7 @@ class DiscoverViewModel extends _$DiscoverViewModel {
 
   void selectSuggestion(PlaceHit hit) {
     _searchDebounce?.cancel();
+    _placeChoice++;
     state = state.copyWith(
       place: DiscoverPlace(
         label: hit.label,
@@ -248,8 +319,13 @@ class DiscoverViewModel extends _$DiscoverViewModel {
 
   /// Device position, then a reverse-geocoded label when Nominatim has one.
   Future<void> useCurrentLocation() async {
+    _searchDebounce?.cancel();
+    final choice = ++_placeChoice;
+    bool outdated() => !ref.mounted || choice != _placeChoice;
     state = state.copyWith(
       locating: true,
+      searching: false,
+      noMatch: false,
       clearError: true,
       suggestions: const [],
     );
@@ -261,15 +337,12 @@ class DiscoverViewModel extends _$DiscoverViewModel {
           latitude: position.latitude,
           longitude: position.longitude,
         );
-      } catch (error) {
-        final failure = mapError(error);
-        if (failure.l10nKey != 'errorNotFound') {
-          state = state.copyWith(
-            locating: false,
-            errorKey: failure.l10nKey,
-          );
-          return;
-        }
+      } catch (_) {
+        // Only the street name is missing. The position still ranks venues,
+        // and the field then reads "Current position".
+      }
+      if (outdated()) {
+        return;
       }
       state = state.copyWith(
         locating: false,
@@ -282,8 +355,14 @@ class DiscoverViewModel extends _$DiscoverViewModel {
       );
       loadVenues();
     } on DeviceLocationException catch (error) {
+      if (outdated()) {
+        return;
+      }
       state = state.copyWith(locating: false, errorKey: error.l10nKey);
     } catch (error) {
+      if (outdated()) {
+        return;
+      }
       state = state.copyWith(
         locating: false,
         errorKey: mapError(error).l10nKey,

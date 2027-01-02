@@ -46,10 +46,25 @@ class ProfileUiState {
   }
 }
 
-@Riverpod(keepAlive: true)
+/// Lives with the profile screen, so an old message is gone on the next visit.
+@riverpod
 class ProfileViewModel extends _$ProfileViewModel {
   @override
   ProfileUiState build() => const ProfileUiState();
+
+  /// Drops the last profile result once the customer edits the form.
+  void clearProfileResult() {
+    if (state.errorKey != null || state.saved) {
+      state = state.copyWith(saved: false, clearError: true);
+    }
+  }
+
+  /// Drops the last password result once the customer edits those fields.
+  void clearPasswordResult() {
+    if (state.passwordErrorKey != null || state.passwordChanged) {
+      state = state.copyWith(passwordChanged: false, clearPasswordError: true);
+    }
+  }
 
   /// Updates name and phone for the signed-in customer.
   Future<bool> save({
@@ -57,6 +72,10 @@ class ProfileViewModel extends _$ProfileViewModel {
     required String firstName,
     required String lastName,
   }) async {
+    if (state.saving) {
+      return false;
+    }
+    final scope = ref;
     state = state.copyWith(saving: true, saved: false, clearError: true);
     try {
       await ref
@@ -66,10 +85,17 @@ class ProfileViewModel extends _$ProfileViewModel {
             firstName: firstName,
             lastName: lastName,
           );
-      state = state.copyWith(saving: false, saved: true);
+      if (scope.mounted) {
+        state = state.copyWith(saving: false, saved: true);
+      }
       return true;
     } catch (error) {
-      state = state.copyWith(saving: false, errorKey: mapError(error).l10nKey);
+      if (scope.mounted) {
+        state = state.copyWith(
+          saving: false,
+          errorKey: mapError(error).l10nKey,
+        );
+      }
       return false;
     }
   }
@@ -79,6 +105,10 @@ class ProfileViewModel extends _$ProfileViewModel {
     required String currentPassword,
     required String newPassword,
   }) async {
+    if (state.changingPassword) {
+      return false;
+    }
+    final scope = ref;
     state = state.copyWith(
       changingPassword: true,
       passwordChanged: false,
@@ -91,13 +121,17 @@ class ProfileViewModel extends _$ProfileViewModel {
             currentPassword: currentPassword,
             newPassword: newPassword,
           );
-      state = state.copyWith(changingPassword: false, passwordChanged: true);
+      if (scope.mounted) {
+        state = state.copyWith(changingPassword: false, passwordChanged: true);
+      }
       return true;
     } catch (error) {
-      state = state.copyWith(
-        changingPassword: false,
-        passwordErrorKey: mapError(error).l10nKey,
-      );
+      if (scope.mounted) {
+        state = state.copyWith(
+          changingPassword: false,
+          passwordErrorKey: mapError(error).l10nKey,
+        );
+      }
       return false;
     }
   }

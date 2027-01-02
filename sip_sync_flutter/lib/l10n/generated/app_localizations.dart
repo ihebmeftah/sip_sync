@@ -280,7 +280,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorEmailTaken.
   ///
   /// In en, this message translates to:
-  /// **'This email is already used with a different password.'**
+  /// **'This email already has an account. Sign in, or use another email.'**
   String get errorEmailTaken;
 
   /// No description provided for @errorUsernameTaken.
@@ -490,13 +490,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorLocationDisabled.
   ///
   /// In en, this message translates to:
-  /// **'Location services are turned off.'**
+  /// **'Location services are off. Turn them on, or type an address.'**
   String get errorLocationDisabled;
 
   /// No description provided for @errorLocationFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not read your location.'**
+  /// **'Could not read your location. Try again, or type an address.'**
   String get errorLocationFailed;
 
   /// No description provided for @osmAttribution.
@@ -778,7 +778,7 @@ abstract class AppLocalizations {
   /// No description provided for @tableScanCamera.
   ///
   /// In en, this message translates to:
-  /// **'Camera is unavailable. Allow camera access and try again.'**
+  /// **'The camera is unavailable. Allow camera access in your settings, then try again.'**
   String get tableScanCamera;
 
   /// No description provided for @yourTable.
@@ -1458,6 +1458,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No orders at this venue in this period.'**
   String get emptyVenueOrders;
+
+  /// No description provided for @errorCannotReachServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection and try again.'**
+  String get errorCannotReachServer;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Try again in a moment.'**
+  String get errorServer;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This page doesn\'t exist.'**
+  String get pageNotFound;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get goHome;
+
+  /// No description provided for @errorAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This staff account is disabled.'**
+  String get errorAccountDisabled;
+
+  /// No description provided for @placeNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No address matches. Try a street or a city.'**
+  String get placeNoMatch;
+
+  /// No description provided for @mapTilesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The map background could not load. The pins still work.'**
+  String get mapTilesFailed;
+
+  /// No description provided for @cartLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'One order cannot hold more of this.'**
+  String get cartLimit;
+
+  /// No description provided for @orderFailedTable.
+  ///
+  /// In en, this message translates to:
+  /// **'This table already has an open order. Scan another table or ask the staff. Your dishes are kept.'**
+  String get orderFailedTable;
+
+  /// No description provided for @orderFailedStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Something on this order just ran out. Remove it, then send the order again.'**
+  String get orderFailedStock;
+
+  /// No description provided for @orderFailedRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'This venue\'s cash register is closed, so it cannot take orders yet. Ask the staff. Your dishes are kept.'**
+  String get orderFailedRegister;
+
+  /// No description provided for @orderFailedGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A dish or your table is no longer available. Remove the dish, or scan the table again.'**
+  String get orderFailedGone;
+
+  /// No description provided for @orderFailedClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your open order was closed. Scan your table to start a new one. Your dishes are kept.'**
+  String get orderFailedClosed;
+
+  /// No description provided for @orderFailedNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from the server. Your dishes are kept. Try again: we first check if the order arrived, so it is not sent twice.'**
+  String get orderFailedNoAnswer;
+
+  /// No description provided for @dishUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer available'**
+  String get dishUnavailable;
+
+  /// No description provided for @reservationCancelAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this reservation?'**
+  String get reservationCancelAsk;
+
+  /// No description provided for @reservationKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get reservationKeep;
+
+  /// No description provided for @reservationCancelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservation cancelled.'**
+  String get reservationCancelDone;
+
+  /// No description provided for @reservationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. The venue will confirm it.'**
+  String get reservationSent;
+
+  /// No description provided for @errorCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is incorrect.'**
+  String get errorCurrentPassword;
+
+  /// No description provided for @browseMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the menu'**
+  String get browseMenu;
+
+  /// No description provided for @reviewOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Review order'**
+  String get reviewOrder;
+
+  /// No description provided for @signOutAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of this account?'**
+  String get signOutAsk;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @reservationLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date and a start time. The venue then confirms your request.'**
+  String get reservationLead;
 }
 
 class _AppLocalizationsDelegate
