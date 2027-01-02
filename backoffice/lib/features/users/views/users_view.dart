@@ -8,6 +8,7 @@ import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../core/widgets/list_page_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
@@ -26,6 +27,9 @@ class UsersView extends ConsumerStatefulWidget {
 class _UsersViewState extends ConsumerState<UsersView> {
   String? _bannerKey;
 
+  /// Rows with a request in flight. Their buttons are off until it ends.
+  final _busy = <UuidValue>{};
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -40,6 +44,8 @@ class _UsersViewState extends ConsumerState<UsersView> {
         leading: const Icon(LucideIcons.plus, size: 16),
         onPressed: () => showShadDialog<void>(
           context: context,
+          // A stray click outside must not throw away a half-filled form.
+          barrierDismissible: false,
           builder: (_) => const UserFormDialog(),
         ),
         child: Text(l10n.createUser),
@@ -49,17 +55,25 @@ class _UsersViewState extends ConsumerState<UsersView> {
         children: [
           if (_bannerKey != null)
             AppErrorBanner(message: lookupError(l10n, _bannerKey!)),
+          if (users.hasValue && users.hasError && !users.isLoading)
+            AppRefreshErrorBanner(
+              error: users.error!,
+              onRetry: () =>
+                  ref.read(usersViewModelProvider.notifier).refresh(),
+            ),
           users.when(
+            // A failed refresh keeps the rows, under the banner above.
+            skipError: true,
             loading: () => const AppScreenLoader(),
             error: (error, _) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LoadFailureNotice(error: error),
                 AppErrorBanner(
                   message: lookupError(l10n, mapError(error).l10nKey),
                 ),
                 ShadButton.outline(
-                  onPressed: () => ref.invalidate(usersViewModelProvider),
+                  onPressed: () =>
+                      ref.read(usersViewModelProvider.notifier).refresh(),
                   child: Text(l10n.retry),
                 ),
               ],
@@ -81,28 +95,25 @@ class _UsersViewState extends ConsumerState<UsersView> {
                     child: Column(
                       children: [
                         for (var i = 0; i < rows.length; i++) ...[
-                          if (i > 0) const ShadSeparator.horizontal(),
+                          if (i > 0)
+                            const ShadSeparator.horizontal(
+                              margin: EdgeInsets.zero,
+                            ),
                           _UserRow(
                             user: rows[i],
                             locked:
                                 rows[i].isSystemDefault || rows[i].id == selfId,
                             onEdit: () => showShadDialog<void>(
                               context: context,
+                              barrierDismissible: false,
                               builder: (_) => UserFormDialog(user: rows[i]),
                             ),
-                            onToggle: (enabled) async {
-                              final error = await ref
-                                  .read(usersViewModelProvider.notifier)
-                                  .setEnabled(rows[i].id, enabled);
-                              if (!context.mounted) return;
-                              setState(() => _bannerKey = error);
-                              if (error == null) {
-                                showSavedSnackBar(context);
-                              } else {
-                                showErrorKey(context, error);
-                              }
-                            },
-                            onDelete: rows[i].isSystemDefault
+                            busy: _busy.contains(rows[i].id),
+                            onToggle: (enabled) =>
+                                _setEnabled(rows[i], enabled),
+                            // Deleting yourself would lock you out at once.
+                            onDelete:
+                                rows[i].isSystemDefault || rows[i].id == selfId
                                 ? null
                                 : () => _confirmDelete(rows[i]),
                           ),
@@ -114,11 +125,12 @@ class _UsersViewState extends ConsumerState<UsersView> {
                     total: page.total,
                     limit: page.limit,
                     offset: page.offset,
-                    onPrevious: () => ref
-                        .read(usersViewModelProvider.notifier)
-                        .previousPage(),
-                    onNext: () =>
-                        ref.read(usersViewModelProvider.notifier).nextPage(),
+                    onPrevious: () => _turnPage(
+                      ref.read(usersViewModelProvider.notifier).previousPage(),
+                    ),
+                    onNext: () => _turnPage(
+                      ref.read(usersViewModelProvider.notifier).nextPage(),
+                    ),
                   ),
                 ],
               );
@@ -127,6 +139,41 @@ class _UsersViewState extends ConsumerState<UsersView> {
         ],
       ),
     );
+  }
+
+  Future<void> _setEnabled(SuperAdminView user, bool enabled) async {
+    final error = await _runOn(
+      user.id,
+      () => ref
+          .read(usersViewModelProvider.notifier)
+          .setEnabled(user.id, enabled),
+    );
+    if (!mounted) return;
+    setState(() => _bannerKey = error);
+    if (error == null) {
+      showSavedSnackBar(context);
+    } else {
+      showErrorKey(context, error);
+    }
+  }
+
+  Future<String?> _runOn(UuidValue id, Future<String?> Function() run) async {
+    setState(() => _busy.add(id));
+    try {
+      return await run();
+    } finally {
+      _busy.remove(id);
+      if (mounted) {
+        setState(() {});
+      }
+    }
+  }
+
+  Future<void> _turnPage(Future<String?> load) async {
+    final error = await load;
+    if (error != null && mounted) {
+      showErrorKey(context, error);
+    }
   }
 
   Future<void> _confirmDelete(SuperAdminView user) async {
@@ -150,9 +197,10 @@ class _UsersViewState extends ConsumerState<UsersView> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    final error = await ref
-        .read(usersViewModelProvider.notifier)
-        .delete(user.id);
+    final error = await _runOn(
+      user.id,
+      () => ref.read(usersViewModelProvider.notifier).delete(user.id),
+    );
     if (!mounted) return;
     setState(() => _bannerKey = error);
     if (error == null) {
@@ -167,6 +215,7 @@ class _UserRow extends StatelessWidget {
   const _UserRow({
     required this.user,
     required this.locked,
+    required this.busy,
     required this.onEdit,
     required this.onToggle,
     required this.onDelete,
@@ -174,6 +223,7 @@ class _UserRow extends StatelessWidget {
 
   final SuperAdminView user;
   final bool locked;
+  final bool busy;
   final VoidCallback onEdit;
   final ValueChanged<bool> onToggle;
   final VoidCallback? onDelete;
@@ -182,11 +232,13 @@ class _UserRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = ShadTheme.of(context);
-    final initial = user.firstName.isEmpty ? '?' : user.firstName[0];
+    final initial = user.firstName.isEmpty
+        ? '?'
+        : user.firstName.characters.first;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
+        vertical: AppSpacing.lg,
       ),
       child: Row(
         children: [
@@ -212,7 +264,13 @@ class _UserRow extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '${user.email} · ${user.phoneNumber}',
+                  user.email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.muted,
+                ),
+                Text(
+                  isolateNumber(user.phoneNumber),
                   style: theme.textTheme.muted,
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -232,12 +290,12 @@ class _UserRow extends StatelessWidget {
           ),
           ShadSwitch(
             value: user.isEnabled,
-            enabled: !locked,
-            onChanged: locked ? null : onToggle,
+            enabled: !locked && !busy,
+            onChanged: locked || busy ? null : onToggle,
           ),
           ShadIconButton.ghost(
             icon: const Icon(LucideIcons.pencil, size: 16),
-            onPressed: onEdit,
+            onPressed: busy ? null : onEdit,
           ),
           if (onDelete != null)
             ShadIconButton.ghost(
@@ -247,7 +305,7 @@ class _UserRow extends StatelessWidget {
                 size: 16,
                 color: theme.colorScheme.destructive,
               ),
-              onPressed: onDelete,
+              onPressed: busy ? null : onDelete,
             ),
         ],
       ),

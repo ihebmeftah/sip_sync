@@ -56,7 +56,7 @@ final class BuildingDetailViewModelProvider
 }
 
 String _$buildingDetailViewModelHash() =>
-    r'dee6debe2430ed3346b1403b1b373d32a242b8af';
+    r'9808ceed0c5c8a0927848767ae788f248f6da08a';
 
 /// One venue for the backoffice detail screen.
 

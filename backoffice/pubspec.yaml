@@ -36,6 +36,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   go_router_builder: ^4.5.5
+  http: ^1.2.0
   riverpod_generator: ^4.0.10
 
 flutter:

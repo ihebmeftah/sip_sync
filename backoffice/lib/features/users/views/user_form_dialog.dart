@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
@@ -36,6 +38,12 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
   String? _phoneError;
   String? _passwordError;
   bool _saving = false;
+  final _topKey = GlobalKey();
+  final _firstKey = GlobalKey();
+  final _lastKey = GlobalKey();
+  final _emailKey = GlobalKey();
+  final _phoneKey = GlobalKey();
+  final _passwordKey = GlobalKey();
 
   bool get _editing => widget.user != null;
 
@@ -71,89 +79,107 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     final lockEnabled = lockDefault || lockSelf;
 
     final theme = ShadTheme.of(context);
-    return ShadDialog(
-      title: Text(_editing ? l10n.editUser : l10n.createUser),
-      constraints: const BoxConstraints(maxWidth: AppBreakpoints.formMax),
-      scrollable: true,
-      actions: [
-        ShadButton.outline(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        ShadButton(onPressed: _saving ? null : _submit, child: Text(l10n.save)),
-      ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_errorKey != null)
-            AppErrorBanner(message: lookupError(l10n, _errorKey!)),
-          AppTextField(
-            controller: _first,
-            label: l10n.firstName,
-            prefixIcon: LucideIcons.user,
-            textInputAction: TextInputAction.next,
-            error: _firstError,
-            onChanged: (_) => _clearField(() => _firstError = null),
+    return PopScope(
+      canPop: !_saving,
+      child: ShadDialog(
+        // The close icon pops at once, and leaving mid-save hides the result.
+        closeIcon: _saving ? const SizedBox.shrink() : null,
+        title: Text(_editing ? l10n.editUser : l10n.createUser),
+        constraints: const BoxConstraints(maxWidth: AppBreakpoints.formMax),
+        scrollable: true,
+        actions: [
+          ShadButton.outline(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
           ),
-          AppTextField(
-            controller: _last,
-            label: l10n.lastName,
-            prefixIcon: LucideIcons.userRound,
-            textInputAction: TextInputAction.next,
-            error: _lastError,
-            onChanged: (_) => _clearField(() => _lastError = null),
+          ShadButton(
+            onPressed: _saving ? null : _submit,
+            child: AppBusyLabel(label: l10n.save, busy: _saving),
           ),
-          AppTextField(
-            controller: _email,
-            label: l10n.email,
-            prefixIcon: LucideIcons.mail,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            error: _emailError,
-            onChanged: (_) => _clearField(() => _emailError = null),
-          ),
-          AppTextField(
-            controller: _phone,
-            label: l10n.phone,
-            prefixIcon: LucideIcons.phone,
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.next,
-            error: _phoneError,
-            onChanged: (_) => _clearField(() => _phoneError = null),
-          ),
-          AppTextField(
-            controller: _password,
-            label: _editing ? l10n.passwordOptional : l10n.password,
-            obscure: true,
-            prefixIcon: LucideIcons.lock,
-            error: _passwordError,
-            onChanged: (_) => _clearField(() => _passwordError = null),
-          ),
-          if (_editing) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _enabled ? l10n.enabled : l10n.disabled,
-                    style: theme.textTheme.small,
-                  ),
-                ),
-                ShadSwitch(
-                  value: _enabled,
-                  enabled: !lockEnabled,
-                  onChanged: lockEnabled
-                      ? null
-                      : (value) => setState(() => _enabled = value),
-                ),
-              ],
-            ),
-            if (lockDefault)
-              Text(l10n.enabledLockedDefault, style: theme.textTheme.muted),
-            if (lockSelf && !lockDefault)
-              Text(l10n.enabledLockedSelf, style: theme.textTheme.muted),
-          ],
         ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_errorKey != null)
+              AppErrorBanner(
+                key: _topKey,
+                message: lookupError(l10n, _errorKey!),
+              ),
+            AppTextField(
+              key: _firstKey,
+              controller: _first,
+              label: l10n.firstName,
+              prefixIcon: LucideIcons.user,
+              textInputAction: TextInputAction.next,
+              error: _firstError,
+              onChanged: (_) => _clearField(() => _firstError = null),
+            ),
+            AppTextField(
+              key: _lastKey,
+              controller: _last,
+              label: l10n.lastName,
+              prefixIcon: LucideIcons.userRound,
+              textInputAction: TextInputAction.next,
+              error: _lastError,
+              onChanged: (_) => _clearField(() => _lastError = null),
+            ),
+            AppTextField(
+              key: _emailKey,
+              controller: _email,
+              label: l10n.email,
+              prefixIcon: LucideIcons.mail,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              error: _emailError,
+              onChanged: (_) => _clearField(() => _emailError = null),
+            ),
+            AppTextField(
+              key: _phoneKey,
+              controller: _phone,
+              label: l10n.phone,
+              prefixIcon: LucideIcons.phone,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.next,
+              error: _phoneError,
+              onChanged: (_) => _clearField(() => _phoneError = null),
+            ),
+            AppTextField(
+              key: _passwordKey,
+              controller: _password,
+              label: _editing ? l10n.passwordOptional : l10n.password,
+              obscure: true,
+              prefixIcon: LucideIcons.lock,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _submit(),
+              error: _passwordError,
+              onChanged: (_) => _clearField(() => _passwordError = null),
+            ),
+            if (_editing) ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _enabled ? l10n.enabled : l10n.disabled,
+                      style: theme.textTheme.small,
+                    ),
+                  ),
+                  ShadSwitch(
+                    value: _enabled,
+                    enabled: !lockEnabled,
+                    onChanged: lockEnabled
+                        ? null
+                        : (value) => setState(() => _enabled = value),
+                  ),
+                ],
+              ),
+              if (lockDefault)
+                Text(l10n.enabledLockedDefault, style: theme.textTheme.muted),
+              if (lockSelf && !lockDefault)
+                Text(l10n.enabledLockedSelf, style: theme.textTheme.muted),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -162,7 +188,47 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     setState(clear);
   }
 
+  /// Brings the first rejected field on screen.
+  void _revealError() {
+    final key = _firstError != null
+        ? _firstKey
+        : _lastError != null
+        ? _lastKey
+        : _emailError != null
+        ? _emailKey
+        : _phoneError != null
+        ? _phoneKey
+        : _passwordError != null
+        ? _passwordKey
+        : _topKey;
+    revealFormField(key);
+  }
+
+  /// Puts a server rejection on the field it is about, or in the banner.
+  void _showServerError(AppLocalizations l10n, String key) {
+    setState(() {
+      _saving = false;
+      switch (key) {
+        case 'errorEmailTaken':
+          _emailError = l10n.validationEmailTaken;
+        case 'errorPhoneTaken':
+          _phoneError = l10n.errorPhoneTaken;
+        case 'errorInvalidInput':
+          // The one server rule not checked here is the phone's country code.
+          _phoneError = l10n.validationPhone;
+        case 'errorPasswordTooWeak':
+          _passwordError = l10n.errorPasswordTooWeak;
+        default:
+          _errorKey = key;
+      }
+    });
+    _revealError();
+  }
+
   Future<void> _submit() async {
+    if (_saving) {
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     final first = _first.text.trim();
     final last = _last.text.trim();
@@ -188,6 +254,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
         emailError != null ||
         phoneError != null ||
         passwordError != null) {
+      _revealError();
       return;
     }
 
@@ -216,14 +283,15 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     if (!mounted) {
       return;
     }
+    final texts = AppLocalizations.of(context)!;
     if (errorKey == null) {
-      popWithSnackBar(context, AppLocalizations.of(context)!.noticeSaved);
+      if (widget.user?.id == ref.read(authViewModelProvider).session?.id) {
+        // The sidebar shows this name and email.
+        unawaited(ref.read(authViewModelProvider.notifier).restore());
+      }
+      popWithSnackBar(context, texts.noticeSaved);
       return;
     }
-    setState(() {
-      _saving = false;
-      _errorKey = errorKey;
-    });
-    showErrorKey(context, errorKey);
+    _showServerError(texts, errorKey);
   }
 }

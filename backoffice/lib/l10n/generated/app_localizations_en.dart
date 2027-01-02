@@ -803,4 +803,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingMore => 'Loading more…';
+
+  @override
+  String get errorCannotReachServer =>
+      'Can\'t reach the server. Check your connection and try again.';
+
+  @override
+  String get errorSessionExpired => 'Your session has ended. Sign in again.';
+
+  @override
+  String get errorServer => 'The server had a problem. Try again in a moment.';
+
+  @override
+  String get pageNotFound => 'This page doesn\'t exist.';
+
+  @override
+  String get goHome => 'Go to home';
+
+  @override
+  String get validationEmailTaken =>
+      'That email is already used by another backoffice user.';
+
+  @override
+  String get validationPackName => 'Use at most 80 characters.';
+
+  @override
+  String get validationPackMoneyMax => 'Enter at most 1,000,000 TND.';
+
+  @override
+  String get validationPackLimitMax =>
+      'Enter at most 100,000, or leave empty for no limit.';
+
+  @override
+  String get buildingTypeCafe => 'Café';
+
+  @override
+  String get buildingTypeRestaurant => 'Restaurant';
+
+  @override
+  String get buildingTypeLounge => 'Lounge';
+
+  @override
+  String get buildingTypeBar => 'Bar';
 }

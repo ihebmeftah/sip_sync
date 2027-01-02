@@ -1,3 +1,9 @@
+/// Highest price the server stores, in millimes.
+const packMoneyMax = 1000000000;
+
+/// Highest row cap the server stores.
+const packLimitMax = 100000;
+
 /// Catalog money is stored as millimes (1 TND = 1000) and fees as basis points.
 int? tryParseMillimes(String raw) {
   final text = raw.trim().replaceAll(',', '.');
@@ -8,7 +14,11 @@ int? tryParseMillimes(String raw) {
   if (match == null) {
     return null;
   }
-  final whole = int.parse(match.group(1)!);
+  // Any price this long is over the limit, and the product could overflow.
+  final whole = int.tryParse(match.group(1)!) ?? packMoneyMax;
+  if (whole >= packMoneyMax) {
+    return packMoneyMax + 1;
+  }
   final fracRaw = match.group(2);
   final frac = fracRaw == null ? 0 : int.parse(fracRaw.padRight(3, '0'));
   return whole * 1000 + frac;
@@ -37,7 +47,10 @@ int? tryParsePercentToBps(String raw) {
   if (match == null) {
     return null;
   }
-  final whole = int.parse(match.group(1)!);
+  final whole = int.tryParse(match.group(1)!);
+  if (whole == null || whole > 100) {
+    return null;
+  }
   final fracRaw = match.group(2);
   final frac = fracRaw == null ? 0 : int.parse(fracRaw.padRight(2, '0'));
   final bps = whole * 100 + frac;

@@ -1,7 +1,10 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:backoffice/core/di/app_providers.dart';
 import 'package:backoffice/core/di/app_session_store.dart';
+import 'package:backoffice/core/di/locale_controller.dart';
+import 'package:backoffice/core/di/saved_preferences.dart';
 import 'package:backoffice/core/routing/app_router.dart';
 import 'package:backoffice/features/auth/views/sign_in_view.dart';
 import 'package:backoffice/l10n/generated/app_localizations.dart';
@@ -40,6 +43,38 @@ void main() {
     expect(container.read(clientProvider), same(client));
     expect(container.read(appRouterProvider), same(router));
     expect(container.read(packRepositoryProvider), same(repository));
+  });
+
+  test('widgets that watch the session are told when it ends', () async {
+    SharedPreferences.setMockInitialValues({'sip_backoffice_token': 'token'});
+    final store = AppSessionStore();
+    await store.load();
+    final container = ProviderContainer(
+      overrides: [sessionStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+    var told = 0;
+    container.listen(appSessionStoreProvider, (_, _) => told++);
+
+    await store.clear();
+    await container.pump();
+
+    expect(told, greaterThan(0));
+  });
+
+  test('the chosen language is there on the next launch', () async {
+    SharedPreferences.setMockInitialValues({});
+    for (final expected in ['en', 'ar']) {
+      final saved = await SavedPreferences.load();
+      final container = ProviderContainer(
+        overrides: [savedPreferencesProvider.overrideWithValue(saved)],
+      );
+      expect(container.read(localeControllerProvider).languageCode, expected);
+      container
+          .read(localeControllerProvider.notifier)
+          .setLocale(const Locale('ar'));
+      container.dispose();
+    }
   });
 
   testWidgets('signed out, the router opens sign-in', (tester) async {

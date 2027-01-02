@@ -15,14 +15,48 @@ class UsersViewModel extends _$UsersViewModel {
   @override
   Future<SuperAdminPage> build() => _load();
 
-  Future<void> previousPage() => _show(_offset - listPageSize);
+  Future<String?> previousPage() => _show(_offset - listPageSize);
 
-  Future<void> nextPage() => _show(_offset + listPageSize);
+  /// Returns an l10n error key when the page could not be loaded. The rows
+  /// already on screen stay in that case.
+  Future<String?> nextPage() => _show(_offset + listPageSize);
 
-  Future<void> _show(int offset) async {
+  /// Loads the current page again.
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    await _reloadRows();
+  }
+
+  Future<String?> _show(int offset) async {
+    final previous = state.value;
+    final previousOffset = _offset;
     _offset = offset < 0 ? 0 : offset;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    try {
+      final page = await _load();
+      if (ref.mounted) {
+        state = AsyncData(page);
+      }
+      return null;
+    } catch (error, stackTrace) {
+      if (!ref.mounted) {
+        return null;
+      }
+      if (previous == null) {
+        state = AsyncError(error, stackTrace);
+        return null;
+      }
+      _offset = previousOffset;
+      state = AsyncData(previous);
+      return mapError(error).l10nKey;
+    }
+  }
+
+  Future<void> _reloadRows() async {
+    final next = await AsyncValue.guard(_load);
+    if (ref.mounted) {
+      state = next;
+    }
   }
 
   Future<SuperAdminPage> _load() async {
@@ -36,7 +70,7 @@ class UsersViewModel extends _$UsersViewModel {
     return page;
   }
 
-  /// Returns an l10n error key, or null when the list was refreshed.
+  /// Returns an l10n error key, or null when the write succeeded.
   Future<String?> create({
     required String email,
     required String password,
@@ -57,7 +91,7 @@ class UsersViewModel extends _$UsersViewModel {
     });
   }
 
-  /// Returns an l10n error key, or null when the list was refreshed.
+  /// Returns an l10n error key, or null when the write succeeded.
   Future<String?> save({
     required UuidValue id,
     required String email,
@@ -82,7 +116,7 @@ class UsersViewModel extends _$UsersViewModel {
     });
   }
 
-  /// Returns an l10n error key, or null when the list was refreshed.
+  /// Returns an l10n error key, or null when the write succeeded.
   Future<String?> setEnabled(UuidValue id, bool isEnabled) {
     return _reload(
       () =>
@@ -90,7 +124,7 @@ class UsersViewModel extends _$UsersViewModel {
     );
   }
 
-  /// Returns an l10n error key, or null when the list was refreshed.
+  /// Returns an l10n error key, or null when the write succeeded.
   Future<String?> delete(UuidValue id) {
     return _reload(() => ref.read(superAdminAuthRepositoryProvider).delete(id));
   }
@@ -98,10 +132,12 @@ class UsersViewModel extends _$UsersViewModel {
   Future<String?> _reload(Future<void> Function() action) async {
     try {
       await action();
-      state = AsyncData(await _load());
-      return null;
     } catch (error) {
       return mapError(error).l10nKey;
     }
+    // The write is done. A failed reload belongs to the list, not to the form:
+    // reporting it there would make the admin send the same write again.
+    await _reloadRows();
+    return null;
   }
 }

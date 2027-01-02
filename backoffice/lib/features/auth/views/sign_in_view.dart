@@ -30,6 +30,29 @@ class _SignInViewState extends ConsumerState<SignInView> {
     super.dispose();
   }
 
+  Future<void> _submit() async {
+    if (ref.read(authViewModelProvider).isLoading) {
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final emailError = FormValidators.email(l10n, _email.text);
+    // Only "required": the server has no length rule at sign-in, and a seeded
+    // admin with a short password must still get in.
+    final passwordError = _password.text.isEmpty
+        ? l10n.validationRequired
+        : null;
+    setState(() {
+      _emailError = emailError;
+      _passwordError = passwordError;
+    });
+    if (emailError != null || passwordError != null) {
+      return;
+    }
+    await ref
+        .read(authViewModelProvider.notifier)
+        .login(_email.text.trim(), _password.text);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -62,6 +85,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
             obscure: true,
             prefixIcon: LucideIcons.lock,
             textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
             error: _passwordError,
             onChanged: (_) {
               if (_passwordError != null) {
@@ -74,23 +98,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
           AppFilledButton(
             label: l10n.signIn,
             busy: auth.isLoading,
-            onPressed: () async {
-              final emailError = FormValidators.email(l10n, _email.text);
-              final passwordError = FormValidators.password(
-                l10n,
-                _password.text,
-              );
-              setState(() {
-                _emailError = emailError;
-                _passwordError = passwordError;
-              });
-              if (emailError != null || passwordError != null) {
-                return;
-              }
-              await ref
-                  .read(authViewModelProvider.notifier)
-                  .login(_email.text.trim(), _password.text);
-            },
+            onPressed: _submit,
           ),
         ],
       ),

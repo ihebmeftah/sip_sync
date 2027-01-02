@@ -2,7 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../di/app_providers.dart';
+import '../widgets/app_status_views.dart';
 import 'app_routes.dart';
+import 'route_ids.dart';
 
 part 'app_router.g.dart';
 
@@ -25,8 +27,18 @@ GoRouter appRouter(Ref ref) {
       if (signedIn && (onAuth || state.matchedLocation == '/')) {
         return const StatsRoute().location;
       }
+      if (signedIn && !hasValidRouteIds(state.pathParameters)) {
+        return const BuildingsRoute().location;
+      }
       return null;
     },
+    errorBuilder: (context, state) => AppRouteErrorView(
+      onHome: () => context.go(
+        store.isSignedIn
+            ? const StatsRoute().location
+            : const SignInRoute().location,
+      ),
+    ),
     routes: $appRoutes,
   );
 }

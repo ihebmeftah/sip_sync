@@ -8,6 +8,7 @@ import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../core/widgets/list_page_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../console/views/console_shell.dart';
@@ -27,6 +28,13 @@ enum _DirectoryTab { owners, customers }
 class _CustomersViewState extends ConsumerState<CustomersView> {
   _DirectoryTab _tab = _DirectoryTab.owners;
 
+  Future<void> _turnPage(Future<String?> load) async {
+    final error = await load;
+    if (error != null && mounted) {
+      showErrorKey(context, error);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -40,7 +48,6 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
         error: (error, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LoadFailureNotice(error: error),
             AppErrorBanner(message: lookupError(l10n, mapError(error).l10nKey)),
             ShadButton.outline(
               onPressed: () =>
@@ -60,11 +67,14 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                 page: state.owners,
                 empty: l10n.empty,
                 theme: theme,
-                onPrevious: () => ref
-                    .read(customersViewModelProvider.notifier)
-                    .previousOwners(),
-                onNext: () =>
-                    ref.read(customersViewModelProvider.notifier).nextOwners(),
+                onPrevious: () => _turnPage(
+                  ref
+                      .read(customersViewModelProvider.notifier)
+                      .previousOwners(),
+                ),
+                onNext: () => _turnPage(
+                  ref.read(customersViewModelProvider.notifier).nextOwners(),
+                ),
               ),
               child: Text(l10n.tabOwners),
             ),
@@ -75,12 +85,14 @@ class _CustomersViewState extends ConsumerState<CustomersView> {
                 page: state.customers,
                 empty: l10n.empty,
                 theme: theme,
-                onPrevious: () => ref
-                    .read(customersViewModelProvider.notifier)
-                    .previousCustomers(),
-                onNext: () => ref
-                    .read(customersViewModelProvider.notifier)
-                    .nextCustomers(),
+                onPrevious: () => _turnPage(
+                  ref
+                      .read(customersViewModelProvider.notifier)
+                      .previousCustomers(),
+                ),
+                onNext: () => _turnPage(
+                  ref.read(customersViewModelProvider.notifier).nextCustomers(),
+                ),
               ),
               child: Text(l10n.tabCustomers),
             ),
@@ -152,7 +164,9 @@ class _PersonCard extends StatelessWidget {
       rowMainAxisSize: MainAxisSize.max,
       columnCrossAxisAlignment: CrossAxisAlignment.stretch,
       title: Text(name),
-      description: Text('${person.email} · ${person.phoneNumber}'),
+      description: Text(
+        '${isolateText(person.email)} · ${isolateNumber(person.phoneNumber)}',
+      ),
       trailing: ShadButton.outline(
         size: ShadButtonSize.sm,
         onPressed: () => showShadDialog<void>(

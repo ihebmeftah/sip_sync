@@ -3,6 +3,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Contact and created time for one owner or customer.
@@ -29,7 +30,7 @@ class PersonDetailDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Line(label: l10n.email, value: person.email),
-          _Line(label: l10n.phone, value: person.phoneNumber),
+          _Line(label: l10n.phone, value: isolateNumber(person.phoneNumber)),
           _Line(
             label: l10n.createdAt,
             value: formatAccountCreated(context, person.createdAt),

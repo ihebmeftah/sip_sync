@@ -6,9 +6,12 @@ abstract final class AppColors {
   static const card = Color(0xFFFFFFFF);
   static const ink = Color(0xFF09090B);
   static const primary = Color(0xFF18181B);
-  static const muted = Color(0xFF71717A);
+  static const muted = Color(0xFF5F5F68);
+
+  /// Input outline: 3:1 on the card and the canvas.
+  static const field = Color(0xFF8B8B94);
   static const line = Color(0xFFE4E4E7);
-  static const destructive = Color(0xFFEF4444);
+  static const destructive = Color(0xFFDC2626);
 }
 
 abstract final class AppSpacing {

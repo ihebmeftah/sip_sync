@@ -261,5 +261,18 @@
   "previousPage": "Précédent",
   "nextPage": "Suivant",
   "pageOf": "{current} / {total}",
-  "loadingMore": "Chargement…"
+  "loadingMore": "Chargement…",
+  "errorCannotReachServer": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+  "errorSessionExpired": "Votre session est terminée. Reconnectez-vous.",
+  "errorServer": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+  "pageNotFound": "Cette page n'existe pas.",
+  "goHome": "Aller à l'accueil",
+  "validationEmailTaken": "Cet e-mail est déjà utilisé par un autre utilisateur du back-office.",
+  "validationPackName": "Utilisez 80 caractères au maximum.",
+  "validationPackMoneyMax": "Saisissez 1 000 000 TND au maximum.",
+  "validationPackLimitMax": "Saisissez 100 000 au maximum, ou laissez vide pour ne pas limiter.",
+  "buildingTypeCafe": "Café",
+  "buildingTypeRestaurant": "Restaurant",
+  "buildingTypeLounge": "Lounge",
+  "buildingTypeBar": "Bar"
 }

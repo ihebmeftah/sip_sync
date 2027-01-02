@@ -6,6 +6,7 @@ import 'package:shadcn_ui/shadcn_ui.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
+import '../../../core/widgets/app_loader.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/view_models/auth_view_model.dart';
 
@@ -131,7 +132,7 @@ class _ConsoleNav extends ConsumerWidget {
     final name = session == null
         ? ''
         : '${session.firstName} ${session.lastName}'.trim();
-    final initial = name.isEmpty ? '?' : name[0];
+    final initial = name.isEmpty ? '?' : name.characters.first;
 
     void go(void Function() navigate) {
       onNavigate?.call();
@@ -185,14 +186,8 @@ class _ConsoleNav extends ConsumerWidget {
         ),
       ),
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.md,
-          ),
-          child: Column(
+        child: _NavColumn(
+          top: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const _Brand(),
@@ -209,7 +204,11 @@ class _ConsoleNav extends ConsumerWidget {
                   selected: item.selected,
                   onPressed: item.onPressed,
                 ),
-              const Spacer(),
+            ],
+          ),
+          bottom: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               const ShadSeparator.horizontal(),
               const SizedBox(height: AppSpacing.md),
               Row(
@@ -239,20 +238,107 @@ class _ConsoleNav extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              ShadButton.ghost(
-                width: double.infinity,
-                mainAxisAlignment: MainAxisAlignment.start,
-                leading: const Icon(LucideIcons.logOut, size: 16),
-                onPressed: () =>
-                    ref.read(authViewModelProvider.notifier).signOut(),
-                child: Text(l10n.signOut),
-              ),
+              const _SignOutButton(),
               const SizedBox(height: AppSpacing.sm),
               const LocaleSwitcher(),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Keeps [bottom] at the foot of the rail, and scrolls when the window is too
+/// short for both parts.
+class _NavColumn extends StatelessWidget {
+  const _NavColumn({required this.top, required this.bottom});
+
+  final Widget top;
+  final Widget bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    const padding = EdgeInsets.fromLTRB(
+      AppSpacing.md,
+      AppSpacing.lg,
+      AppSpacing.md,
+      AppSpacing.md,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Padding(
+            padding: padding,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                top,
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.lg),
+                  child: bottom,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Signing out waits a moment for the server, so the button shows it.
+class _SignOutButton extends ConsumerStatefulWidget {
+  const _SignOutButton();
+
+  @override
+  ConsumerState<_SignOutButton> createState() => _SignOutButtonState();
+}
+
+class _SignOutButtonState extends ConsumerState<_SignOutButton> {
+  var _busy = false;
+
+  Future<void> _signOut() async {
+    setState(() => _busy = true);
+    try {
+      await ref.read(authViewModelProvider.notifier).signOut();
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ShadButton.ghost(
+      width: double.infinity,
+      expands: true,
+      leading: _busy
+          ? const SizedBox(width: 16, height: 16, child: AppBusyIndicator())
+          : const Icon(LucideIcons.logOut, size: 16),
+      onPressed: _busy ? null : _signOut,
+      child: _NavLabel(l10n.signOut),
+    );
+  }
+}
+
+/// A long translation is cut with an ellipsis instead of overflowing the rail.
+class _NavLabel extends StatelessWidget {
+  const _NavLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.start,
     );
   }
 }
@@ -322,10 +408,10 @@ class _NavButton extends StatelessWidget {
             ? ShadButtonVariant.secondary
             : ShadButtonVariant.ghost,
         width: double.infinity,
-        mainAxisAlignment: MainAxisAlignment.start,
+        expands: true,
         leading: Icon(icon, size: 16),
         onPressed: onPressed,
-        child: Text(label),
+        child: _NavLabel(label),
       ),
     );
   }

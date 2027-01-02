@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
+import '../../../core/errors/error_mapper.dart';
 import '../../../core/paging/list_paging.dart';
 
 part 'customers_view_model.g.dart';
@@ -35,51 +36,95 @@ class CustomersViewModel extends _$CustomersViewModel {
 
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    final next = await AsyncValue.guard(_load);
+    if (ref.mounted) {
+      state = next;
+    }
   }
 
-  Future<void> previousOwners() => _showOwners(_ownersOffset - listPageSize);
+  Future<String?> previousOwners() => _showOwners(_ownersOffset - listPageSize);
 
-  Future<void> nextOwners() => _showOwners(_ownersOffset + listPageSize);
+  /// Returns an l10n error key when the page could not be loaded. The rows
+  /// already on screen stay in that case.
+  Future<String?> nextOwners() => _showOwners(_ownersOffset + listPageSize);
 
-  Future<void> previousCustomers() =>
+  Future<String?> previousCustomers() =>
       _showCustomers(_customersOffset - listPageSize);
 
-  Future<void> nextCustomers() =>
+  /// Same rule as [nextOwners].
+  Future<String?> nextCustomers() =>
       _showCustomers(_customersOffset + listPageSize);
 
-  Future<void> _showOwners(int offset) async {
-    _ownersOffset = offset < 0 ? 0 : offset;
-    final current = state.asData?.value;
-    final page = await ref
-        .read(platformDirectoryRepositoryProvider)
-        .listOwners(limit: listPageSize, offset: _ownersOffset);
-    if (current == null) {
-      state = await AsyncValue.guard(_load);
-      return;
-    }
-    state = AsyncData(current.copyWith(owners: page));
-  }
+  Future<String?> _showOwners(int offset) => _show((current) async {
+    final page = await _owners(offset);
+    _ownersOffset = page.offset;
+    return current.copyWith(owners: page);
+  });
 
-  Future<void> _showCustomers(int offset) async {
-    _customersOffset = offset < 0 ? 0 : offset;
-    final current = state.asData?.value;
-    final page = await ref
-        .read(platformDirectoryRepositoryProvider)
-        .listCustomers(limit: listPageSize, offset: _customersOffset);
+  Future<String?> _showCustomers(int offset) => _show((current) async {
+    final page = await _customers(offset);
+    _customersOffset = page.offset;
+    return current.copyWith(customers: page);
+  });
+
+  Future<String?> _show(
+    Future<PlatformDirectoryState> Function(PlatformDirectoryState current)
+    load,
+  ) async {
+    final current = state.value;
     if (current == null) {
-      state = await AsyncValue.guard(_load);
-      return;
+      await refresh();
+      return null;
     }
-    state = AsyncData(current.copyWith(customers: page));
+    state = const AsyncLoading();
+    try {
+      final next = await load(current);
+      if (ref.mounted) {
+        state = AsyncData(next);
+      }
+      return null;
+    } catch (error) {
+      if (!ref.mounted) {
+        return null;
+      }
+      state = AsyncData(current);
+      return mapError(error).l10nKey;
+    }
   }
 
   Future<PlatformDirectoryState> _load() async {
-    final repository = ref.read(platformDirectoryRepositoryProvider);
     final results = await Future.wait([
-      repository.listOwners(limit: listPageSize, offset: _ownersOffset),
-      repository.listCustomers(limit: listPageSize, offset: _customersOffset),
+      _owners(_ownersOffset),
+      _customers(_customersOffset),
     ]);
+    _ownersOffset = results[0].offset;
+    _customersOffset = results[1].offset;
     return PlatformDirectoryState(owners: results[0], customers: results[1]);
+  }
+
+  Future<PlatformPersonPage> _owners(int offset) =>
+      _page(offset, ref.read(platformDirectoryRepositoryProvider).listOwners);
+
+  Future<PlatformPersonPage> _customers(int offset) => _page(
+    offset,
+    ref.read(platformDirectoryRepositoryProvider).listCustomers,
+  );
+
+  /// Falls back to the last page when [offset] is past the end.
+  Future<PlatformPersonPage> _page(
+    int offset,
+    Future<PlatformPersonPage> Function({int? limit, int? offset}) list,
+  ) async {
+    final page = await list(
+      limit: listPageSize,
+      offset: offset < 0 ? 0 : offset,
+    );
+    if (page.items.isEmpty && page.offset > 0 && page.total > 0) {
+      return list(
+        limit: listPageSize,
+        offset: ((page.total - 1) ~/ listPageSize) * listPageSize,
+      );
+    }
+    return page;
   }
 }

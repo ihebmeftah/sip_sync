@@ -11,12 +11,14 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../console/views/console_shell.dart';
 import '../../packs/pack_money.dart';
 import '../../packs/views/pack_form_dialog.dart';
 import '../pack_assignment.dart';
 import '../pack_term_preview.dart';
+import '../building_type_label.dart';
 import '../view_models/building_detail_view_model.dart';
 
 /// Venue contact, pack, platform gain, and counts.
@@ -33,7 +35,6 @@ enum _BuildingTab { details, pack, gain, stats }
 
 class _BuildingDetailViewState extends ConsumerState<BuildingDetailView> {
   _BuildingTab _tab = _BuildingTab.details;
-  String? _errorKey;
 
   @override
   Widget build(BuildContext context) {
@@ -54,11 +55,12 @@ class _BuildingDetailViewState extends ConsumerState<BuildingDetailView> {
         error: (error, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LoadFailureNotice(error: error),
             AppErrorBanner(message: lookupError(l10n, mapError(error).l10nKey)),
             ShadButton.outline(
+              // As a reload, so the loader shows instead of the old error.
               onPressed: () => ref.invalidate(
                 buildingDetailViewModelProvider(widget.buildingId),
+                asReload: true,
               ),
               child: Text(l10n.retry),
             ),
@@ -73,14 +75,15 @@ class _BuildingDetailViewState extends ConsumerState<BuildingDetailView> {
               const SizedBox(height: AppSpacing.sm),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: ShadBadge.outline(child: Text(building.type)),
+                child: ShadBadge.outline(
+                  child: Text(buildingTypeLabel(l10n, building.type)),
+                ),
               ),
-              if (_errorKey != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                AppErrorBanner(message: lookupError(l10n, _errorKey!)),
-              ],
               const SizedBox(height: AppSpacing.lg),
               ShadTabs<_BuildingTab>(
+                // Four labels do not fit side by side on a phone.
+                scrollable:
+                    MediaQuery.sizeOf(context).width < AppBreakpoints.expanded,
                 value: _tab,
                 onChanged: (value) => setState(() => _tab = value),
                 tabs: [
@@ -117,48 +120,27 @@ class _BuildingDetailViewState extends ConsumerState<BuildingDetailView> {
     );
   }
 
-  Future<void> _assign() async {
-    final assignment = await showShadDialog<PackAssignment>(
-      context: context,
-      builder: (_) => const _AssignPackDialog(),
-    );
-    if (assignment == null || !mounted) {
-      return;
-    }
-    await _saveAssignment(assignment);
-  }
+  Future<void> _assign() => _openAssign();
 
   Future<void> _createPrivate() async {
     final created = await showShadDialog<PackView>(
       context: context,
+      barrierDismissible: false,
       builder: (_) => const PackFormDialog(),
     );
     if (created == null || !mounted) {
       return;
     }
-    final assignment = await showShadDialog<PackAssignment>(
-      context: context,
-      builder: (_) => _AssignPackDialog(pack: created),
-    );
-    if (assignment == null || !mounted) {
-      return;
-    }
-    await _saveAssignment(assignment);
+    await _openAssign(created);
   }
 
-  Future<void> _saveAssignment(PackAssignment assignment) async {
-    final error = await ref
-        .read(buildingDetailViewModelProvider(widget.buildingId).notifier)
-        .assignPack(assignment);
-    if (!mounted) {
-      return;
-    }
-    setState(() => _errorKey = error);
-    if (error == null) {
-      showSavedSnackBar(context);
-    } else {
-      showErrorKey(context, error);
-    }
+  Future<void> _openAssign([PackView? pack]) {
+    return showShadDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) =>
+          _AssignPackDialog(buildingId: widget.buildingId, pack: pack),
+    );
   }
 }
 
@@ -176,30 +158,38 @@ class _DetailsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final owner = '${building.ownerFirstName} ${building.ownerLastName}'.trim();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Line(label: l10n.owner, value: owner),
-        _Line(label: l10n.email, value: building.ownerEmail),
-        _Line(label: l10n.phone, value: building.ownerPhoneNumber),
-        _Line(label: l10n.address, value: building.address),
-        _Line(
-          label: l10n.country,
-          value: l10n.countryLabeled(
-            building.countryName,
-            building.countryCode,
+    return AppSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _Line(label: l10n.owner, value: owner),
+          _Line(label: l10n.email, value: building.ownerEmail),
+          _Line(
+            label: l10n.phone,
+            value: isolateNumber(building.ownerPhoneNumber),
           ),
-        ),
-        _Line(
-          label: l10n.location,
-          value: l10n.coordinates(
-            building.latitude.toStringAsFixed(5),
-            building.longitude.toStringAsFixed(5),
+          _Line(label: l10n.address, value: isolateText(building.address)),
+          _Line(
+            label: l10n.country,
+            value: l10n.countryLabeled(
+              building.countryName,
+              building.countryCode,
+            ),
           ),
-        ),
-        _Line(label: l10n.currency, value: building.currencyCode),
-        _Line(label: l10n.contact, value: building.phoneNumber),
-      ],
+          _Line(
+            label: l10n.location,
+            value: l10n.coordinates(
+              building.latitude.toStringAsFixed(5),
+              building.longitude.toStringAsFixed(5),
+            ),
+          ),
+          _Line(label: l10n.currency, value: building.currencyCode),
+          _Line(
+            label: l10n.contact,
+            value: isolateNumber(building.phoneNumber),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -366,7 +356,9 @@ class _StatsTab extends StatelessWidget {
 }
 
 class _AssignPackDialog extends ConsumerStatefulWidget {
-  const _AssignPackDialog({this.pack});
+  const _AssignPackDialog({required this.buildingId, this.pack});
+
+  final String buildingId;
 
   /// Skips the catalog list when a private pack was just created.
   final PackView? pack;
@@ -381,42 +373,68 @@ class _AssignPackDialogState extends ConsumerState<_AssignPackDialog> {
   late DateTime _expires = previewPackExpiry(_period);
   String? _dateError;
   String? _dateNote;
-  late final Future<List<PackView>> _catalog;
+  Future<List<PackView>>? _catalog;
+  String? _errorKey;
+  bool _saving = false;
 
   @override
   void initState() {
     super.initState();
-    _catalog = ref.read(packRepositoryProvider).listAll();
     final pack = widget.pack;
     if (pack != null && pack.code != 'free') {
       _selected = pack;
+    } else {
+      _loadCatalog();
     }
+  }
+
+  void _loadCatalog() {
+    _catalog = ref.read(packRepositoryProvider).listAll();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final selected = _selected;
-    return ShadDialog(
-      title: Text(l10n.assignPack),
-      constraints: const BoxConstraints(maxWidth: AppBreakpoints.formMax),
-      child: selected == null
-          ? FutureBuilder<List<PackView>>(
-              future: _catalog,
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Text(
-                    lookupError(l10n, mapError(snapshot.error!).l10nKey),
+    return PopScope(
+      canPop: !_saving,
+      child: ShadDialog(
+        title: Text(l10n.assignPack),
+        // The close icon pops at once, and leaving mid-save hides the result.
+        closeIcon: _saving ? const SizedBox.shrink() : null,
+        constraints: const BoxConstraints(maxWidth: AppBreakpoints.formMax),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_errorKey != null)
+              AppErrorBanner(message: lookupError(l10n, _errorKey!)),
+            if (selected == null)
+              FutureBuilder<List<PackView>>(
+                future: _catalog,
+                builder: (context, snapshot) {
+                  // Checked first: a retry still carries the old error.
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const AppScreenLoader();
+                  }
+                  if (snapshot.hasError) {
+                    return AppRefreshErrorBanner(
+                      error: snapshot.error!,
+                      onRetry: () => setState(_loadCatalog),
+                    );
+                  }
+                  return _packList(
+                    context,
+                    l10n,
+                    snapshot.data ?? const <PackView>[],
                   );
-                }
-                final rows = snapshot.data;
-                if (rows == null) {
-                  return const AppScreenLoader();
-                }
-                return _packList(context, l10n, rows);
-              },
-            )
-          : _termStep(context, l10n, selected),
+                },
+              )
+            else
+              _termStep(context, l10n, selected),
+          ],
+        ),
+      ),
     );
   }
 
@@ -437,9 +455,12 @@ class _AssignPackDialogState extends ConsumerState<_AssignPackDialog> {
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: ShadButton.outline(
-              onPressed: () => _choose(pack),
+              expands: true,
+              onPressed: _saving ? null : () => _choose(pack),
               child: Text(
                 '${pack.name} · ${l10n.packPriceMonth(formatMillimes(pack.monthlyMillimes))}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
@@ -449,11 +470,12 @@ class _AssignPackDialogState extends ConsumerState<_AssignPackDialog> {
 
   void _choose(PackView pack) {
     if (pack.code == 'free') {
-      Navigator.of(context).pop(PackAssignment(packId: pack.id));
+      _save(PackAssignment(packId: pack.id));
       return;
     }
     setState(() {
       _selected = pack;
+      _errorKey = null;
       _period = PackBillingPeriod.monthly;
       _expires = previewPackExpiry(PackBillingPeriod.monthly);
       _dateError = null;
@@ -473,6 +495,7 @@ class _AssignPackDialogState extends ConsumerState<_AssignPackDialog> {
         const SizedBox(height: AppSpacing.md),
         Wrap(
           spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
             _periodButton(
               label: l10n.packBillingDaily,
@@ -513,20 +536,23 @@ class _AssignPackDialogState extends ConsumerState<_AssignPackDialog> {
           children: [
             if (widget.pack == null)
               ShadButton.outline(
-                onPressed: () => setState(() {
-                  _selected = null;
-                  _dateError = null;
-                  _dateNote = null;
-                }),
+                onPressed: _saving
+                    ? null
+                    : () => setState(() {
+                        _selected = null;
+                        _errorKey = null;
+                        _dateError = null;
+                        _dateNote = null;
+                      }),
                 child: Text(l10n.packsTitle),
               ),
             ShadButton.outline(
-              onPressed: _changeDate,
+              onPressed: _saving ? null : _changeDate,
               child: Text(l10n.packChangeDate),
             ),
             ShadButton(
-              onPressed: () => _confirm(l10n, pack),
-              child: Text(l10n.packAssignConfirm),
+              onPressed: _saving ? null : () => _confirm(l10n, pack),
+              child: AppBusyLabel(label: l10n.packAssignConfirm, busy: _saving),
             ),
           ],
         ),
@@ -544,10 +570,11 @@ class _AssignPackDialogState extends ConsumerState<_AssignPackDialog> {
       _dateError = null;
       _dateNote = null;
     });
+    final onPressed = _saving ? null : select;
     if (_period == period) {
-      return ShadButton(onPressed: select, child: Text(label));
+      return ShadButton(onPressed: onPressed, child: Text(label));
     }
-    return ShadButton.outline(onPressed: select, child: Text(label));
+    return ShadButton.outline(onPressed: onPressed, child: Text(label));
   }
 
   Future<void> _changeDate() async {
@@ -612,13 +639,38 @@ class _AssignPackDialogState extends ConsumerState<_AssignPackDialog> {
       setState(() => _dateError = error);
       return;
     }
-    Navigator.of(context).pop(
+    _save(
       PackAssignment(
         packId: pack.id,
         billingPeriod: normalized.period,
         expiresAt: normalized.expiresAt.toUtc(),
       ),
     );
+  }
+
+  /// Saves from inside the dialog, so a failure keeps the chosen pack and date.
+  Future<void> _save(PackAssignment assignment) async {
+    if (_saving) {
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _errorKey = null;
+    });
+    final error = await ref
+        .read(buildingDetailViewModelProvider(widget.buildingId).notifier)
+        .assignPack(assignment);
+    if (!mounted) {
+      return;
+    }
+    if (error == null) {
+      popWithSnackBar(context, AppLocalizations.of(context)!.noticeSaved);
+      return;
+    }
+    setState(() {
+      _saving = false;
+      _errorKey = error;
+    });
   }
 }
 

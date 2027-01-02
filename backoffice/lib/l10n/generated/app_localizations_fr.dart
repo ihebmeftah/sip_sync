@@ -810,4 +810,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loadingMore => 'Chargement…';
+
+  @override
+  String get errorCannotReachServer =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get errorSessionExpired =>
+      'Votre session est terminée. Reconnectez-vous.';
+
+  @override
+  String get errorServer =>
+      'Le serveur a rencontré un problème. Réessayez dans un instant.';
+
+  @override
+  String get pageNotFound => 'Cette page n\'existe pas.';
+
+  @override
+  String get goHome => 'Aller à l\'accueil';
+
+  @override
+  String get validationEmailTaken =>
+      'Cet e-mail est déjà utilisé par un autre utilisateur du back-office.';
+
+  @override
+  String get validationPackName => 'Utilisez 80 caractères au maximum.';
+
+  @override
+  String get validationPackMoneyMax => 'Saisissez 1 000 000 TND au maximum.';
+
+  @override
+  String get validationPackLimitMax =>
+      'Saisissez 100 000 au maximum, ou laissez vide pour ne pas limiter.';
+
+  @override
+  String get buildingTypeCafe => 'Café';
+
+  @override
+  String get buildingTypeRestaurant => 'Restaurant';
+
+  @override
+  String get buildingTypeLounge => 'Lounge';
+
+  @override
+  String get buildingTypeBar => 'Bar';
 }

@@ -10,9 +10,11 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../core/widgets/list_page_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../console/views/console_shell.dart';
+import '../building_type_label.dart';
 import '../view_models/buildings_view_model.dart';
 
 /// Platform building list. A card opens the venue detail screen.
@@ -25,7 +27,7 @@ class BuildingsView extends ConsumerStatefulWidget {
 
 class _BuildingsViewState extends ConsumerState<BuildingsView> {
   late final TextEditingController _search;
-  late final Future<List<PackView>> _packs;
+  late Future<List<PackView>> _packs;
   String _packValue = '';
 
   @override
@@ -61,7 +63,6 @@ class _BuildingsViewState extends ConsumerState<BuildingsView> {
             error: (error, _) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LoadFailureNotice(error: error),
                 AppErrorBanner(
                   message: lookupError(l10n, mapError(error).l10nKey),
                 ),
@@ -90,12 +91,14 @@ class _BuildingsViewState extends ConsumerState<BuildingsView> {
                     total: page.total,
                     limit: page.limit,
                     offset: page.offset,
-                    onPrevious: () => ref
-                        .read(buildingsViewModelProvider.notifier)
-                        .previousPage(),
-                    onNext: () => ref
-                        .read(buildingsViewModelProvider.notifier)
-                        .nextPage(),
+                    onPrevious: () => _turnPage(
+                      ref
+                          .read(buildingsViewModelProvider.notifier)
+                          .previousPage(),
+                    ),
+                    onNext: () => _turnPage(
+                      ref.read(buildingsViewModelProvider.notifier).nextPage(),
+                    ),
                   ),
                 ],
               );
@@ -104,6 +107,13 @@ class _BuildingsViewState extends ConsumerState<BuildingsView> {
         ],
       ),
     );
+  }
+
+  Future<void> _turnPage(Future<String?> load) async {
+    final error = await load;
+    if (error != null && mounted) {
+      showErrorKey(context, error);
+    }
   }
 
   Widget _filters(
@@ -142,18 +152,19 @@ class _BuildingsViewState extends ConsumerState<BuildingsView> {
           FutureBuilder<List<PackView>>(
             future: _packs,
             builder: (context, snapshot) {
+              // Checked first: a retry still carries the old error meanwhile.
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const AppScreenLoader(compact: true);
+              }
               if (snapshot.hasError) {
-                return Text(
-                  lookupError(l10n, mapError(snapshot.error!).l10nKey),
-                  style: theme.textTheme.small.copyWith(
-                    color: theme.colorScheme.destructive,
-                  ),
+                return AppRefreshErrorBanner(
+                  error: snapshot.error!,
+                  onRetry: () => setState(() {
+                    _packs = ref.read(packRepositoryProvider).listAll();
+                  }),
                 );
               }
-              final packs = snapshot.data;
-              if (packs == null) {
-                return const AppScreenLoader();
-              }
+              final packs = snapshot.data ?? const <PackView>[];
               final ordered = [...packs]
                 ..sort((a, b) => a.name.compareTo(b.name));
               return ShadSelect<String>(
@@ -221,17 +232,29 @@ class _BuildingCard extends StatelessWidget {
           width: double.infinity,
           rowMainAxisSize: MainAxisSize.max,
           columnCrossAxisAlignment: CrossAxisAlignment.stretch,
-          title: Row(
+          // Badges drop under the name when a long pack name needs the width.
+          title: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
-              Expanded(child: Text(building.name)),
-              const SizedBox(width: AppSpacing.sm),
-              ShadBadge.outline(child: Text(building.packName)),
-              const SizedBox(width: AppSpacing.sm),
-              ShadBadge.outline(child: Text(building.type)),
+              Text(building.name),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  ShadBadge.outline(child: Text(building.packName)),
+                  ShadBadge.outline(
+                    child: Text(buildingTypeLabel(l10n, building.type)),
+                  ),
+                ],
+              ),
             ],
           ),
           description: Text(
-            '$owner · ${building.ownerEmail} · ${building.ownerPhoneNumber}',
+            '${isolateText(owner)} · ${isolateText(building.ownerEmail)} · '
+            '${isolateNumber(building.ownerPhoneNumber)}',
           ),
           child: Padding(
             padding: const EdgeInsets.only(top: AppSpacing.lg),

@@ -1,6 +1,7 @@
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../features/buildings/pack_term_preview.dart';
+import '../../features/packs/pack_money.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// Client checks that match backoffice account and pack rules on the server.
@@ -89,9 +90,36 @@ abstract final class FormValidators {
 
   static String? packName(AppLocalizations l10n, String? value) {
     final text = (value ?? '').trim();
-    if (text.isEmpty || text.length > 80) {
+    if (text.isEmpty) {
       return l10n.validationRequired;
     }
-    return null;
+    return text.length > 80 ? l10n.validationPackName : null;
+  }
+
+  /// A price in dinars. Empty passes only when [optional].
+  static String? packMoney(
+    AppLocalizations l10n,
+    String value, {
+    bool optional = false,
+  }) {
+    if (optional && value.trim().isEmpty) {
+      return null;
+    }
+    final millimes = tryParseMillimes(value);
+    if (millimes == null) {
+      return l10n.validationPackMoney;
+    }
+    return millimes > packMoneyMax ? l10n.validationPackMoneyMax : null;
+  }
+
+  /// A cap on rows. Empty means no cap.
+  static String? packLimit(AppLocalizations l10n, String value) {
+    final limit = tryParseLimit(value);
+    if (limit.invalid) {
+      return l10n.validationPackLimit;
+    }
+    return (limit.value ?? 0) > packLimitMax
+        ? l10n.validationPackLimitMax
+        : null;
   }
 }

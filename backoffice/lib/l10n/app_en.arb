@@ -284,5 +284,18 @@
       "total": {"type": "int"}
     }
   },
-  "loadingMore": "Loading more…"
+  "loadingMore": "Loading more…",
+  "errorCannotReachServer": "Can't reach the server. Check your connection and try again.",
+  "errorSessionExpired": "Your session has ended. Sign in again.",
+  "errorServer": "The server had a problem. Try again in a moment.",
+  "pageNotFound": "This page doesn't exist.",
+  "goHome": "Go to home",
+  "validationEmailTaken": "That email is already used by another backoffice user.",
+  "validationPackName": "Use at most 80 characters.",
+  "validationPackMoneyMax": "Enter at most 1,000,000 TND.",
+  "validationPackLimitMax": "Enter at most 100,000, or leave empty for no limit.",
+  "buildingTypeCafe": "Café",
+  "buildingTypeRestaurant": "Restaurant",
+  "buildingTypeLounge": "Lounge",
+  "buildingTypeBar": "Bar"
 }

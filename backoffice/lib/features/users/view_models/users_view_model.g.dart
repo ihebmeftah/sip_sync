@@ -36,7 +36,7 @@ final class UsersViewModelProvider
   UsersViewModel create() => UsersViewModel();
 }
 
-String _$usersViewModelHash() => r'da878d07a3fcb3a501715011a5febf366c13c3b7';
+String _$usersViewModelHash() => r'4471668a1fa390c296d6026bca36796841b683a5';
 
 /// Backoffice user list plus create, update, enable, and delete.
 

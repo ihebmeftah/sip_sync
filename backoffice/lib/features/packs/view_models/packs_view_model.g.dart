@@ -36,7 +36,7 @@ final class PacksViewModelProvider
   PacksViewModel create() => PacksViewModel();
 }
 
-String _$packsViewModelHash() => r'61f992442a4379f10ccea59ffc7f524dee665148';
+String _$packsViewModelHash() => r'6ab1dfea4ec53d87fece935241b52188a4614f76';
 
 /// Pack catalog plus create, update, and delete.
 

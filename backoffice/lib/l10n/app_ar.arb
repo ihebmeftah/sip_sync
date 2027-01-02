@@ -261,5 +261,18 @@
   "previousPage": "السابق",
   "nextPage": "التالي",
   "pageOf": "{current} / {total}",
-  "loadingMore": "جارٍ تحميل المزيد…"
+  "loadingMore": "جارٍ تحميل المزيد…",
+  "errorCannotReachServer": "تعذّر الوصول إلى الخادم. تحقّق من الاتصال وأعد المحاولة.",
+  "errorSessionExpired": "انتهت جلستك. سجّل الدخول من جديد.",
+  "errorServer": "حدثت مشكلة في الخادم. أعد المحاولة بعد قليل.",
+  "pageNotFound": "هذه الصفحة غير موجودة.",
+  "goHome": "الذهاب إلى الصفحة الرئيسية",
+  "validationEmailTaken": "هذا البريد الإلكتروني مستخدم من قبل مستخدم آخر في لوحة الإدارة.",
+  "validationPackName": "استخدم 80 حرفًا كحد أقصى.",
+  "validationPackMoneyMax": "أدخل 1,000,000 دينار كحد أقصى.",
+  "validationPackLimitMax": "أدخل 100,000 كحد أقصى، أو اتركه فارغًا بدون حد.",
+  "buildingTypeCafe": "مقهى",
+  "buildingTypeRestaurant": "مطعم",
+  "buildingTypeLounge": "لاونج",
+  "buildingTypeBar": "بار"
 }

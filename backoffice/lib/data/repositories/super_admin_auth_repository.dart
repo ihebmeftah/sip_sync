@@ -9,6 +9,9 @@ class SuperAdminAuthRepository {
   final Client _client;
   final AppSessionStore _store;
 
+  /// Signing out must work offline, so the server gets only a short chance.
+  static const _signOutWait = Duration(seconds: 3);
+
   Future<AuthTokenResult> login({
     required String email,
     required String password,
@@ -75,7 +78,7 @@ class SuperAdminAuthRepository {
 
   Future<void> signOut() async {
     try {
-      await _client.superAdminAuth.logout();
+      await _client.superAdminAuth.logout().timeout(_signOutWait);
     } catch (_) {}
     await _store.clear();
   }

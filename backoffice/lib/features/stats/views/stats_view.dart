@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
-import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -29,7 +28,6 @@ class StatsView extends ConsumerWidget {
         error: (error, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LoadFailureNotice(error: error),
             AppErrorBanner(message: lookupError(l10n, mapError(error).l10nKey)),
             ShadButton.outline(
               onPressed: () =>
@@ -96,8 +94,8 @@ class _MetricGrid extends StatelessWidget {
         final columns = constraints.maxWidth >= 900
             ? 4
             : constraints.maxWidth >= 560
-            ? 2
-            : 1;
+            ? 3
+            : 2;
         const gap = AppSpacing.md;
         final tileWidth =
             (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -127,7 +125,12 @@ class _MetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return ShadCard(
-      title: Text(value, style: theme.textTheme.h3),
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      title: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(value, maxLines: 1, style: theme.textTheme.h3),
+      ),
       description: Text(label),
     );
   }

@@ -1524,6 +1524,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading more…'**
   String get loadingMore;
+
+  /// No description provided for @errorCannotReachServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Check your connection and try again.'**
+  String get errorCannotReachServer;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Try again in a moment.'**
+  String get errorServer;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This page doesn\'t exist.'**
+  String get pageNotFound;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get goHome;
+
+  /// No description provided for @validationEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That email is already used by another backoffice user.'**
+  String get validationEmailTaken;
+
+  /// No description provided for @validationPackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 80 characters.'**
+  String get validationPackName;
+
+  /// No description provided for @validationPackMoneyMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at most 1,000,000 TND.'**
+  String get validationPackMoneyMax;
+
+  /// No description provided for @validationPackLimitMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at most 100,000, or leave empty for no limit.'**
+  String get validationPackLimitMax;
+
+  /// No description provided for @buildingTypeCafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Café'**
+  String get buildingTypeCafe;
+
+  /// No description provided for @buildingTypeRestaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant'**
+  String get buildingTypeRestaurant;
+
+  /// No description provided for @buildingTypeLounge.
+  ///
+  /// In en, this message translates to:
+  /// **'Lounge'**
+  String get buildingTypeLounge;
+
+  /// No description provided for @buildingTypeBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get buildingTypeBar;
 }
 
 class _AppLocalizationsDelegate

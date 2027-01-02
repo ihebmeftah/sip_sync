@@ -24,6 +24,7 @@ class SipSyncApp extends ConsumerWidget {
       appBuilder: (context) {
         return MaterialApp.router(
           title: 'S&S office',
+          debugShowCheckedModeBanner: false,
           theme: AppTheme.material(Theme.of(context)),
           themeMode: ThemeMode.light,
           routerConfig: router,

@@ -31,15 +31,17 @@ class ListPageBar extends StatelessWidget {
     final current = offset ~/ limit + 1;
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg),
-      child: Row(
+      // Wraps so long labels fit a phone.
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           ShadButton.outline(
             onPressed: offset > 0 ? onPrevious : null,
             child: Text(l10n.previousPage),
           ),
-          const SizedBox(width: AppSpacing.md),
           Text(l10n.pageOf(current, pages)),
-          const SizedBox(width: AppSpacing.md),
           ShadButton.outline(
             onPressed: offset + limit < total ? onNext : null,
             child: Text(l10n.nextPage),

@@ -7,7 +7,24 @@ import 'app_tokens.dart';
 abstract final class AppTheme {
   static ShadThemeData shadLight() => ShadThemeData(
     brightness: Brightness.light,
-    colorScheme: const ShadZincColorScheme.light(background: AppColors.canvas),
+    inputTheme: ShadInputTheme(
+      decoration: ShadDecoration(
+        border: ShadBorder.all(
+          color: AppColors.field,
+          width: 1,
+          radius: const BorderRadius.all(Radius.circular(6)),
+        ),
+        color: AppColors.card,
+      ),
+    ),
+    colorScheme: const ShadZincColorScheme.light(
+      background: AppColors.canvas,
+      mutedForeground: AppColors.muted,
+      destructive: AppColors.destructive,
+      // The default equals the canvas, which hides the selected tab.
+      muted: AppColors.line,
+      input: AppColors.field,
+    ),
   );
 
   static ShadThemeData shadDark() => ShadThemeData(

@@ -37,7 +37,7 @@ final class BuildingsViewModelProvider
 }
 
 String _$buildingsViewModelHash() =>
-    r'10cb8c1b4b0e607cf8072257232fe4f18c064b1d';
+    r'0a38ccc9595793f37811e62887a1f3ac5072021e';
 
 /// Platform building list for the backoffice console.
 

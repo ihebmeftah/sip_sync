@@ -112,7 +112,8 @@ class _Atmosphere extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     return SafeArea(
-      child: Padding(
+      // Scrolls so a short window does not cut the text off.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

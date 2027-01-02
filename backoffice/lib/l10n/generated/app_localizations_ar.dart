@@ -786,4 +786,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadingMore => 'جارٍ تحميل المزيد…';
+
+  @override
+  String get errorCannotReachServer =>
+      'تعذّر الوصول إلى الخادم. تحقّق من الاتصال وأعد المحاولة.';
+
+  @override
+  String get errorSessionExpired => 'انتهت جلستك. سجّل الدخول من جديد.';
+
+  @override
+  String get errorServer => 'حدثت مشكلة في الخادم. أعد المحاولة بعد قليل.';
+
+  @override
+  String get pageNotFound => 'هذه الصفحة غير موجودة.';
+
+  @override
+  String get goHome => 'الذهاب إلى الصفحة الرئيسية';
+
+  @override
+  String get validationEmailTaken =>
+      'هذا البريد الإلكتروني مستخدم من قبل مستخدم آخر في لوحة الإدارة.';
+
+  @override
+  String get validationPackName => 'استخدم 80 حرفًا كحد أقصى.';
+
+  @override
+  String get validationPackMoneyMax => 'أدخل 1,000,000 دينار كحد أقصى.';
+
+  @override
+  String get validationPackLimitMax =>
+      'أدخل 100,000 كحد أقصى، أو اتركه فارغًا بدون حد.';
+
+  @override
+  String get buildingTypeCafe => 'مقهى';
+
+  @override
+  String get buildingTypeRestaurant => 'مطعم';
+
+  @override
+  String get buildingTypeLounge => 'لاونج';
+
+  @override
+  String get buildingTypeBar => 'بار';
 }

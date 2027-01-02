@@ -5,7 +5,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
-import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
@@ -45,7 +44,6 @@ class _CountriesViewState extends ConsumerState<CountriesView> {
         error: (error, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LoadFailureNotice(error: error),
             AppErrorBanner(message: lookupError(l10n, mapError(error).l10nKey)),
             ShadButton.outline(
               onPressed: () =>
@@ -75,6 +73,8 @@ class _CountriesViewState extends ConsumerState<CountriesView> {
                 onSelect: _select,
               );
               final list = _CountryList(
+                // Under the map the page itself scrolls.
+                scrolls: wide,
                 rows: rows,
                 selected: _selected,
                 onSelect: _select,
@@ -137,11 +137,13 @@ class _CountriesViewState extends ConsumerState<CountriesView> {
 
 class _CountryList extends StatelessWidget {
   const _CountryList({
+    required this.scrolls,
     required this.rows,
     required this.selected,
     required this.onSelect,
   });
 
+  final bool scrolls;
   final List<CountryBuildingStat> rows;
   final String? selected;
   final ValueChanged<CountryBuildingStat> onSelect;
@@ -150,6 +152,8 @@ class _CountryList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return ListView.separated(
+      shrinkWrap: !scrolls,
+      physics: scrolls ? null : const NeverScrollableScrollPhysics(),
       itemCount: rows.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {

@@ -50,6 +50,26 @@ class _PackFormDialogState extends ConsumerState<PackFormDialog> {
   String? _errorKey;
   final _fieldErrors = <String, String>{};
   bool _saving = false;
+  final _topKey = GlobalKey();
+
+  /// In screen order, so the first rejected field is the one shown.
+  final _fieldKeys = {
+    for (final field in const [
+      'code',
+      'name',
+      'monthly',
+      'annual',
+      'fee',
+      'sort',
+      'employees',
+      'tables',
+      'categories',
+      'articles',
+      'ingredients',
+      'reservations',
+    ])
+      field: GlobalKey(),
+  };
 
   bool get _editing => widget.pack != null;
 
@@ -118,219 +138,248 @@ class _PackFormDialogState extends ConsumerState<PackFormDialog> {
     final l10n = AppLocalizations.of(context)!;
     final theme = ShadTheme.of(context);
 
-    return ShadDialog(
-      title: Text(_editing ? l10n.editPack : l10n.createPack),
-      constraints: const BoxConstraints(maxWidth: 640),
-      scrollable: true,
-      actions: [
-        ShadButton.outline(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
-        ),
-        ShadButton(onPressed: _saving ? null : _submit, child: Text(l10n.save)),
-      ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (_errorKey != null)
-            AppErrorBanner(message: lookupError(l10n, _errorKey!)),
-          if (_editing)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-              child: Text(widget.pack!.code, style: theme.textTheme.muted),
-            )
-          else
-            AppTextField(
-              controller: _code,
-              label: l10n.packCode,
-              prefixIcon: LucideIcons.hash,
-              textInputAction: TextInputAction.next,
-              error: _fieldErrors['code'],
-              onChanged: (_) => _clearField('code'),
-            ),
-          AppTextField(
-            controller: _name,
-            label: l10n.packName,
-            prefixIcon: LucideIcons.package,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['name'],
-            onChanged: (_) => _clearField('name'),
+    return PopScope(
+      canPop: !_saving,
+      child: ShadDialog(
+        // The close icon pops at once, and leaving mid-save hides the result.
+        closeIcon: _saving ? const SizedBox.shrink() : null,
+        title: Text(_editing ? l10n.editPack : l10n.createPack),
+        constraints: const BoxConstraints(maxWidth: 640),
+        scrollable: true,
+        actions: [
+          ShadButton.outline(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
           ),
-          AppTextField(
-            controller: _monthly,
-            label: l10n.packMonthly,
-            prefixIcon: LucideIcons.coins,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['monthly'],
-            onChanged: (_) => _clearField('monthly'),
-          ),
-          AppTextField(
-            controller: _annual,
-            label: l10n.packAnnual,
-            prefixIcon: LucideIcons.calendar,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['annual'],
-            onChanged: (_) => _clearField('annual'),
-          ),
-          Text(l10n.packAnnualHint, style: theme.textTheme.muted),
-          const SizedBox(height: AppSpacing.lg),
-          AppTextField(
-            controller: _fee,
-            label: l10n.packFee,
-            prefixIcon: LucideIcons.percent,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['fee'],
-            onChanged: (_) => _clearField('fee'),
-          ),
-          Text(l10n.packFeeHint, style: theme.textTheme.muted),
-          const SizedBox(height: AppSpacing.lg),
-          AppTextField(
-            controller: _sort,
-            label: l10n.packSortOrder,
-            prefixIcon: LucideIcons.arrowDownWideNarrow,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['sort'],
-            onChanged: (_) => _clearField('sort'),
-          ),
-          _Flag(
-            label: l10n.packPublic,
-            hint: _public ? l10n.packPublicHint : l10n.packPrivateHint,
-            value: _public,
-            onChanged: (value) => setState(() => _public = value),
-          ),
-          _Flag(
-            label: l10n.packEnabled,
-            hint: l10n.packEnabledHint,
-            value: _enabled,
-            onChanged: (value) => setState(() => _enabled = value),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(l10n.packLimits, style: theme.textTheme.small),
-          const SizedBox(height: AppSpacing.xs),
-          Text(l10n.packUnlimitedHint, style: theme.textTheme.muted),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            controller: _employees,
-            label: l10n.capMaxEmployees,
-            hint: l10n.capMaxEmployeesHint,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['employees'],
-            onChanged: (_) => _clearField('employees'),
-          ),
-          AppTextField(
-            controller: _tables,
-            label: l10n.capMaxTables,
-            hint: l10n.capMaxTablesHint,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['tables'],
-            onChanged: (_) => _clearField('tables'),
-          ),
-          AppTextField(
-            controller: _categories,
-            label: l10n.capMaxCategories,
-            hint: l10n.capMaxCategoriesHint,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['categories'],
-            onChanged: (_) => _clearField('categories'),
-          ),
-          AppTextField(
-            controller: _articles,
-            label: l10n.capMaxArticles,
-            hint: l10n.capMaxArticlesHint,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['articles'],
-            onChanged: (_) => _clearField('articles'),
-          ),
-          AppTextField(
-            controller: _ingredients,
-            label: l10n.capMaxIngredients,
-            hint: l10n.capMaxIngredientsHint,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['ingredients'],
-            onChanged: (_) => _clearField('ingredients'),
-          ),
-          AppTextField(
-            controller: _reservationsPerDay,
-            label: l10n.capMaxReservations,
-            hint: l10n.capMaxReservationsHint,
-            keyboardType: TextInputType.number,
-            textInputAction: TextInputAction.next,
-            error: _fieldErrors['reservations'],
-            onChanged: (_) => _clearField('reservations'),
-          ),
-          Text(l10n.packCapabilities, style: theme.textTheme.small),
-          const SizedBox(height: AppSpacing.sm),
-          _Flag(
-            label: l10n.capCustomerDiscovery,
-            hint: l10n.capCustomerDiscoveryHint,
-            value: _discovery,
-            onChanged: (value) => setState(() => _discovery = value),
-          ),
-          _Flag(
-            label: l10n.capTableQr,
-            hint: l10n.capTableQrHint,
-            value: _qr,
-            onChanged: (value) => setState(() => _qr = value),
-          ),
-          _Flag(
-            label: l10n.capCustomerOrdering,
-            hint: l10n.capCustomerOrderingHint,
-            value: _ordering,
-            onChanged: (value) => setState(() => _ordering = value),
-          ),
-          _Flag(
-            label: l10n.capInventory,
-            hint: l10n.capInventoryHint,
-            value: _inventory,
-            onChanged: (value) => setState(() => _inventory = value),
-          ),
-          _Flag(
-            label: l10n.capAllowAppending,
-            hint: l10n.capAllowAppendingHint,
-            value: _append,
-            onChanged: (value) => setState(() => _append = value),
-          ),
-          _Flag(
-            label: l10n.capTableMultiOrder,
-            hint: l10n.capTableMultiOrderHint,
-            value: _multiOrder,
-            onChanged: (value) => setState(() => _multiOrder = value),
-          ),
-          _Flag(
-            label: l10n.capStrictMode,
-            hint: l10n.capStrictModeHint,
-            value: _strict,
-            onChanged: (value) => setState(() => _strict = value),
-          ),
-          _Flag(
-            label: l10n.capCustomAccess,
-            hint: l10n.capCustomAccessHint,
-            value: _customAccess,
-            onChanged: (value) => setState(() => _customAccess = value),
-          ),
-          _Flag(
-            label: l10n.capReservations,
-            hint: l10n.capReservationsHint,
-            value: _reservations,
-            onChanged: (value) => setState(() => _reservations = value),
-          ),
-          _Flag(
-            label: l10n.capCashRegister,
-            hint: l10n.capCashRegisterHint,
-            value: _cashRegister,
-            onChanged: (value) => setState(() => _cashRegister = value),
+          ShadButton(
+            onPressed: _saving ? null : _submit,
+            child: AppBusyLabel(label: l10n.save, busy: _saving),
           ),
         ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_errorKey != null)
+              AppErrorBanner(
+                key: _topKey,
+                message: lookupError(l10n, _errorKey!),
+              ),
+            if (_editing)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+                child: Text(widget.pack!.code, style: theme.textTheme.muted),
+              )
+            else
+              AppTextField(
+                key: _fieldKeys['code'],
+                controller: _code,
+                label: l10n.packCode,
+                prefixIcon: LucideIcons.hash,
+                textInputAction: TextInputAction.next,
+                error: _fieldErrors['code'],
+                onChanged: (_) => _clearField('code'),
+              ),
+            AppTextField(
+              key: _fieldKeys['name'],
+              controller: _name,
+              label: l10n.packName,
+              prefixIcon: LucideIcons.package,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['name'],
+              onChanged: (_) => _clearField('name'),
+            ),
+            AppTextField(
+              key: _fieldKeys['monthly'],
+              controller: _monthly,
+              label: l10n.packMonthly,
+              prefixIcon: LucideIcons.coins,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['monthly'],
+              onChanged: (_) => _clearField('monthly'),
+            ),
+            AppTextField(
+              key: _fieldKeys['annual'],
+              controller: _annual,
+              label: l10n.packAnnual,
+              prefixIcon: LucideIcons.calendar,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['annual'],
+              onChanged: (_) => _clearField('annual'),
+            ),
+            Text(l10n.packAnnualHint, style: theme.textTheme.muted),
+            const SizedBox(height: AppSpacing.lg),
+            AppTextField(
+              key: _fieldKeys['fee'],
+              controller: _fee,
+              label: l10n.packFee,
+              prefixIcon: LucideIcons.percent,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['fee'],
+              onChanged: (_) => _clearField('fee'),
+            ),
+            Text(l10n.packFeeHint, style: theme.textTheme.muted),
+            const SizedBox(height: AppSpacing.lg),
+            AppTextField(
+              key: _fieldKeys['sort'],
+              controller: _sort,
+              label: l10n.packSortOrder,
+              prefixIcon: LucideIcons.arrowDownWideNarrow,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['sort'],
+              onChanged: (_) => _clearField('sort'),
+            ),
+            _Flag(
+              label: l10n.packPublic,
+              hint: _public ? l10n.packPublicHint : l10n.packPrivateHint,
+              value: _public,
+              onChanged: (value) => setState(() => _public = value),
+            ),
+            _Flag(
+              label: l10n.packEnabled,
+              hint: l10n.packEnabledHint,
+              value: _enabled,
+              onChanged: (value) => setState(() => _enabled = value),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(l10n.packLimits, style: theme.textTheme.small),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l10n.packUnlimitedHint, style: theme.textTheme.muted),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              key: _fieldKeys['employees'],
+              controller: _employees,
+              label: l10n.capMaxEmployees,
+              hint: l10n.capMaxEmployeesHint,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['employees'],
+              onChanged: (_) => _clearField('employees'),
+            ),
+            AppTextField(
+              key: _fieldKeys['tables'],
+              controller: _tables,
+              label: l10n.capMaxTables,
+              hint: l10n.capMaxTablesHint,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['tables'],
+              onChanged: (_) => _clearField('tables'),
+            ),
+            AppTextField(
+              key: _fieldKeys['categories'],
+              controller: _categories,
+              label: l10n.capMaxCategories,
+              hint: l10n.capMaxCategoriesHint,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['categories'],
+              onChanged: (_) => _clearField('categories'),
+            ),
+            AppTextField(
+              key: _fieldKeys['articles'],
+              controller: _articles,
+              label: l10n.capMaxArticles,
+              hint: l10n.capMaxArticlesHint,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['articles'],
+              onChanged: (_) => _clearField('articles'),
+            ),
+            AppTextField(
+              key: _fieldKeys['ingredients'],
+              controller: _ingredients,
+              label: l10n.capMaxIngredients,
+              hint: l10n.capMaxIngredientsHint,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['ingredients'],
+              onChanged: (_) => _clearField('ingredients'),
+            ),
+            AppTextField(
+              key: _fieldKeys['reservations'],
+              controller: _reservationsPerDay,
+              label: l10n.capMaxReservations,
+              hint: l10n.capMaxReservationsHint,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.next,
+              error: _fieldErrors['reservations'],
+              onChanged: (_) => _clearField('reservations'),
+            ),
+            Text(l10n.packCapabilities, style: theme.textTheme.small),
+            const SizedBox(height: AppSpacing.sm),
+            _Flag(
+              label: l10n.capCustomerDiscovery,
+              hint: l10n.capCustomerDiscoveryHint,
+              value: _discovery,
+              onChanged: (value) => setState(() => _discovery = value),
+            ),
+            _Flag(
+              label: l10n.capTableQr,
+              hint: l10n.capTableQrHint,
+              value: _qr,
+              onChanged: (value) => setState(() => _qr = value),
+            ),
+            _Flag(
+              label: l10n.capCustomerOrdering,
+              hint: l10n.capCustomerOrderingHint,
+              value: _ordering,
+              onChanged: (value) => setState(() => _ordering = value),
+            ),
+            _Flag(
+              label: l10n.capInventory,
+              hint: l10n.capInventoryHint,
+              value: _inventory,
+              onChanged: (value) => setState(() => _inventory = value),
+            ),
+            _Flag(
+              label: l10n.capAllowAppending,
+              hint: l10n.capAllowAppendingHint,
+              value: _append,
+              onChanged: (value) => setState(() => _append = value),
+            ),
+            _Flag(
+              label: l10n.capTableMultiOrder,
+              hint: l10n.capTableMultiOrderHint,
+              value: _multiOrder,
+              onChanged: (value) => setState(() => _multiOrder = value),
+            ),
+            _Flag(
+              label: l10n.capStrictMode,
+              hint: l10n.capStrictModeHint,
+              value: _strict,
+              onChanged: (value) => setState(() => _strict = value),
+            ),
+            _Flag(
+              label: l10n.capCustomAccess,
+              hint: l10n.capCustomAccessHint,
+              value: _customAccess,
+              onChanged: (value) => setState(() => _customAccess = value),
+            ),
+            _Flag(
+              label: l10n.capReservations,
+              hint: l10n.capReservationsHint,
+              value: _reservations,
+              onChanged: (value) => setState(() => _reservations = value),
+            ),
+            _Flag(
+              label: l10n.capCashRegister,
+              hint: l10n.capCashRegisterHint,
+              value: _cashRegister,
+              onChanged: (value) => setState(() => _cashRegister = value),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -342,6 +391,9 @@ class _PackFormDialogState extends ConsumerState<PackFormDialog> {
   }
 
   Future<void> _submit() async {
+    if (_saving) {
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     final name = _name.text.trim();
     final code = _code.text.trim().toLowerCase();
@@ -367,42 +419,35 @@ class _PackFormDialogState extends ConsumerState<PackFormDialog> {
     if (nameError != null) {
       errors['name'] = nameError;
     }
-    if (monthly == null) {
-      errors['monthly'] = l10n.validationPackMoney;
+    void check(String field, String? error) {
+      if (error != null) {
+        errors[field] = error;
+      }
     }
-    if (annualText.isNotEmpty && annual == null) {
-      errors['annual'] = l10n.validationPackMoney;
-    }
-    if (fee == null) {
-      errors['fee'] = l10n.validationPackFee;
-    }
-    if (sort == null) {
-      errors['sort'] = l10n.validationPackSort;
-    }
-    if (employees.invalid) {
-      errors['employees'] = l10n.validationPackLimit;
-    }
-    if (tables.invalid) {
-      errors['tables'] = l10n.validationPackLimit;
-    }
-    if (categories.invalid) {
-      errors['categories'] = l10n.validationPackLimit;
-    }
-    if (articles.invalid) {
-      errors['articles'] = l10n.validationPackLimit;
-    }
-    if (ingredients.invalid) {
-      errors['ingredients'] = l10n.validationPackLimit;
-    }
-    if (reservationsPerDay.invalid) {
-      errors['reservations'] = l10n.validationPackLimit;
-    }
+
+    check('monthly', FormValidators.packMoney(l10n, _monthly.text));
+    check(
+      'annual',
+      FormValidators.packMoney(l10n, _annual.text, optional: true),
+    );
+    check('fee', fee == null ? l10n.validationPackFee : null);
+    check('sort', sort == null ? l10n.validationPackSort : null);
+    check('employees', FormValidators.packLimit(l10n, _employees.text));
+    check('tables', FormValidators.packLimit(l10n, _tables.text));
+    check('categories', FormValidators.packLimit(l10n, _categories.text));
+    check('articles', FormValidators.packLimit(l10n, _articles.text));
+    check('ingredients', FormValidators.packLimit(l10n, _ingredients.text));
+    check(
+      'reservations',
+      FormValidators.packLimit(l10n, _reservationsPerDay.text),
+    );
     if (errors.isNotEmpty) {
       setState(() {
         _fieldErrors
           ..clear()
           ..addAll(errors);
       });
+      _revealError();
       return;
     }
     final monthlyMillimes = monthly!;
@@ -480,9 +525,24 @@ class _PackFormDialogState extends ConsumerState<PackFormDialog> {
     }
     setState(() {
       _saving = false;
-      _errorKey = errorKey;
+      if (errorKey == 'errorPackCodeTaken' && !_editing) {
+        _fieldErrors['code'] = l10n.errorPackCodeTaken;
+      } else {
+        _errorKey = errorKey;
+      }
     });
-    showErrorKey(context, errorKey);
+    _revealError();
+  }
+
+  /// Brings the first rejected field, or the banner, on screen.
+  void _revealError() {
+    for (final field in _fieldKeys.entries) {
+      if (_fieldErrors.containsKey(field.key)) {
+        revealFormField(field.value);
+        return;
+      }
+    }
+    revealFormField(_topKey);
   }
 }
 

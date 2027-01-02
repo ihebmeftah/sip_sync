@@ -37,7 +37,7 @@ final class CustomersViewModelProvider
 }
 
 String _$customersViewModelHash() =>
-    r'a67facb4f038ca244d076e7681a9e01abcf892bf';
+    r'f86175cece764c1b8c90e10f54f70541c34c2758';
 
 /// Platform owner and customer lists for the backoffice console.
 

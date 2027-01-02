@@ -5,6 +5,12 @@ import '../../../core/di/app_providers.dart';
 import '../../../core/di/app_session_store.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../data/repositories/super_admin_auth_repository.dart';
+import '../../buildings/view_models/buildings_view_model.dart';
+import '../../countries/view_models/country_stats_view_model.dart';
+import '../../customers/view_models/customers_view_model.dart';
+import '../../packs/view_models/packs_view_model.dart';
+import '../../stats/view_models/stats_view_model.dart';
+import '../../users/view_models/users_view_model.dart';
 
 part 'auth_view_model.g.dart';
 
@@ -57,6 +63,12 @@ class AuthViewModel extends _$AuthViewModel {
       await _store.setSuperAdmin(session);
       state = state.copyWith(session: session, isLoading: false);
     } catch (error) {
+      if (!endsSavedSession(error)) {
+        // Offline or a server fault: keep the saved session. Each screen shows
+        // its own error with a retry.
+        state = state.copyWith(isLoading: false);
+        return;
+      }
       await _store.clear();
       state = state.copyWith(
         isLoading: false,
@@ -68,6 +80,7 @@ class AuthViewModel extends _$AuthViewModel {
 
   Future<bool> login(String email, String password) async {
     state = state.copyWith(isLoading: true, clearError: true);
+    _forgetLoadedData();
     try {
       final result = await _repository.login(email: email, password: password);
       state = state.copyWith(session: result.superAdmin, isLoading: false);
@@ -86,9 +99,23 @@ class AuthViewModel extends _$AuthViewModel {
     state = const AuthState();
   }
 
+  /// The console screens stay in memory across a sign-out. Without this the
+  /// next sign-in opens on the previous admin's rows, or on "session ended".
+  void _forgetLoadedData() {
+    ref
+      ..invalidate(statsViewModelProvider, asReload: true)
+      ..invalidate(usersViewModelProvider, asReload: true)
+      ..invalidate(customersViewModelProvider, asReload: true)
+      ..invalidate(buildingsViewModelProvider, asReload: true)
+      ..invalidate(countryStatsViewModelProvider, asReload: true)
+      ..invalidate(packsViewModelProvider, asReload: true);
+  }
+
   void _onStoreChanged() {
     if (!_store.isSignedIn) {
-      state = const AuthState();
+      state = AuthState(
+        errorKey: _store.isExpired ? 'errorSessionExpired' : null,
+      );
     } else if (_store.superAdmin != null) {
       state = state.copyWith(session: _store.superAdmin);
     }
