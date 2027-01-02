@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -14,9 +16,10 @@ class BuildingsViewModel extends _$BuildingsViewModel {
   @override
   Future<BuildingPage> build() async {
     _offset = 0;
-    final actorId = ref.watch(signedInActorIdProvider);
-    if (actorId == null) {
-      ref.read(buildingSessionProvider).replace(const []);
+    ref.watch(signedInActorIdProvider);
+    // The token decides, not the profile: an owner whose profile has not loaded
+    // yet must not be told to add a first venue.
+    if (!ref.read(sessionStoreProvider).isSignedIn) {
       return BuildingPage(
         items: const [],
         total: 0,
@@ -36,10 +39,19 @@ class BuildingsViewModel extends _$BuildingsViewModel {
 
   Future<void> nextPage() => _show(_offset + listPageSize);
 
+  /// A page that fails to load brings back the one on screen, then throws.
   Future<void> _show(int offset) async {
+    final shown = state;
+    final shownOffset = _offset;
     _offset = offset < 0 ? 0 : offset;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    try {
+      state = AsyncData(await _load());
+    } catch (_) {
+      _offset = shownOffset;
+      state = shown;
+      rethrow;
+    }
   }
 
   Future<BuildingPage> _load() async {
@@ -67,7 +79,11 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
         .get(UuidValue.fromString(buildingId));
   }
 
-  Future<BuildingView?> save({
+  /// Creates the venue, or updates the one this form was opened for.
+  ///
+  /// A failure is rethrown and the loaded venue is kept. Dropping it would make
+  /// the next try create a second venue.
+  Future<BuildingView> save({
     required String name,
     required String type,
     required String address,
@@ -93,72 +109,64 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
   }) async {
     // Read before the save: this screen may be gone when it finishes.
     final session = ref.read(buildingSessionProvider);
-    try {
-      final existing = state.asData?.value;
-      late final BuildingView saved;
-      if (existing == null) {
-        saved = await ref
-            .read(buildingRepositoryProvider)
-            .create(
-              name: name,
-              type: type,
-              address: address,
-              latitude: latitude,
-              longitude: longitude,
-              openingMinutes: openingMinutes,
-              closingMinutes: closingMinutes,
-              currencyCode: currencyCode,
-              phoneNumber: phoneNumber,
-              whatsapp: whatsapp,
-              instagram: instagram,
-              facebook: facebook,
-              otherLinks: otherLinks,
-              tableMultiOrder: tableMultiOrder,
-              allowAppendingItemsToOrder: allowAppendingItemsToOrder,
-              strictMode: strictMode,
-              strictModeSteps: strictModeSteps,
-              reservationFee: reservationFee,
-              customerOrderingEnabled: customerOrderingEnabled,
-              reservationsEnabled: reservationsEnabled,
-              allowOutOfStockOrders: allowOutOfStockOrders,
-              cashRegisterEnabled: cashRegisterEnabled,
-            );
-      } else {
-        saved = await ref
-            .read(buildingRepositoryProvider)
-            .update(
-              id: existing.id,
-              name: name,
-              type: type,
-              address: address,
-              latitude: latitude,
-              longitude: longitude,
-              openingMinutes: openingMinutes,
-              closingMinutes: closingMinutes,
-              currencyCode: currencyCode,
-              phoneNumber: phoneNumber,
-              whatsapp: whatsapp,
-              instagram: instagram,
-              facebook: facebook,
-              otherLinks: otherLinks,
-              tableMultiOrder: tableMultiOrder,
-              allowAppendingItemsToOrder: allowAppendingItemsToOrder,
-              strictMode: strictMode,
-              strictModeSteps: strictModeSteps,
-              reservationFee: reservationFee,
-              customerOrderingEnabled: customerOrderingEnabled,
-              reservationsEnabled: reservationsEnabled,
-              allowOutOfStockOrders: allowOutOfStockOrders,
-              cashRegisterEnabled: cashRegisterEnabled,
-            );
-      }
-      session.upsert(saved);
-      await ref.read(buildingsViewModelProvider.notifier).refresh();
-      return saved;
-    } catch (error) {
-      state = AsyncError(error, StackTrace.current);
-      return null;
+    final repository = ref.read(buildingRepositoryProvider);
+    final list = ref.read(buildingsViewModelProvider.notifier);
+    late final BuildingView saved;
+    if (buildingId.isEmpty) {
+      saved = await repository.create(
+        name: name,
+        type: type,
+        address: address,
+        latitude: latitude,
+        longitude: longitude,
+        openingMinutes: openingMinutes,
+        closingMinutes: closingMinutes,
+        currencyCode: currencyCode,
+        phoneNumber: phoneNumber,
+        whatsapp: whatsapp,
+        instagram: instagram,
+        facebook: facebook,
+        otherLinks: otherLinks,
+        tableMultiOrder: tableMultiOrder,
+        allowAppendingItemsToOrder: allowAppendingItemsToOrder,
+        strictMode: strictMode,
+        strictModeSteps: strictModeSteps,
+        reservationFee: reservationFee,
+        customerOrderingEnabled: customerOrderingEnabled,
+        reservationsEnabled: reservationsEnabled,
+        allowOutOfStockOrders: allowOutOfStockOrders,
+        cashRegisterEnabled: cashRegisterEnabled,
+      );
+    } else {
+      saved = await repository.update(
+        id: UuidValue.fromString(buildingId),
+        name: name,
+        type: type,
+        address: address,
+        latitude: latitude,
+        longitude: longitude,
+        openingMinutes: openingMinutes,
+        closingMinutes: closingMinutes,
+        currencyCode: currencyCode,
+        phoneNumber: phoneNumber,
+        whatsapp: whatsapp,
+        instagram: instagram,
+        facebook: facebook,
+        otherLinks: otherLinks,
+        tableMultiOrder: tableMultiOrder,
+        allowAppendingItemsToOrder: allowAppendingItemsToOrder,
+        strictMode: strictMode,
+        strictModeSteps: strictModeSteps,
+        reservationFee: reservationFee,
+        customerOrderingEnabled: customerOrderingEnabled,
+        reservationsEnabled: reservationsEnabled,
+        allowOutOfStockOrders: allowOutOfStockOrders,
+        cashRegisterEnabled: cashRegisterEnabled,
+      );
     }
+    session.upsert(saved);
+    unawaited(list.refresh());
+    return saved;
   }
 
   /// Writes only the venue switches. Identity fields stay as last loaded.
@@ -177,6 +185,7 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
   }) async {
     // Read before the save: this screen may be gone when it finishes.
     final session = ref.read(buildingSessionProvider);
+    final list = ref.read(buildingsViewModelProvider.notifier);
     final existing = state.asData?.value;
     if (existing == null) {
       throw StateError('Venue configuration is not loaded.');
@@ -209,8 +218,10 @@ class BuildingFormViewModel extends _$BuildingFormViewModel {
           cashRegisterEnabled: cashRegisterEnabled,
         );
     session.upsert(saved);
-    state = AsyncData(saved);
-    await ref.read(buildingsViewModelProvider.notifier).refresh();
+    if (ref.mounted) {
+      state = AsyncData(saved);
+    }
+    unawaited(list.refresh());
     return saved;
   }
 }

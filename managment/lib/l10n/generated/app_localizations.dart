@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorCannotReachServer.
   ///
   /// In en, this message translates to:
-  /// **'Cannot reach the server. On a physical device, run with --dart-define=SERVER_URL=http://YOUR_COMPUTER_LAN_IP:8080 (same Wi‑Fi as the phone).'**
+  /// **'Can\'t reach the server. Check your connection and try again.'**
   String get errorCannotReachServer;
 
   /// No description provided for @errorInvalidInput.
@@ -1144,7 +1144,7 @@ abstract class AppLocalizations {
   /// No description provided for @buildingStrictModeHint.
   ///
   /// In en, this message translates to:
-  /// **'When on, each order line must follow enabled steps in order. When off, picked, ready, and served stay off, and a line goes from in progress to payed or is cancelled.'**
+  /// **'When on, each order line must follow enabled steps in order. When off, picked, ready, and served stay off, and a line goes from in progress to paid or is cancelled.'**
   String get buildingStrictModeHint;
 
   /// No description provided for @buildingStrictModeStepsTitle.
@@ -2236,13 +2236,13 @@ abstract class AppLocalizations {
   /// No description provided for @orderBoardHint.
   ///
   /// In en, this message translates to:
-  /// **'Swipe a line, or press and drag the table onto the next column.'**
+  /// **'Tap the arrow or swipe a line to move it on. Press and drag a table to move all its lines.'**
   String get orderBoardHint;
 
   /// No description provided for @orderBoardCancel.
   ///
   /// In en, this message translates to:
-  /// **'Canceled'**
+  /// **'Cancel items'**
   String get orderBoardCancel;
 
   /// No description provided for @orderBoardCancelHint.
@@ -2710,7 +2710,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderStatusPayed.
   ///
   /// In en, this message translates to:
-  /// **'Payed'**
+  /// **'Paid'**
   String get orderStatusPayed;
 
   /// No description provided for @orderStatusCancelled.
@@ -2722,7 +2722,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderItemStatusProgress.
   ///
   /// In en, this message translates to:
-  /// **'Progress'**
+  /// **'In progress'**
   String get orderItemStatusProgress;
 
   /// No description provided for @orderItemStatusPicked.
@@ -2746,7 +2746,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderItemStatusPayed.
   ///
   /// In en, this message translates to:
-  /// **'Payed'**
+  /// **'Paid'**
   String get orderItemStatusPayed;
 
   /// No description provided for @orderItemStatusCancelled.
@@ -3876,6 +3876,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closed'**
   String get cashRegisterStatusClosed;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server had a problem. Try again in a moment.'**
+  String get errorServer;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This page doesn\'t exist.'**
+  String get pageNotFound;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get goHome;
+
+  /// No description provided for @orderBoardReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Live updates stopped. Reconnecting…'**
+  String get orderBoardReconnecting;
+
+  /// No description provided for @orderSubmitUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from the server, so the order may have gone through. Your selection is kept. Check this table\'s open orders before you send it again.'**
+  String get orderSubmitUnsure;
+
+  /// No description provided for @tableQrCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off. Allow it in your device settings, then try again.'**
+  String get tableQrCameraDenied;
+
+  /// No description provided for @tableQrCameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be started on this device.'**
+  String get tableQrCameraUnavailable;
+
+  /// No description provided for @tableQrPickInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a table instead'**
+  String get tableQrPickInstead;
+
+  /// No description provided for @cashRegisterHistoryDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts started on this day.'**
+  String get cashRegisterHistoryDayEmpty;
+
+  /// No description provided for @validationNumberTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That number is too large.'**
+  String get validationNumberTooLarge;
+
+  /// No description provided for @backToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the list'**
+  String get backToList;
+
+  /// No description provided for @reservationPickCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer account.'**
+  String get reservationPickCustomer;
+
+  /// No description provided for @resendResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get resendResetCode;
+
+  /// No description provided for @resetCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an owner account uses this email, a code is on its way.'**
+  String get resetCodeSent;
+
+  /// No description provided for @useAnotherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another email'**
+  String get useAnotherEmail;
+
+  /// No description provided for @errorCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect.'**
+  String get errorCurrentPassword;
+
+  /// No description provided for @venueLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue details did not load. Currency and venue settings may be missing.'**
+  String get venueLoadFailed;
+
+  /// No description provided for @notificationsFilterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts match this filter.'**
+  String get notificationsFilterEmpty;
+
+  /// No description provided for @validationOtherLinksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at most 10 links.'**
+  String get validationOtherLinksCount;
+
+  /// No description provided for @cashRegisterSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid orders'**
+  String get cashRegisterSales;
+
+  /// No description provided for @cashRegisterExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected in drawer'**
+  String get cashRegisterExpected;
+
+  /// No description provided for @cashRegisterOpenedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get cashRegisterOpenedLabel;
+
+  /// No description provided for @cashRegisterClosedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get cashRegisterClosedLabel;
 }
 
 class _AppLocalizationsDelegate

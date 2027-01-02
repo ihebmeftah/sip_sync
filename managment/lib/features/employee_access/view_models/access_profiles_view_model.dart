@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -34,6 +36,10 @@ class AccessProfilesViewModel extends _$AccessProfilesViewModel {
 
   Future<void> refresh() async {
     ref.invalidate(accessCatalogProvider(_buildingId));
+    if (state.hasError) {
+      // A retry must look like one.
+      state = const AsyncLoading();
+    }
     state = await AsyncValue.guard(_load);
   }
 
@@ -41,10 +47,19 @@ class AccessProfilesViewModel extends _$AccessProfilesViewModel {
 
   Future<void> nextPage() => _show(_offset + listPageSize);
 
+  /// A page that fails to load brings back the one on screen, then throws.
   Future<void> _show(int offset) async {
+    final shown = state;
+    final shownOffset = _offset;
     _offset = offset < 0 ? 0 : offset;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    try {
+      state = AsyncData(await _load());
+    } catch (_) {
+      _offset = shownOffset;
+      state = shown;
+      rethrow;
+    }
   }
 
   Future<EmployeeAccessPage> _load() async {
@@ -95,7 +110,7 @@ class AccessProfilesViewModel extends _$AccessProfilesViewModel {
           reservations: reservations,
           cashRegister: cashRegister,
         );
-    await refresh();
+    unawaited(refresh());
     return saved;
   }
 
@@ -125,12 +140,14 @@ class AccessProfilesViewModel extends _$AccessProfilesViewModel {
           reservations: reservations,
           cashRegister: cashRegister,
         );
-    await refresh();
+    unawaited(refresh());
     return saved;
   }
 
   Future<void> deleteProfile(UuidValue id) async {
     await ref.read(employeeAccessRepositoryProvider).delete(id);
-    await refresh();
+    // Not awaited: the reloaded catalog no longer has this profile, and the
+    // edit page would turn into "not found" before the caller could leave it.
+    unawaited(refresh());
   }
 }

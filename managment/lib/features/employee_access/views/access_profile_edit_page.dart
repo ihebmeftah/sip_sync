@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
-import '../../../core/errors/error_mapper.dart';
-import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/app_controls.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/access_profiles_view_model.dart';
 import 'access_profile_form_view.dart';
@@ -31,43 +30,29 @@ class AccessProfileEditPage extends ConsumerWidget {
         color: Theme.of(context).scaffoldBackgroundColor,
         child: const AppScreenLoader(),
       ),
-      error: (error, _) => ColoredBox(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppErrorBanner(
-                message: lookupError(l10n, mapError(error).l10nKey),
-              ),
-              TextButton(
-                onPressed: () =>
-                    ref.invalidate(accessCatalogProvider(buildingId)),
-                child: Text(l10n.retry),
-              ),
-            ],
-          ),
-        ),
+      error: (error, _) => AppLoadErrorView(
+        error: error,
+        retrying: async.isLoading,
+        onRetry: () => ref.invalidate(accessCatalogProvider(buildingId)),
       ),
       data: (profiles) {
         EmployeeAccessView? existing;
         for (final p in profiles) {
-          if (p.id.uuid == accessId) {
+          if (p.id.uuid == accessId.toLowerCase()) {
             existing = p;
             break;
           }
         }
         if (existing == null) {
-          return ColoredBox(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: AppErrorBanner(message: l10n.errorNotFound),
-            ),
+          return AppEmptyView(
+            message: l10n.errorNotFound,
+            actionLabel: l10n.navAccessProfiles,
+            onAction: () =>
+                AccessProfilesRoute(buildingId: buildingId).go(context),
           );
         }
         return AccessProfileFormView(
+          key: ValueKey(accessId),
           buildingId: buildingId,
           existing: existing,
         );

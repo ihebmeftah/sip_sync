@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
-import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Searchable dropdown of customer accounts for a staff booking.
@@ -39,6 +39,7 @@ class _CustomerAccountPickerState extends ConsumerState<CustomerAccountPicker> {
   Timer? _searchTimer;
   var _lookingUp = false;
   var _searched = false;
+  String? _errorKey;
   var _width = 360.0;
   List<ReservationCustomerMatch> _matches = [];
 
@@ -77,7 +78,8 @@ class _CustomerAccountPickerState extends ConsumerState<CustomerAccountPicker> {
                     labelText: l10n.reservationCustomerAccount,
                     helperText: customer == null
                         ? null
-                        : '${customer.phoneNumber} · ${customer.email}',
+                        : '${isolateNumber(customer.phoneNumber)} · '
+                              '${isolateText(customer.email)}',
                     suffixIcon: customer == null
                         ? const Icon(Icons.arrow_drop_down)
                         : IconButton(
@@ -157,6 +159,27 @@ class _CustomerAccountPickerState extends ConsumerState<CustomerAccountPicker> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         )
+                      else if (_errorKey != null)
+                        // Shown here: a snackbar sits under this panel and the
+                        // keyboard, and the panel itself looked empty.
+                        Flexible(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Column(
+                              children: [
+                                Text(
+                                  lookupError(l10n, _errorKey!),
+                                  textAlign: TextAlign.center,
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      _searchCustomers(_search.text.trim()),
+                                  child: Text(l10n.retry),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
                       else if (_searched && _matches.isEmpty)
                         Padding(
                           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -174,7 +197,7 @@ class _CustomerAccountPickerState extends ConsumerState<CustomerAccountPicker> {
                                     '${match.firstName} ${match.lastName}',
                                   ),
                                   subtitle: Text(
-                                    '${match.phoneNumber}\n${match.email}',
+                                    '${isolateNumber(match.phoneNumber)}\n${match.email}',
                                   ),
                                   isThreeLine: true,
                                   onTap: () => _select(match),
@@ -227,6 +250,7 @@ class _CustomerAccountPickerState extends ConsumerState<CustomerAccountPicker> {
         _matches = [];
         _searched = false;
         _lookingUp = false;
+        _errorKey = null;
       });
       return;
     }
@@ -240,6 +264,7 @@ class _CustomerAccountPickerState extends ConsumerState<CustomerAccountPicker> {
     setState(() {
       _lookingUp = true;
       _searched = false;
+      _errorKey = null;
     });
     try {
       final rows = await ref
@@ -257,9 +282,10 @@ class _CustomerAccountPickerState extends ConsumerState<CustomerAccountPicker> {
       if (!mounted || _search.text.trim() != query) {
         return;
       }
-      setState(() => _lookingUp = false);
-      final l10n = AppLocalizations.of(context)!;
-      showAppSnackBar(context, lookupError(l10n, mapError(error).l10nKey));
+      setState(() {
+        _lookingUp = false;
+        _errorKey = mapError(error).l10nKey;
+      });
     }
   }
 }

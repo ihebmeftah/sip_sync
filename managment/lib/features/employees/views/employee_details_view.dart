@@ -7,6 +7,8 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../widgets/employee_access_flags.dart';
 import '../view_models/employee_details_view_model.dart';
@@ -42,6 +44,9 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
       await ref
           .read(employeeDetailsViewModelProvider(widget.employeeId).notifier)
           .setEnabled(value);
+      if (mounted) {
+        showSavedSnackBar(context);
+      }
     } catch (error) {
       if (mounted) {
         setState(() => _actionErrorKey = mapError(error).l10nKey);
@@ -80,35 +85,33 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                         style: text.headlineSmall,
                       ),
                     ),
-                    FilledButton.tonal(
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 40),
-                        visualDensity: VisualDensity.compact,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    if (employee != null)
+                      FilledButton.tonal(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 40),
+                          visualDensity: VisualDensity.compact,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: () => EmployeeEditRoute(
+                          buildingId: widget.buildingId,
+                          employeeId: widget.employeeId,
+                        ).go(context),
+                        child: Text(l10n.editEmployee),
                       ),
-                      onPressed: () => EmployeeEditRoute(
-                        buildingId: widget.buildingId,
-                        employeeId: widget.employeeId,
-                      ).go(context),
-                      child: Text(l10n.editEmployee),
-                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                if (async.isLoading && employee == null)
-                  const AppScreenLoader(),
-                if (async.hasError && employee == null) ...[
-                  LoadFailureNotice(error: async.error),
-                  AppErrorBanner(
-                    message: lookupError(l10n, mapError(async.error!).l10nKey),
-                  ),
-                  TextButton(
-                    onPressed: () => ref.invalidate(
-                      employeeDetailsViewModelProvider(widget.employeeId),
-                    ),
-                    child: Text(l10n.retry),
-                  ),
-                ],
+                if (employee == null)
+                  if (async.hasError)
+                    AppLoadErrorView(
+                      error: async.error!,
+                      retrying: async.isLoading,
+                      onRetry: () => ref.invalidate(
+                        employeeDetailsViewModelProvider(widget.employeeId),
+                      ),
+                    )
+                  else
+                    const AppScreenLoader(),
                 if (_actionErrorKey != null) ...[
                   AppErrorBanner(message: lookupError(l10n, _actionErrorKey!)),
                   const SizedBox(height: AppSpacing.md),
@@ -158,7 +161,7 @@ class _EmployeeDetailsPageState extends ConsumerState<EmployeeDetailsPage> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(l10n.phone),
-                          subtitle: Text(employee.phoneNumber),
+                          subtitle: Text(isolateNumber(employee.phoneNumber)),
                         ),
                       ],
                     ),
@@ -189,8 +192,14 @@ class _AccessBody extends ConsumerWidget {
       error: (error, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          LoadFailureNotice(error: error),
           Text(lookupError(l10n, mapError(error).l10nKey)),
+          TextButton(
+            onPressed: access.isLoading
+                ? null
+                : () =>
+                      ref.invalidate(employeeAssignedAccessProvider(accessId)),
+            child: Text(l10n.retry),
+          ),
         ],
       ),
       data: (profile) => EmployeeAccessFlags(access: profile),

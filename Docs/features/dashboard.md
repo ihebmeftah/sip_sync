@@ -17,7 +17,7 @@ Status: finished
 
 1. The dashboard sends the device's local calendar day as UTC midnight, the same day key as the reservation list.
 2. The server returns counts for that day plus current stock and still-waiting reservation requests. When the venue requires a cash register, order and item counts use the session that is in progress. If none is open, those counts are zero. Reservations and the out-of-stock count stay on the calendar day and current stock.
-3. The welcome band shows that the counts are for the current local day, with that day's start and end. While a register is open it names that register instead. Reservations is the first quick action and shows how many requests are still waiting. Confirmed reservations for that day, with pending requests under them, and ingredients with no stock left sit in two equal-height cards above the order counts. The reservation card opens reservations. The out-of-stock card opens ingredients with the out-of-stock filter on. Pull to refresh loads them again.
+3. The welcome band shows that the counts are for the current local day, with that day's start and end. While a register is open it shows when that register was opened instead, and opens the cash register page for people who may operate it. A register that failed to load is not called closed; it offers **Retry**. Quick actions follow the same access rules as the side menu. Reservations is the first quick action and shows how many requests are still waiting. Confirmed reservations for that day, with pending requests under them, and ingredients with no stock left sit in two equal-height cards above the order counts. The reservation card opens reservations. The out-of-stock card opens ingredients with the out-of-stock filter on. Pull to refresh loads them again.
 
 What each number means:
 
@@ -38,4 +38,4 @@ Revenue and employee performance are not on this screen.
 
 ## Realtime
 
-Refresh on open and on pull. Not a stream.
+Refresh on open and on pull. Not a stream. A failed refresh keeps the last numbers and says so.

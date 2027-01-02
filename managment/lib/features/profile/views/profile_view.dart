@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
@@ -8,8 +9,10 @@ import '../../../core/errors/form_validators.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/app_phone_field.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/view_models/auth_view_model.dart';
 import '../view_models/profile_view_model.dart';
 import '../../employees/widgets/employee_access_flags.dart';
 
@@ -68,7 +71,8 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
   }
 
   Future<void> _submitPassword() async {
-    if (!(_passwordFormKey.currentState?.validate() ?? false)) {
+    if (ref.read(profileViewModelProvider).changingPassword ||
+        !validateAndReveal(_passwordFormKey)) {
       return;
     }
     final ok = await ref
@@ -114,7 +118,18 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
     });
     final text = Theme.of(context).textTheme;
     final isEmployee = store.isEmployee;
+    // Rebuilds this page when the account arrives after it opened.
+    ref.watch(signedInActorIdProvider);
     _fillFromSession();
+    if (!_filled) {
+      // The saved account could not be read and the server has not sent it.
+      return ref.watch(authViewModelProvider).isLoading || !store.isSignedIn
+          ? const AppScreenLoader()
+          : AppLoadErrorView(
+              error: const ServerpodClientNetworkException(''),
+              onRetry: () => ref.read(authViewModelProvider.notifier).restore(),
+            );
+    }
 
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -125,10 +140,6 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
-              if (!store.isSignedIn ||
-                  (store.isOwner && store.owner == null) ||
-                  (store.isEmployee && store.employee == null))
-                const AppScreenLoader(),
               AppSurfaceCard(
                 child: Form(
                   key: _formKey,
@@ -141,6 +152,7 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
                       const SizedBox(height: AppSpacing.lg),
                       AppTextField(
                         controller: _first,
+                        textInputAction: TextInputAction.next,
                         label: l10n.firstName,
                         prefixIcon: Icons.person_outline,
                         validator: (value) =>
@@ -184,7 +196,7 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
                         label: l10n.saveProfile,
                         busy: ui.saving,
                         onPressed: () {
-                          if (!(_formKey.currentState?.validate() ?? false)) {
+                          if (!validateAndReveal(_formKey)) {
                             return;
                           }
                           ref
@@ -228,6 +240,13 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
                       const SizedBox(height: AppSpacing.lg),
                       AppTextField(
                         controller: _currentPassword,
+                        errorText: ui.currentPasswordWrong
+                            ? l10n.errorCurrentPassword
+                            : null,
+                        onChanged: (_) => ref
+                            .read(profileViewModelProvider.notifier)
+                            .clearCurrentPasswordError(),
+                        textInputAction: TextInputAction.next,
                         label: l10n.currentPassword,
                         obscure: true,
                         prefixIcon: Icons.lock_outline,
@@ -236,6 +255,7 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
                       ),
                       AppTextField(
                         controller: _newPassword,
+                        textInputAction: TextInputAction.next,
                         label: l10n.newPassword,
                         obscure: true,
                         prefixIcon: Icons.lock_outline,
@@ -244,6 +264,8 @@ class _ProfileViewPageState extends ConsumerState<ProfileViewPage> {
                       ),
                       AppTextField(
                         controller: _confirmPassword,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: _submitPassword,
                         label: l10n.confirmPassword,
                         obscure: true,
                         prefixIcon: Icons.lock_outline,

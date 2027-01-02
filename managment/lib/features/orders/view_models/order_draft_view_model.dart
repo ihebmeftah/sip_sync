@@ -74,6 +74,8 @@ class OrderDraftViewModel extends _$OrderDraftViewModel {
       venueTableId: tableId,
       tableNumber: tableNumber,
       appendOrderId: orderId,
+      // Coming back to the same ticket keeps what was already picked.
+      unitCounts: state.appendOrderId == orderId ? state.unitCounts : const {},
     );
   }
 

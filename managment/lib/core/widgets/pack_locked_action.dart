@@ -44,7 +44,10 @@ class PackUpgradeChip extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
-        child: chip,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          child: Center(widthFactor: 1, heightFactor: 1, child: chip),
+        ),
       ),
     );
   }
@@ -70,20 +73,25 @@ class PackLockedAction extends StatelessWidget {
       return child;
     }
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(top: 10, end: 4),
+      padding: const EdgeInsets.only(top: 10),
       child: Semantics(
         button: true,
         label: l10n.packUpgrade,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => showPackCatalog(context),
-          child: Badge(
-            label: Text(l10n.packUpgrade),
-            backgroundColor: scheme.tertiary,
-            textColor: scheme.onTertiary,
-            child: IgnorePointer(child: child),
+          // Not a Badge: that grows outward and is cut at the screen edge.
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              IgnorePointer(child: child),
+              const PositionedDirectional(
+                top: -10,
+                end: 0,
+                child: PackUpgradeChip(),
+              ),
+            ],
           ),
         ),
       ),

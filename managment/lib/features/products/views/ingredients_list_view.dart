@@ -5,14 +5,15 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 import '../../../core/di/app_providers.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/list_page_bar.dart';
 import '../../../core/widgets/refresh_on_appear.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../widgets/list_header.dart';
 import '../view_models/ingredients_view_model.dart';
 import '../widgets/ingredient_dialog.dart';
 import '../widgets/ingredient_restock_dialog.dart';
@@ -37,6 +38,8 @@ class IngredientsListView extends ConsumerStatefulWidget {
 }
 
 class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
+  UuidValue? _deleting;
+
   @override
   void initState() {
     super.initState();
@@ -81,7 +84,11 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
   }
 
   /// Bar fill from server [IngredientView.stockProgress] (current / initial).
-  double _stockProgress(IngredientView ingredient) => ingredient.stockProgress;
+  ///
+  /// A restock can go past the first stock. That is simply full: "450% of
+  /// capacity" says nothing, and the real amount is written above the bar.
+  double _stockProgress(IngredientView ingredient) =>
+      ingredient.stockProgress.clamp(0, 1).toDouble();
 
   Future<void> _confirmDelete(IngredientView ingredient) async {
     final l10n = AppLocalizations.of(context)!;
@@ -102,9 +109,10 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
         ],
       ),
     );
-    if (ok != true || !mounted) {
+    if (ok != true || !mounted || _deleting != null) {
       return;
     }
+    setState(() => _deleting = ingredient.id);
     try {
       await ref
           .read(ingredientsViewModelProvider(widget.buildingId).notifier)
@@ -117,7 +125,11 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
       if (!mounted) {
         return;
       }
-      showAppSnackBar(context, lookupError(l10n, mapError(error).l10nKey));
+      showFailureSnackBar(context, error);
+    } finally {
+      if (mounted) {
+        setState(() => _deleting = null);
+      }
     }
   }
 
@@ -131,13 +143,16 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
     final outOfStockOnly = ref.watch(
       ingredientListFilterProvider(widget.buildingId),
     );
+    final rowsMatchFilter = ref
+        .read(ingredientsViewModelProvider(widget.buildingId).notifier)
+        .rowsMatchFilter;
     final pack = ref.watch(buildingSelectionProvider)?.pack;
     final inventoryLocked = pack != null && !pack.inventory;
     final addLocked =
         inventoryLocked ||
         packCapReached(
           max: pack?.maxIngredients,
-          current: async.asData?.value.total ?? 0,
+          current: async.value?.total ?? 0,
         );
 
     return ColoredBox(
@@ -154,26 +169,11 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
               96,
             ),
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.navIngredients, style: text.headlineSmall),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          l10n.ingredientsHint,
-                          style: text.bodyMedium,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (isOwner) ...[
-                    const SizedBox(width: AppSpacing.sm),
+              ListHeader(
+                title: l10n.navIngredients,
+                hint: l10n.ingredientsHint,
+                actions: [
+                  if (isOwner)
                     PackLockedAction(
                       locked: addLocked,
                       child: FilledButton.icon(
@@ -190,48 +190,45 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                         label: AppButtonLabel(l10n.addIngredient),
                       ),
                     ),
-                  ],
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppFilterChip(
-                label: l10n.ingredientFilterOutOfStock,
-                selected: outOfStockOnly,
-                onSelected: (selected) {
-                  ref
-                      .read(
-                        ingredientListFilterProvider(widget.buildingId)
-                            .notifier,
-                      )
-                      .setOutOfStockOnly(selected);
-                  IngredientsRoute(
-                    buildingId: widget.buildingId,
-                    outOfStock: selected,
-                  ).go(context);
-                },
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AppFilterChip(
+                  label: l10n.ingredientFilterOutOfStock,
+                  selected: outOfStockOnly,
+                  onSelected: (selected) {
+                    ref
+                        .read(
+                          ingredientListFilterProvider(widget.buildingId)
+                              .notifier,
+                        )
+                        .setOutOfStockOnly(selected);
+                    IngredientsRoute(
+                      buildingId: widget.buildingId,
+                      outOfStock: selected,
+                    ).go(context);
+                  },
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               if (ref.watch(buildingSelectionProvider)?.pack.inventory == false)
                 AppErrorBanner(message: l10n.errorPackFeatureInventory),
+              // A failed refresh keeps the list; this says it failed.
+              if (async.hasValue) LoadFailureNotice(error: async.error),
               async.when(
+                skipError: rowsMatchFilter,
                 loading: () => const AppScreenLoader(),
-                error: (error, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LoadFailureNotice(error: error),
-                    AppErrorBanner(
-                      message: lookupError(l10n, mapError(error).l10nKey),
-                    ),
-                    TextButton(
-                      onPressed: () => ref
-                          .read(
-                            ingredientsViewModelProvider(widget.buildingId)
-                                .notifier,
-                          )
-                          .refresh(),
-                      child: Text(l10n.retry),
-                    ),
-                  ],
+                error: (error, _) => AppLoadErrorView(
+                  error: error,
+                  retrying: async.isLoading,
+                  onRetry: ref
+                      .read(
+                        ingredientsViewModelProvider(widget.buildingId)
+                            .notifier,
+                      )
+                      .refresh,
                 ),
                 data: (page) {
                   final ingredients = page.items;
@@ -374,7 +371,7 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                                 l10n.ingredientStockPercent(
                                   (_stockProgress(ingredient) * 100).round(),
                                 ),
-                                style: text.labelSmall?.copyWith(
+                                style: text.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
@@ -385,10 +382,7 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                                     locked: inventoryLocked,
                                     child: FilledButton.tonalIcon(
                                       style: FilledButton.styleFrom(
-                                        visualDensity: VisualDensity.compact,
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
-                                        minimumSize: const Size(0, 32),
+                                        minimumSize: const Size(0, 44),
                                       ),
                                       onPressed: inventoryLocked
                                           ? null
@@ -397,7 +391,7 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                                               buildingId: widget.buildingId,
                                               ingredient: ingredient,
                                             ),
-                                      icon: const Icon(Icons.add, size: 16),
+                                      icon: const Icon(Icons.add, size: 18),
                                       label: Text(l10n.ingredientRestock),
                                     ),
                                   ),
@@ -405,13 +399,19 @@ class _IngredientsListViewState extends ConsumerState<IngredientsListView> {
                                   if (isOwner)
                                     IconButton(
                                       tooltip: l10n.deleteIngredient,
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () =>
-                                          _confirmDelete(ingredient),
-                                      icon: Icon(
-                                        Icons.delete_outline,
-                                        color: scheme.error,
-                                      ),
+                                      onPressed: _deleting != null
+                                          ? null
+                                          : () => _confirmDelete(ingredient),
+                                      icon: _deleting == ingredient.id
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: AppBusyIndicator(),
+                                            )
+                                          : Icon(
+                                              Icons.delete_outline,
+                                              color: scheme.error,
+                                            ),
                                     ),
                                 ],
                               ),

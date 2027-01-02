@@ -156,7 +156,7 @@ final class CashRegisterViewModelProvider
 }
 
 String _$cashRegisterViewModelHash() =>
-    r'3a6a5f6881d9808b44b4b003f63a5215090af699';
+    r'1dfcbb7d27ea61eb31a7f2d7b05b77b4c9482852';
 
 /// Open, close, and history for the venue register.
 

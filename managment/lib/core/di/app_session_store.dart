@@ -13,12 +13,16 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
   static const _sessionKey = 'sip_mgmt_session';
 
   String? _token;
+  bool _expired = false;
   ActorType? _actorType;
   OwnerSessionView? owner;
   EmployeeSessionView? employee;
 
   String? get token => _token;
   ActorType? get actorType => _actorType;
+
+  /// True after the server ended the session, until the next sign-in.
+  bool get isExpired => _expired;
   bool get isSignedIn => _token != null && _token!.isNotEmpty;
 
   bool get isOwner => _actorType == ActorType.owner;
@@ -79,6 +83,7 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
 
   Future<void> applyAuth(AuthTokenResult result) async {
     _token = result.token;
+    _expired = false;
     _actorType = result.actorType;
     owner = result.owner;
     employee = result.employee;
@@ -103,15 +108,31 @@ class AppSessionStore extends ChangeNotifier implements ClientAuthKeyProvider {
     notifyListeners();
   }
 
-  Future<void> clear() async {
+  /// Ends a session the server rejected. Sign-in then explains why.
+  Future<void> expire() async {
+    if (!isSignedIn) {
+      return;
+    }
+    _expired = true;
+    await _clear();
+  }
+
+  Future<void> clear() {
+    _expired = false;
+    return _clear();
+  }
+
+  Future<void> _clear() async {
     _token = null;
     _actorType = null;
     owner = null;
     employee = null;
+    // Tell the router first: a slow or failing disk must not keep the user on
+    // a page they can no longer use.
+    notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
     await prefs.remove(_actorKey);
     await prefs.remove(_sessionKey);
-    notifyListeners();
   }
 }

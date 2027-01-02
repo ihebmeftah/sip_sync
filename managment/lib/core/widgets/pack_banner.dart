@@ -25,7 +25,7 @@ class PackBanner extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
         child: Row(
           children: [

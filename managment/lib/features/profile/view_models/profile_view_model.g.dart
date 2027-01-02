@@ -8,19 +8,25 @@ part of 'profile_view_model.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Kept only while the screen is open. Otherwise an old "saved" or an old error
+/// would greet the next visit, even after someone else signed in.
 
 @ProviderFor(ProfileViewModel)
 final profileViewModelProvider = ProfileViewModelProvider._();
 
+/// Kept only while the screen is open. Otherwise an old "saved" or an old error
+/// would greet the next visit, even after someone else signed in.
 final class ProfileViewModelProvider
     extends $NotifierProvider<ProfileViewModel, ProfileUiState> {
+  /// Kept only while the screen is open. Otherwise an old "saved" or an old error
+  /// would greet the next visit, even after someone else signed in.
   ProfileViewModelProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'profileViewModelProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -41,7 +47,10 @@ final class ProfileViewModelProvider
   }
 }
 
-String _$profileViewModelHash() => r'0f72c8f877c2f12fca1a70bd4138a5c24d724b9f';
+String _$profileViewModelHash() => r'5939d6faa5e6058a2abe473fefdf74420e66e69d';
+
+/// Kept only while the screen is open. Otherwise an old "saved" or an old error
+/// would greet the next visit, even after someone else signed in.
 
 abstract class _$ProfileViewModel extends $Notifier<ProfileUiState> {
   ProfileUiState build();

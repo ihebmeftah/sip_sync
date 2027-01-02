@@ -20,10 +20,24 @@ class DashboardViewModel extends _$DashboardViewModel {
   /// Reloads counts without clearing the numbers already on screen.
   ///
   /// Also reloads the open register so a shift opened on another device
-  /// retargets this band and the order board.
+  /// retargets this band and the order board. Throws when the numbers on screen
+  /// could not be replaced, so the caller can say they are old.
   Future<void> refresh() async {
     ref.invalidate(openCashRegisterProvider(buildingId));
-    state = await AsyncValue.guard(() => _load(buildingId));
+    try {
+      final next = await _load(buildingId);
+      if (ref.mounted) {
+        state = AsyncData(next);
+      }
+    } catch (error, stackTrace) {
+      if (!ref.mounted) {
+        return;
+      }
+      if (state.hasValue) {
+        rethrow;
+      }
+      state = AsyncError(error, stackTrace);
+    }
   }
 
   Future<DashboardSummary> _load(String buildingId) {

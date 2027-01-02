@@ -50,7 +50,7 @@ final class ArticlesViewModelProvider
   }
 }
 
-String _$articlesViewModelHash() => r'7d2a893bdcdd78e4fc8155336903bab8ee7fad95';
+String _$articlesViewModelHash() => r'40ec0cd5a248f29bbbc7fe802475129d4c2f6ac5';
 
 final class ArticlesViewModelFamily extends $Family
     with

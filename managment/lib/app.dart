@@ -17,14 +17,16 @@ class SipSyncApp extends ConsumerWidget {
     // Keep auth alive so session restore runs after cold start / refresh.
     ref.watch(authViewModelProvider);
     final router = ref.watch(appRouterProvider);
+    final locale = ref.watch(localeControllerProvider);
+    final arabic = locale.languageCode == 'ar';
     return MaterialApp.router(
       title: 'S&S managment',
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(arabic: arabic),
+      darkTheme: AppTheme.dark(arabic: arabic),
       themeMode: ref.watch(themeControllerProvider),
       routerConfig: router,
       debugShowCheckedModeBanner: false,
-      locale: ref.watch(localeControllerProvider),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,

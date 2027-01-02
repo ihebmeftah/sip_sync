@@ -51,7 +51,7 @@ final class EmployeesViewModelProvider
 }
 
 String _$employeesViewModelHash() =>
-    r'a17658a2ff88bfc8c66a6989dddca60bf91435d0';
+    r'5e7736fd7091169f4f5bee03b28b228fd2e27edd';
 
 final class EmployeesViewModelFamily extends $Family
     with

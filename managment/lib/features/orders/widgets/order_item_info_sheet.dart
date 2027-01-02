@@ -7,12 +7,12 @@ import '../../../l10n/generated/app_localizations.dart';
 import 'order_item_workflow.dart';
 import 'order_status_labels.dart';
 
+/// Always two decimals, so a column of prices lines up. A third one shows only
+/// when it is not zero: the dinar has three, and hiding it would be wrong.
 String formatOrderMoney(double amount, String currency) {
-  final value = amount == amount.roundToDouble()
-      ? '${amount.round()}'
-      : amount.toStringAsFixed(2);
-  if (currency.isEmpty) return value;
-  return '$value $currency';
+  final millis = (amount * 1000).round();
+  final value = (millis / 1000).toStringAsFixed(millis % 10 == 0 ? 2 : 3);
+  return currency.isEmpty ? value : '$value $currency';
 }
 
 String formatOrderDateTime(BuildContext context, DateTime value) {
@@ -47,7 +47,7 @@ Future<void> showOrderItemInfoDialog(
     builder: (context) {
       final text = Theme.of(context).textTheme;
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.xl,
             AppSpacing.sm,
@@ -113,7 +113,7 @@ Future<void> showOrderItemInfoDialog(
                 ),
               const SizedBox(height: AppSpacing.lg),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.close),
@@ -141,7 +141,7 @@ Future<void> showOrderInfoDialog(
     builder: (context) {
       final text = Theme.of(context).textTheme;
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.xl,
             AppSpacing.sm,
@@ -216,7 +216,7 @@ Future<void> showOrderInfoDialog(
                 ),
               const SizedBox(height: AppSpacing.lg),
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.close),

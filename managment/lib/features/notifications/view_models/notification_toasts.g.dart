@@ -45,7 +45,7 @@ final class NotificationToastsProvider
 }
 
 String _$notificationToastsHash() =>
-    r'568e87a28eecd67169f1cd16e6dc24b0b6b0698d';
+    r'4969e3a7daeb91a1a9ba18b3a8c47dcbebfc2ad4';
 
 /// Live alerts piled at the top of the screen. The inbox keeps the history.
 

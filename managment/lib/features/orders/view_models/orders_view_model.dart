@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -60,74 +62,143 @@ class OrdersViewModel extends _$OrdersViewModel {
   /// True while the list follows the open cash register instead of a day chip.
   bool get followingRegister => _followRegister;
 
+  /// Grows with each reload. An answer for an older one is dropped, so a slow
+  /// request cannot fill the list with tickets from the previous filter.
+  var _request = 0;
+
+  /// Chips the tickets on screen were loaded with.
+  ({OrderStatus? status, OrderListDaySelection day, bool follow})? _shown;
+
+  void _markShown() => _shown = (
+    status: _statusFilter,
+    day: _dayFilter,
+    follow: _followRegister,
+  );
+
   @override
   Future<OrderBoardState> build(String buildingId) async {
     _buildingId = buildingId;
+    _request++;
     ref.watch(signedInActorIdProvider);
+    ref.listen(buildingSelectionProvider, (previous, next) {
+      // After a deep link the venue arrives later than this list.
+      if (_followRegister &&
+          (previous?.cashRegisterEnabled ?? false) !=
+              (next?.cashRegisterEnabled ?? false)) {
+        ref.invalidateSelf();
+      }
+    });
     if (buildingId.isEmpty) {
       return const OrderBoardState(orders: [], total: 0);
     }
+    // Keeps the shift alive while [_fetch] waits for it.
+    ref.listen(openCashRegisterProvider(buildingId), (_, _) {});
+    final request = _request;
     final page = await _fetch(0);
+    if (request == _request) {
+      _markShown();
+    }
     return OrderBoardState(orders: page.items, total: page.total);
   }
 
   /// Changes the status chip and reloads from the first page.
   Future<void> setStatusFilter(OrderStatus? status) async {
     if (_statusFilter == status) return;
-    _statusFilter = status;
-    await refresh();
+    await _filter(() => _statusFilter = status);
   }
 
   /// Changes the day chip and reloads from the first page.
   Future<void> setDayFilter(OrderListDaySelection selection) async {
     if (!_followRegister && _dayFilter == selection) return;
-    _followRegister = false;
-    _dayFilter = selection;
-    await refresh();
+    await _filter(() {
+      _followRegister = false;
+      _dayFilter = selection;
+    });
   }
 
   /// Follows the open register again. The day chips stay for another lookup.
   Future<void> followRegister() async {
     if (_followRegister) return;
-    _followRegister = true;
-    await refresh();
+    await _filter(() => _followRegister = true);
+  }
+
+  /// Applies [change] and loads. If that fails, the old chips come back with
+  /// the old tickets, so the list never shows one filter under another's name.
+  Future<void> _filter(void Function() change) {
+    change();
+    state = const AsyncLoading();
+    return _reload();
   }
 
   /// Remount: reset chips to All and the open register, or today.
   Future<void> onScreenAppeared() async {
-    _statusFilter = null;
-    _dayFilter = const OrderListDaySelection.today();
-    _followRegister = true;
-    await refresh();
+    if (_statusFilter == null && _followRegister) {
+      await refresh();
+      return;
+    }
+    await _filter(() {
+      _statusFilter = null;
+      _dayFilter = const OrderListDaySelection.today();
+      _followRegister = true;
+    });
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh() {
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
+    return _reload();
+  }
+
+  Future<void> _reload() async {
+    final request = ++_request;
     ref.invalidate(openCashRegisterProvider(_buildingId));
-    state = await AsyncValue.guard(() async {
+    final next = await AsyncValue.guard(() async {
       if (_buildingId.isEmpty) {
         return const OrderBoardState(orders: [], total: 0);
       }
       final page = await _fetch(0);
       return OrderBoardState(orders: page.items, total: page.total);
     });
+    if (request != _request || !ref.mounted) {
+      return;
+    }
+    final shown = _shown;
+    if (!next.hasError) {
+      _markShown();
+    } else if (state.hasValue && shown != null) {
+      _statusFilter = shown.status;
+      _dayFilter = shown.day;
+      _followRegister = shown.follow;
+    }
+    state = next;
   }
 
   /// Appends the next page when the list is near the end.
   Future<void> loadMore() async {
-    final current = state.asData?.value;
-    if (current == null || current.loadingMore || !current.hasMore) {
+    final current = state.value;
+    if (state.isLoading ||
+        current == null ||
+        current.loadingMore ||
+        !current.hasMore) {
       return;
     }
+    final request = _request;
     state = AsyncData(
       current.copyWith(loadingMore: true, clearMoreError: true),
     );
     try {
       final page = await _fetch(current.orders.length);
-      final seen = {for (final order in current.orders) order.id};
+      if (request != _request) {
+        return;
+      }
+      // A ticket may have changed while the page was loading.
+      final latest = state.value ?? current;
+      final seen = {for (final order in latest.orders) order.id};
       state = AsyncData(
-        current.copyWith(
+        latest.copyWith(
           orders: [
-            ...current.orders,
+            ...latest.orders,
             for (final order in page.items)
               if (!seen.contains(order.id)) order,
           ],
@@ -136,8 +207,11 @@ class OrdersViewModel extends _$OrdersViewModel {
         ),
       );
     } catch (error) {
+      if (request != _request) {
+        return;
+      }
       state = AsyncData(
-        current.copyWith(
+        (state.value ?? current).copyWith(
           loadingMore: false,
           moreErrorKey: mapError(error).l10nKey,
         ),
@@ -193,10 +267,18 @@ class OrdersViewModel extends _$OrdersViewModel {
           venueTableId: venueTableId,
           items: items,
         );
-    await refresh();
-    await _refreshTables();
-    await _refreshOutOfStock();
+    _refreshAfterChange();
     return saved;
+  }
+
+  /// The change is already saved, so the person does not wait for these, and
+  /// a failure here must not look like the change failed.
+  void _refreshAfterChange({bool tables = true}) {
+    if (tables) {
+      unawaited(refresh());
+      unawaited(_refreshTables());
+    }
+    unawaited(_refreshOutOfStock());
   }
 
   Future<OrderView> addItems({
@@ -207,7 +289,7 @@ class OrdersViewModel extends _$OrdersViewModel {
         .read(orderRepositoryProvider)
         .addItems(orderId: orderId, items: items);
     _patchOrder(saved);
-    await _refreshOutOfStock();
+    _refreshAfterChange(tables: false);
     return saved;
   }
 
@@ -223,15 +305,12 @@ class OrdersViewModel extends _$OrdersViewModel {
           status: status,
           cancellationReason: cancellationReason,
         );
+    _patchOrder(saved);
     if (saved.status == OrderStatus.payed ||
         saved.status == OrderStatus.cancelled) {
-      await refresh();
-      await _refreshTables();
-    } else {
-      _patchOrder(saved);
-    }
-    if (status == OrderItemStatus.cancelled) {
-      await _refreshOutOfStock();
+      _refreshAfterChange();
+    } else if (status == OrderItemStatus.cancelled) {
+      _refreshAfterChange(tables: false);
     }
     return saved;
   }
@@ -243,9 +322,8 @@ class OrdersViewModel extends _$OrdersViewModel {
     final saved = await ref
         .read(orderRepositoryProvider)
         .cancel(orderId, reason);
-    await refresh();
-    await _refreshTables();
-    await _refreshOutOfStock();
+    _patchOrder(saved);
+    _refreshAfterChange();
     return saved;
   }
 
@@ -272,8 +350,11 @@ class OrdersViewModel extends _$OrdersViewModel {
   }
 
   void _patchOrder(OrderView saved) {
-    final current = state.asData?.value;
-    if (current == null) {
+    final current = state.value;
+    if (current == null || state.isLoading) {
+      return;
+    }
+    if (!current.orders.any((order) => order.id == saved.id)) {
       return;
     }
     if (_statusFilter != null && saved.status != _statusFilter) {
@@ -297,4 +378,14 @@ class OrdersViewModel extends _$OrdersViewModel {
       ),
     );
   }
+}
+
+/// One ticket straight from the server.
+///
+/// The board and the list only hold the current day or shift, so a ticket
+/// opened from an alert, a link, or another filter is often in neither.
+@riverpod
+Future<OrderView> orderById(Ref ref, String orderId) {
+  ref.watch(signedInActorIdProvider);
+  return ref.read(orderRepositoryProvider).get(UuidValue.fromString(orderId));
 }

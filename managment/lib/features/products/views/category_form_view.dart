@@ -4,11 +4,12 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
-import '../../../core/widgets/app_loader.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/categories_view_model.dart';
+import '../widgets/form_support.dart';
 
 /// Full-screen create/edit category (mobile); wide layouts still use the dialog.
 class CategoryFormView extends ConsumerStatefulWidget {
@@ -64,7 +65,7 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
   }
 
   Future<void> _submit(MenuCategoryView? existing) async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (_saving || !validateAndReveal(_formKey)) {
       return;
     }
     setState(() {
@@ -92,7 +93,10 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
       if (!mounted) {
         return;
       }
-      popWithSnackBar(context, AppLocalizations.of(context)!.noticeSaved);
+      closeFormPage(
+        context,
+        parent: CategoriesRoute(buildingId: widget.buildingId),
+      );
     } catch (error) {
       if (!mounted) {
         return;
@@ -109,7 +113,7 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
     final async = ref.watch(categoryCatalogProvider(widget.buildingId));
-    final categories = async.asData?.value ?? const <MenuCategoryView>[];
+    final categories = async.value ?? const <MenuCategoryView>[];
     _fillFromList(categories);
 
     MenuCategoryView? existing;
@@ -122,79 +126,83 @@ class _CategoryFormViewState extends ConsumerState<CategoryFormView> {
       }
     }
 
-    return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: SizedBox.expand(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppBreakpoints.formMax),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              children: [
-                Text(
-                  _isEdit ? l10n.editCategory : l10n.addCategory,
-                  style: text.headlineSmall,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(l10n.categoryFormHint, style: text.bodyMedium),
-                const SizedBox(height: AppSpacing.lg),
-                if (_isEdit && async.isLoading && existing == null)
-                  const AppScreenLoader(),
-                if (_isEdit && async.hasError && existing == null) ...[
-                  LoadFailureNotice(error: async.error),
-                  AppErrorBanner(
-                    message: lookupError(l10n, mapError(async.error!).l10nKey),
+    if (_isEdit && !_filled) {
+      return MissingRecordView(
+        loading: async.isLoading,
+        error: async.error,
+        onRetry: () =>
+            ref.invalidate(categoryCatalogProvider(widget.buildingId)),
+        parent: CategoriesRoute(buildingId: widget.buildingId),
+      );
+    }
+
+    return PopScope(
+      canPop: !_saving,
+      child: ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: SizedBox.expand(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.formMax,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                children: [
+                  Text(
+                    _isEdit ? l10n.editCategory : l10n.addCategory,
+                    style: text.headlineSmall,
                   ),
-                ],
-                AppSurfaceCard(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AppTextField(
-                          controller: _name,
-                          label: l10n.categoryName,
-                          prefixIcon: Icons.category_outlined,
-                          validator: (value) {
-                            final n = value?.trim() ?? '';
-                            if (n.isEmpty || n.length > 80) {
-                              return l10n.validationCategoryName;
-                            }
-                            return null;
-                          },
-                        ),
-                        AppTextField(
-                          controller: _description,
-                          label: l10n.categoryDescription,
-                          prefixIcon: Icons.notes_outlined,
-                          helperText: l10n.optionalFieldHint,
-                          validator: (value) {
-                            final n = value?.trim() ?? '';
-                            if (n.length > 500) {
-                              return l10n.validationDescription;
-                            }
-                            return null;
-                          },
-                        ),
-                        if (_errorKey != null)
-                          AppErrorBanner(
-                            message: lookupError(l10n, _errorKey!),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(l10n.categoryFormHint, style: text.bodyMedium),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppSurfaceCard(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppTextField(
+                            controller: _name,
+                            label: l10n.categoryName,
+                            prefixIcon: Icons.category_outlined,
+                            validator: (value) => ProductValidators.text(
+                              value,
+                              max: 80,
+                              message: l10n.validationCategoryName,
+                            ),
                           ),
-                        const SizedBox(height: AppSpacing.md),
-                        AppFilledButton(
-                          label: _isEdit ? l10n.saveCategory : l10n.addCategory,
-                          busy: _saving,
-                          onPressed: (_isEdit && existing == null && !_filled)
-                              ? null
-                              : () => _submit(existing),
-                        ),
-                      ],
+                          AppTextField(
+                            controller: _description,
+                            label: l10n.categoryDescription,
+                            prefixIcon: Icons.notes_outlined,
+                            helperText: l10n.optionalFieldHint,
+                            validator: (value) => ProductValidators.text(
+                              value,
+                              max: 500,
+                              required: false,
+                              message: l10n.validationDescription,
+                            ),
+                          ),
+                          if (_errorKey != null)
+                            AppErrorBanner(
+                              message: lookupError(l10n, _errorKey!),
+                            ),
+                          const SizedBox(height: AppSpacing.md),
+                          AppFilledButton(
+                            label: _isEdit
+                                ? l10n.saveCategory
+                                : l10n.addCategory,
+                            busy: _saving,
+                            onPressed: () => _submit(existing),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

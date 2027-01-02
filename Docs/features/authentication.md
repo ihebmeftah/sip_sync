@@ -80,7 +80,7 @@ Wipe `.serverpod/development/pgdata` then `serverpod start` to reset and re-seed
 1. Sign-in → **Forgot password?** (owners only). Employees see “ask your manager”.
 2. `OwnerAuth.requestPasswordReset(email)` — always succeeds (no enumeration). If an owner exists, stores a hashed 6-digit OTP for 15 minutes (`password_reset` table).
 3. Until SMTP exists, the OTP is **logged** on the server and returned as `debugCode` in **development/test** only (shown in the UI for local demos).
-4. `OwnerAuth.confirmPasswordReset(email, code, newPassword)` — verifies OTP, updates hash, revokes **all** owner sessions.
+4. `OwnerAuth.confirmPasswordReset(email, code, newPassword)` — verifies OTP, updates hash, revokes **all** owner sessions. The screen can send the code again or go back to use another email.
 
 ### Authenticated calls
 

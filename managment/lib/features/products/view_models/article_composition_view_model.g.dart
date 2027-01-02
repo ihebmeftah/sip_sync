@@ -57,7 +57,7 @@ final class ArticleCompositionViewModelProvider
 }
 
 String _$articleCompositionViewModelHash() =>
-    r'b12d5d2cadd4b10e8b05345b31c8f1bc1c658d78';
+    r'6af4efbefcf12f64103bd189a52c3bf2e3c6415c';
 
 final class ArticleCompositionViewModelFamily extends $Family
     with

@@ -30,6 +30,7 @@ class _CancellationReasonDialogState extends State<_CancellationReasonDialog> {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.cancelReasonTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

@@ -40,7 +40,15 @@ class IngredientsViewModel extends _$IngredientsViewModel {
   late String _buildingId;
   var _offset = 0;
 
+  /// Grows with each load. Only the last one may fill the list.
+  var _request = 0;
+
   bool _outOfStockOnly = false;
+  bool? _shownFilter;
+
+  /// False when the last loaded rows belong to the other state of the chip,
+  /// so they must not be listed under it.
+  bool get rowsMatchFilter => _shownFilter == _outOfStockOnly;
 
   @override
   Future<IngredientPage> build(String buildingId) async {
@@ -48,13 +56,39 @@ class IngredientsViewModel extends _$IngredientsViewModel {
     _offset = 0;
     _outOfStockOnly = ref.watch(ingredientListFilterProvider(buildingId));
     ref.watch(signedInActorIdProvider);
-    return _load();
+    final request = ++_request;
+    final filter = _outOfStockOnly;
+    final page = await _load();
+    if (request == _request) {
+      _shownFilter = filter;
+    }
+    return page;
   }
 
   Future<void> refresh() async {
     ref.invalidate(ingredientCatalogProvider(_buildingId));
-    state = await AsyncValue.guard(_load);
+    if (!state.hasValue || !rowsMatchFilter) {
+      state = const AsyncLoading();
+    }
+    await _reload();
     await _refreshOutOfStock();
+  }
+
+  /// A failure keeps the page on screen and goes back to its offset, so the
+  /// next tap asks for the same page again instead of skipping it.
+  Future<void> _reload() async {
+    final request = ++_request;
+    final next = await AsyncValue.guard(_load);
+    if (request != _request || !ref.mounted) {
+      return;
+    }
+    final shown = state.value;
+    if (!next.hasError) {
+      _shownFilter = _outOfStockOnly;
+    } else if (shown != null && rowsMatchFilter) {
+      _offset = shown.offset;
+    }
+    state = next;
   }
 
   Future<void> previousPage() => _show(_offset - listPageSize);
@@ -64,7 +98,7 @@ class IngredientsViewModel extends _$IngredientsViewModel {
   Future<void> _show(int offset) async {
     _offset = offset < 0 ? 0 : offset;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    await _reload();
   }
 
   Future<IngredientPage> _load() async {
@@ -122,8 +156,8 @@ class IngredientsViewModel extends _$IngredientsViewModel {
     final saved = await ref
         .read(ingredientRepositoryProvider)
         .restock(id: id, quantity: quantity);
-    final current = state.asData?.value;
-    if (current == null || _outOfStockOnly) {
+    final current = state.value;
+    if (current == null || state.isLoading || _outOfStockOnly) {
       await refresh();
       return saved;
     } else {

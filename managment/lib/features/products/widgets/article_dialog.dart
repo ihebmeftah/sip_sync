@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/async_lists.dart';
 import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -13,6 +12,8 @@ import '../../../core/widgets/form_presentation.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/articles_view_model.dart';
 import '../view_models/categories_view_model.dart';
+import 'article_category_field.dart';
+import 'form_support.dart';
 
 /// Opens article create/edit — full screen on mobile, dialog on wide layouts.
 Future<bool> openArticleForm(
@@ -83,7 +84,8 @@ class _ArticleDialogState extends ConsumerState<_ArticleDialog> {
     if (price == price.roundToDouble()) {
       return '${price.round()}';
     }
-    return price.toStringAsFixed(2);
+    // All decimals: the dinar has three, and rounding here would be saved.
+    return '$price';
   }
 
   @override
@@ -95,7 +97,7 @@ class _ArticleDialogState extends ConsumerState<_ArticleDialog> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (_saving || !validateAndReveal(_formKey)) {
       return;
     }
     final categoryId = _categoryId;
@@ -103,7 +105,7 @@ class _ArticleDialogState extends ConsumerState<_ArticleDialog> {
       setState(() => _errorKey = 'validationArticleCategory');
       return;
     }
-    final price = double.tryParse(_price.text.trim().replaceAll(',', '.'));
+    final price = parseAmount(_price.text);
     if (price == null) {
       setState(() => _errorKey = 'errorInvalidInput');
       return;
@@ -155,137 +157,86 @@ class _ArticleDialogState extends ConsumerState<_ArticleDialog> {
     final categoriesAsync = ref.watch(
       categoryCatalogProvider(widget.buildingId),
     );
-    final categories = settledList(categoriesAsync);
-    final categoriesFailed = categories == null && categoriesAsync.hasError;
-    final categoriesPending = categories == null && !categoriesFailed;
-    final categoriesMissing = isSettledEmpty(categoriesAsync);
+    final canSave = categoriesAsync.value?.isNotEmpty ?? false;
 
-    return AlertDialog(
-      title: Text(_isEdit ? l10n.editArticle : l10n.addArticle),
-      content: SizedBox(
-        width: 380,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.articleFormHint, style: text.bodyMedium),
-              const SizedBox(height: AppSpacing.lg),
-              if (categoriesPending)
-                const AppScreenLoader(compact: true)
-              else if (categoriesFailed)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LoadFailureNotice(error: categoriesAsync.error),
-                    AppErrorBanner(
-                      message: lookupError(
-                        l10n,
-                        mapError(categoriesAsync.error!).l10nKey,
-                      ),
-                    ),
-                  ],
-                )
-              else if (categoriesMissing)
-                AppErrorBanner(message: l10n.articlesNeedCategory)
-              else
-                DropdownButtonFormField<UuidValue>(
-                  initialValue:
-                      _categoryId != null &&
-                          categories!.any((c) => c.id == _categoryId)
-                      ? _categoryId
-                      : null,
-                  decoration: InputDecoration(
-                    labelText: l10n.articleCategory,
-                    prefixIcon: const Icon(Icons.category_outlined),
-                  ),
-                  items: [
-                    for (final category in categories!)
-                      DropdownMenuItem(
-                        value: category.id,
-                        child: Text(category.name),
-                      ),
-                  ],
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(_isEdit ? l10n.editArticle : l10n.addArticle),
+        content: SizedBox(
+          width: 380,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.articleFormHint, style: text.bodyMedium),
+                const SizedBox(height: AppSpacing.lg),
+                ArticleCategoryField(
+                  buildingId: widget.buildingId,
+                  value: _categoryId,
                   onChanged: (value) => setState(() => _categoryId = value),
-                  validator: (value) {
-                    if (value == null) {
-                      return l10n.validationArticleCategory;
-                    }
-                    return null;
-                  },
                 ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                controller: _name,
-                label: l10n.articleName,
-                prefixIcon: Icons.restaurant_menu_outlined,
-                validator: (value) {
-                  final n = value?.trim() ?? '';
-                  if (n.isEmpty || n.length > 80) {
-                    return l10n.validationArticleName;
-                  }
-                  return null;
-                },
-              ),
-              AppTextField(
-                controller: _description,
-                label: l10n.articleDescription,
-                prefixIcon: Icons.notes_outlined,
-                helperText: l10n.optionalFieldHint,
-                validator: (value) {
-                  final n = value?.trim() ?? '';
-                  if (n.length > 500) {
-                    return l10n.validationDescription;
-                  }
-                  return null;
-                },
-              ),
-              AppTextField(
-                controller: _price,
-                label: l10n.articlePrice,
-                prefixIcon: Icons.payments_outlined,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                AppTextField(
+                  controller: _name,
+                  label: l10n.articleName,
+                  prefixIcon: Icons.restaurant_menu_outlined,
+                  validator: (value) => ProductValidators.text(
+                    value,
+                    max: 80,
+                    message: l10n.validationArticleName,
+                  ),
                 ),
-                validator: (value) {
-                  final price = double.tryParse(
-                    (value ?? '').trim().replaceAll(',', '.'),
-                  );
-                  if (price == null || price <= 0 || price > 1000000) {
-                    return l10n.validationArticlePrice;
-                  }
-                  return null;
-                },
-              ),
-              if (_errorKey != null)
-                AppErrorBanner(
-                  message: _errorKey == 'validationArticleCategory'
-                      ? l10n.validationArticleCategory
-                      : lookupError(l10n, _errorKey!),
+                AppTextField(
+                  controller: _description,
+                  label: l10n.articleDescription,
+                  prefixIcon: Icons.notes_outlined,
+                  helperText: l10n.optionalFieldHint,
+                  validator: (value) => ProductValidators.text(
+                    value,
+                    max: 500,
+                    required: false,
+                    message: l10n.validationDescription,
+                  ),
                 ),
-            ],
+                AppTextField(
+                  controller: _price,
+                  label: l10n.articlePrice,
+                  prefixIcon: Icons.payments_outlined,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (value) => ProductValidators.price(l10n, value),
+                ),
+                if (_errorKey != null)
+                  AppErrorBanner(
+                    message: _errorKey == 'validationArticleCategory'
+                        ? l10n.validationArticleCategory
+                        : lookupError(l10n, _errorKey!),
+                  ),
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: _saving || !canSave ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: AppBusyIndicator(),
+                  )
+                : Text(_isEdit ? l10n.saveArticle : l10n.addArticle),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed:
-              _saving ||
-                  categoriesPending ||
-                  categoriesFailed ||
-                  categoriesMissing
-              ? null
-              : _submit,
-          child: _saving
-              ? const SizedBox(width: 18, height: 18, child: AppBusyIndicator())
-              : Text(_isEdit ? l10n.saveArticle : l10n.addArticle),
-        ),
-      ],
     );
   }
 }

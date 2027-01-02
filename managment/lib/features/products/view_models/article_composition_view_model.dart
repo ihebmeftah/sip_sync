@@ -12,12 +12,16 @@ class ArticleCompositionViewModel extends _$ArticleCompositionViewModel {
   late String _articleId;
   late String _buildingId;
 
+  /// Grows with each load, so a slow older answer never replaces a newer one.
+  var _request = 0;
+
   @override
   Future<List<ArticleCompositionView>> build({
     required String buildingId,
     required String articleId,
   }) async {
     _buildingId = buildingId;
+    _request++;
     _articleId = articleId;
     ref.watch(signedInActorIdProvider);
     if (articleId.isEmpty) {
@@ -29,7 +33,11 @@ class ArticleCompositionViewModel extends _$ArticleCompositionViewModel {
   }
 
   Future<void> refresh() async {
-    state = await AsyncValue.guard(() async {
+    final request = ++_request;
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
+    final next = await AsyncValue.guard(() async {
       if (_articleId.isEmpty) {
         return const <ArticleCompositionView>[];
       }
@@ -37,6 +45,9 @@ class ArticleCompositionViewModel extends _$ArticleCompositionViewModel {
           .read(articleCompositionRepositoryProvider)
           .list(UuidValue.fromString(_articleId));
     });
+    if (request == _request && ref.mounted) {
+      state = next;
+    }
   }
 
   Future<void> addLine({

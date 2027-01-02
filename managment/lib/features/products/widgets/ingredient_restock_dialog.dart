@@ -10,6 +10,7 @@ import '../../../core/widgets/app_loader.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/ingredients_view_model.dart';
 import 'unit_labels.dart';
+import 'form_support.dart';
 
 /// Dialog to add incoming quantity to an ingredient’s current stock.
 Future<bool> showIngredientRestockDialog(
@@ -60,12 +61,9 @@ class _IngredientRestockDialogState
     super.dispose();
   }
 
-  double? _parse(String raw) =>
-      double.tryParse(raw.trim().replaceAll(',', '.'));
-
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final quantity = _parse(_qty.text);
+    if (_saving || !validateAndReveal(_formKey)) return;
+    final quantity = parseAmount(_qty.text);
     if (quantity == null || quantity <= 0) {
       setState(() => _errorKey = 'errorInvalidInput');
       return;
@@ -95,64 +93,66 @@ class _IngredientRestockDialogState
     final text = Theme.of(context).textTheme;
     final unit = unitTypeAbbrev(l10n, widget.ingredient.unit);
 
-    return AlertDialog(
-      title: Text(l10n.ingredientRestock),
-      content: SizedBox(
-        width: 360,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.ingredientRestockHint(widget.ingredient.name),
-                style: text.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                l10n.ingredientStockLine(
-                  _fmt(widget.ingredient.currentStock),
-                  unit,
-                  _fmt(widget.ingredient.thresholdStock),
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(l10n.ingredientRestock),
+        content: SizedBox(
+          width: 360,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.ingredientRestockHint(widget.ingredient.name),
+                  style: text.bodyMedium,
                 ),
-                style: text.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                controller: _qty,
-                label: l10n.ingredientRestockQuantity,
-                prefixIcon: Icons.add_box_outlined,
-                helperText: unit,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  l10n.ingredientStockLine(
+                    _fmt(widget.ingredient.currentStock),
+                    unit,
+                    _fmt(widget.ingredient.thresholdStock),
+                  ),
+                  style: text.bodySmall,
                 ),
-                validator: (value) {
-                  final n = _parse(value ?? '');
-                  if (n == null || n <= 0) {
-                    return l10n.validationIngredientRestock;
-                  }
-                  return null;
-                },
-              ),
-              if (_errorKey != null)
-                AppErrorBanner(message: lookupError(l10n, _errorKey!)),
-            ],
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  controller: _qty,
+                  label: l10n.ingredientRestockQuantity,
+                  prefixIcon: Icons.add_box_outlined,
+                  helperText: unit,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (value) => ProductValidators.restock(l10n, value),
+                ),
+                if (_errorKey != null)
+                  AppErrorBanner(message: lookupError(l10n, _errorKey!)),
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: AppBusyIndicator(),
+                  )
+                : Text(l10n.ingredientRestock),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _submit,
-          child: _saving
-              ? const SizedBox(width: 18, height: 18, child: AppBusyIndicator())
-              : Text(l10n.ingredientRestock),
-        ),
-      ],
     );
   }
 

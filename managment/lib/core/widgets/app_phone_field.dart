@@ -35,6 +35,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   late final TextEditingController _national;
   late WorldCountry _country;
 
+  /// Last value this field reported. The parent hands it straight back.
+  String? _emitted;
+
   @override
   void initState() {
     super.initState();
@@ -46,7 +49,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   @override
   void didUpdateWidget(covariant AppPhoneField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value) {
+    // Countries share dial codes (+1, +7, +44). Splitting our own value again
+    // would switch the chosen country while the user types.
+    if (oldWidget.value != widget.value && widget.value != _emitted) {
       _applyIncoming(widget.value);
     }
   }
@@ -65,11 +70,11 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
   void _emit() {
     final national = _national.text.trim();
-    if (national.isEmpty) {
-      widget.onChanged('');
-      return;
-    }
-    widget.onChanged(PhoneNumbers.compose(_country, national));
+    final value = national.isEmpty
+        ? ''
+        : PhoneNumbers.compose(_country, national);
+    _emitted = value;
+    widget.onChanged(value);
   }
 
   @override
@@ -82,66 +87,74 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final dial = PhoneNumbers.dialDigits(_country);
+    final code = AppDropdownField<String>(
+      label: l10n.phoneCountryCode,
+      value: _country.codeShort,
+      compact: true,
+      items: [
+        for (final country in PhoneNumbers.dialCountries)
+          DropdownMenuItem(
+            value: country.codeShort,
+            child: Text(
+              '${country.emoji} +${PhoneNumbers.dialDigits(country)}',
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+      ],
+      onChanged: (code) {
+        if (code == null) return;
+        setState(() {
+          _country = WorldCountry.fromCodeShort(code);
+        });
+        _emit();
+      },
+    );
+    final number = AppTextField(
+      controller: _national,
+      label: widget.label,
+      helperText:
+          widget.helperText ??
+          l10n.phoneCountryHint(
+            '${_country.emoji} ${_country.name.common} (+$dial)',
+          ),
+      prefixIcon: widget.prefixIcon,
+      compact: true,
+      keyboardType: TextInputType.phone,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      onChanged: (_) => _emit(),
+      validator: (value) {
+        final full = PhoneNumbers.compose(_country, value ?? '');
+        if (widget.optional && (value == null || value.isEmpty)) {
+          return null;
+        }
+        return FormValidators.phone(l10n, full);
+      },
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Measured here, not on the screen: a narrow card on a desktop leaves
+          // as little room for the digits as a phone does.
+          if (constraints.maxWidth < 420) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                code,
+                const SizedBox(height: AppSpacing.md),
+                number,
+              ],
+            );
+          }
+          return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 168,
-                child: AppDropdownField<String>(
-                  label: l10n.phoneCountryCode,
-                  value: _country.codeShort,
-                  compact: true,
-                  items: [
-                    for (final country in PhoneNumbers.dialCountries)
-                      DropdownMenuItem(
-                        value: country.codeShort,
-                        child: Text(
-                          '${country.emoji} +${PhoneNumbers.dialDigits(country)}',
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (code) {
-                    if (code == null) return;
-                    setState(() {
-                      _country = WorldCountry.fromCodeShort(code);
-                    });
-                    _emit();
-                  },
-                ),
-              ),
+              SizedBox(width: 152, child: code),
               const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: AppTextField(
-                  controller: _national,
-                  label: widget.label,
-                  helperText:
-                      widget.helperText ??
-                      l10n.phoneCountryHint(
-                        '${_country.emoji} ${_country.name.common} (+$dial)',
-                      ),
-                  prefixIcon: widget.prefixIcon,
-                  compact: true,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (_) => _emit(),
-                  validator: (value) {
-                    final full = PhoneNumbers.compose(_country, value ?? '');
-                    if (widget.optional && (value == null || value.isEmpty)) {
-                      return null;
-                    }
-                    return FormValidators.phone(l10n, full);
-                  },
-                ),
-              ),
+              Expanded(child: number),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

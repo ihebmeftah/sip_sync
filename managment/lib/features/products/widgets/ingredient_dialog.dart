@@ -12,6 +12,7 @@ import '../../../core/widgets/form_presentation.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/ingredients_view_model.dart';
 import 'unit_labels.dart';
+import 'form_support.dart';
 
 /// Opens ingredient create — full screen on mobile, dialog on wide layouts.
 Future<bool> openIngredientForm(
@@ -72,15 +73,12 @@ class _IngredientDialogState extends ConsumerState<_IngredientDialog> {
     super.dispose();
   }
 
-  double? _parseStock(String raw) =>
-      double.tryParse(raw.trim().replaceAll(',', '.'));
-
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (_saving || !validateAndReveal(_formKey)) {
       return;
     }
-    final current = _parseStock(_current.text);
-    final threshold = _parseStock(_threshold.text);
+    final current = parseAmount(_current.text);
+    final threshold = parseAmount(_threshold.text);
     if (current == null || threshold == null) {
       setState(() => _errorKey = 'errorInvalidInput');
       return;
@@ -118,98 +116,92 @@ class _IngredientDialogState extends ConsumerState<_IngredientDialog> {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
 
-    return AlertDialog(
-      title: Text(l10n.addIngredient),
-      content: SizedBox(
-        width: 380,
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.ingredientFormHint, style: text.bodyMedium),
-                const SizedBox(height: AppSpacing.lg),
-                AppTextField(
-                  controller: _name,
-                  label: l10n.ingredientName,
-                  prefixIcon: Icons.science_outlined,
-                  validator: (value) {
-                    final n = value?.trim() ?? '';
-                    if (n.isEmpty || n.length > 80) {
-                      return l10n.validationIngredientName;
-                    }
-                    return null;
-                  },
-                ),
-                AppDropdownField<UnitsType>(
-                  label: l10n.ingredientUnit,
-                  value: _unit,
-                  prefixIcon: Icons.straighten_outlined,
-                  items: [
-                    for (final unit in UnitsType.values)
-                      DropdownMenuItem(
-                        value: unit,
-                        child: Text(unitTypeLabel(l10n, unit)),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _unit = value);
-                    }
-                  },
-                ),
-                AppTextField(
-                  controller: _current,
-                  label: l10n.ingredientCurrentStock,
-                  prefixIcon: Icons.inventory_2_outlined,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(l10n.addIngredient),
+        content: SizedBox(
+          width: 380,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.ingredientFormHint, style: text.bodyMedium),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppTextField(
+                    controller: _name,
+                    label: l10n.ingredientName,
+                    prefixIcon: Icons.science_outlined,
+                    validator: (value) => ProductValidators.text(
+                      value,
+                      max: 80,
+                      message: l10n.validationIngredientName,
+                    ),
                   ),
-                  validator: (value) {
-                    final n = _parseStock(value ?? '');
-                    if (n == null || n < 0) {
-                      return l10n.validationIngredientStock;
-                    }
-                    return null;
-                  },
-                ),
-                AppTextField(
-                  controller: _threshold,
-                  label: l10n.ingredientThresholdStock,
-                  prefixIcon: Icons.warning_amber_outlined,
-                  helperText: l10n.ingredientThresholdHint,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  AppDropdownField<UnitsType>(
+                    label: l10n.ingredientUnit,
+                    value: _unit,
+                    prefixIcon: Icons.straighten_outlined,
+                    items: [
+                      for (final unit in UnitsType.values)
+                        DropdownMenuItem(
+                          value: unit,
+                          child: Text(unitTypeLabel(l10n, unit)),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _unit = value);
+                      }
+                    },
                   ),
-                  validator: (value) {
-                    final n = _parseStock(value ?? '');
-                    if (n == null || n < 0) {
-                      return l10n.validationIngredientStock;
-                    }
-                    return null;
-                  },
-                ),
-                if (_errorKey != null)
-                  AppErrorBanner(message: lookupError(l10n, _errorKey!)),
-              ],
+                  AppTextField(
+                    controller: _current,
+                    label: l10n.ingredientCurrentStock,
+                    prefixIcon: Icons.inventory_2_outlined,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (value) => ProductValidators.stock(l10n, value),
+                  ),
+                  AppTextField(
+                    controller: _threshold,
+                    label: l10n.ingredientThresholdStock,
+                    prefixIcon: Icons.warning_amber_outlined,
+                    helperText: l10n.ingredientThresholdHint,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    validator: (value) => ProductValidators.stock(l10n, value),
+                  ),
+                  if (_errorKey != null)
+                    AppErrorBanner(message: lookupError(l10n, _errorKey!)),
+                ],
+              ),
             ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: AppBusyIndicator(),
+                  )
+                : Text(l10n.addIngredient),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _submit,
-          child: _saving
-              ? const SizedBox(width: 18, height: 18, child: AppBusyIndicator())
-              : Text(l10n.addIngredient),
-        ),
-      ],
     );
   }
 }

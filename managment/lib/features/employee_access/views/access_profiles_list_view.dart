@@ -4,12 +4,12 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/list_page_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/access_profiles_view_model.dart';
@@ -19,6 +19,19 @@ class AccessProfilesListView extends ConsumerWidget {
   const AccessProfilesListView({super.key, required this.buildingId});
 
   final String buildingId;
+
+  Future<void> _turnPage(
+    BuildContext context,
+    Future<void> Function() load,
+  ) async {
+    try {
+      await load();
+    } catch (error) {
+      if (context.mounted) {
+        showFailureSnackBar(context, error);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,23 +96,14 @@ class AccessProfilesListView extends ConsumerWidget {
               else
                 async.when(
                   loading: () => const AppScreenLoader(),
-                  error: (error, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      LoadFailureNotice(error: error),
-                      AppErrorBanner(
-                        message: lookupError(l10n, mapError(error).l10nKey),
-                      ),
-                      TextButton(
-                        onPressed: () => ref
-                            .read(
-                              accessProfilesViewModelProvider(buildingId)
-                                  .notifier,
-                            )
-                            .refresh(),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
+                  error: (error, _) => AppLoadErrorView(
+                    error: error,
+                    retrying: async.isLoading,
+                    onRetry: () => ref
+                        .read(
+                          accessProfilesViewModelProvider(buildingId).notifier,
+                        )
+                        .refresh(),
                   ),
                   data: (page) {
                     final profiles = page.items;
@@ -137,18 +141,24 @@ class AccessProfilesListView extends ConsumerWidget {
                           total: page.total,
                           limit: page.limit,
                           offset: page.offset,
-                          onPrevious: () => ref
-                              .read(
-                                accessProfilesViewModelProvider(buildingId)
-                                    .notifier,
-                              )
-                              .previousPage(),
-                          onNext: () => ref
-                              .read(
-                                accessProfilesViewModelProvider(buildingId)
-                                    .notifier,
-                              )
-                              .nextPage(),
+                          onPrevious: () => _turnPage(
+                            context,
+                            ref
+                                .read(
+                                  accessProfilesViewModelProvider(buildingId)
+                                      .notifier,
+                                )
+                                .previousPage,
+                          ),
+                          onNext: () => _turnPage(
+                            context,
+                            ref
+                                .read(
+                                  accessProfilesViewModelProvider(buildingId)
+                                      .notifier,
+                                )
+                                .nextPage,
+                          ),
                         ),
                       ],
                     );
@@ -169,6 +179,8 @@ class AccessProfilesListView extends ConsumerWidget {
     if (profile.preparation) flags.add(l10n.accessFlagPrep);
     if (profile.serving) flags.add(l10n.accessFlagServe);
     if (profile.consultAllOrders) flags.add(l10n.accessFlagConsultAll);
+    if (profile.reservations) flags.add(l10n.accessReservations);
+    if (profile.cashRegister) flags.add(l10n.accessCashRegister);
     if (flags.isEmpty) return l10n.accessNoFlags;
     return flags.join(' · ');
   }

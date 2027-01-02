@@ -9,12 +9,16 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/refresh_on_appear.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../orders/widgets/order_item_info_sheet.dart';
+import '../widgets/list_header.dart';
 import '../view_models/articles_view_model.dart';
 import '../view_models/categories_view_model.dart';
 import '../widgets/article_composition_dialog.dart';
 import '../widgets/article_dialog.dart';
+import '../widgets/category_dialog.dart';
 
 /// Per-building article list with owner create/edit dialogs.
 class ArticlesListView extends ConsumerStatefulWidget {
@@ -59,7 +63,7 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
     final inventoryLocked = building?.pack.inventory == false;
     final addLocked = packCapReached(
       max: building?.pack.maxArticles,
-      current: async.asData?.value.length ?? 0,
+      current: async.value?.length ?? 0,
     );
     final categoriesAsync = ref.watch(
       categoryCatalogProvider(widget.buildingId),
@@ -74,26 +78,11 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.navArticles, style: text.headlineSmall),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          l10n.articlesHint,
-                          style: text.bodyMedium,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (isOwner) ...[
-                    const SizedBox(width: AppSpacing.sm),
+              ListHeader(
+                title: l10n.navArticles,
+                hint: l10n.articlesHint,
+                actions: [
+                  if (isOwner)
                     PackLockedAction(
                       locked: addLocked,
                       child: FilledButton.icon(
@@ -110,13 +99,12 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
                         label: AppButtonLabel(l10n.addArticle),
                       ),
                     ),
-                  ],
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
               if (isOwner &&
                   categoriesAsync.hasError &&
-                  categoriesAsync.asData == null)
+                  !categoriesAsync.hasValue)
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                   child: Column(
@@ -129,33 +117,48 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
                           mapError(categoriesAsync.error!).l10nKey,
                         ),
                       ),
+                      TextButton(
+                        onPressed: categoriesAsync.isLoading
+                            ? null
+                            : () => ref.invalidate(
+                                categoryCatalogProvider(widget.buildingId),
+                              ),
+                        child: Text(l10n.retry),
+                      ),
                     ],
                   ),
                 )
               else if (isOwner && isSettledEmpty(categoriesAsync))
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-                  child: AppErrorBanner(message: l10n.articlesNeedCategory),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppErrorBanner(message: l10n.articlesNeedCategory),
+                      OutlinedButton.icon(
+                        onPressed: () => openCategoryForm(
+                          context,
+                          buildingId: widget.buildingId,
+                        ),
+                        icon: const Icon(Icons.add),
+                        label: AppButtonLabel(l10n.addCategory),
+                      ),
+                    ],
+                  ),
                 ),
+              // A failed refresh keeps the list; this says it failed.
+              if (async.hasValue) LoadFailureNotice(error: async.error),
               async.when(
+                skipError: true,
                 loading: () => const AppScreenLoader(),
-                error: (error, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LoadFailureNotice(error: error),
-                    AppErrorBanner(
-                      message: lookupError(l10n, mapError(error).l10nKey),
-                    ),
-                    TextButton(
-                      onPressed: () => ref
-                          .read(
-                            articlesViewModelProvider(widget.buildingId)
-                                .notifier,
-                          )
-                          .refresh(),
-                      child: Text(l10n.retry),
-                    ),
-                  ],
+                error: (error, _) => AppLoadErrorView(
+                  error: error,
+                  retrying: async.isLoading,
+                  onRetry: ref
+                      .read(
+                        articlesViewModelProvider(widget.buildingId).notifier,
+                      )
+                      .refresh,
                 ),
                 data: (articles) {
                   if (articles.isEmpty) {
@@ -193,7 +196,7 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
                                   ].join(' · '),
                                 ),
                                 trailing: Text(
-                                  _formatMoney(article.price, currency),
+                                  formatOrderMoney(article.price, currency),
                                   style: text.titleSmall?.copyWith(
                                     color: scheme.primary,
                                     fontWeight: FontWeight.w700,
@@ -207,27 +210,36 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
                                       )
                                     : null,
                               ),
-                              PackLockedAction(
-                                locked: inventoryLocked,
-                                child: TextButton.icon(
-                                  onPressed: inventoryLocked
-                                      ? null
-                                      : () => openArticleComposition(
-                                          context,
-                                          buildingId: widget.buildingId,
-                                          article: article,
-                                        ),
-                                  icon: const Icon(Icons.blender_outlined),
-                                  label: Text(
-                                    article.compositionLineCount == 0
-                                        ? l10n.compositionNone
-                                        : l10n.compositionCount(
-                                            article.compositionLineCount,
-                                          ),
+                              // Starts under the article name.
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 44,
+                                ),
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: PackLockedAction(
+                                    locked: inventoryLocked,
+                                    child: TextButton.icon(
+                                      onPressed: inventoryLocked
+                                          ? null
+                                          : () => openArticleComposition(
+                                              context,
+                                              buildingId: widget.buildingId,
+                                              article: article,
+                                            ),
+                                      icon: const Icon(Icons.blender_outlined),
+                                      label: Text(
+                                        article.compositionLineCount == 0
+                                            ? l10n.compositionNone
+                                            : l10n.compositionCount(
+                                                article.compositionLineCount,
+                                              ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                              const Divider(),
+                              if (article != articles.last) const Divider(),
                             ],
                           ),
                       ],
@@ -240,15 +252,5 @@ class _ArticlesListViewState extends ConsumerState<ArticlesListView> {
         ),
       ),
     );
-  }
-
-  String _formatMoney(double price, String currency) {
-    final amount = price == price.roundToDouble()
-        ? '${price.round()}'
-        : price.toStringAsFixed(2);
-    if (currency.isEmpty) {
-      return amount;
-    }
-    return '$amount $currency';
   }
 }

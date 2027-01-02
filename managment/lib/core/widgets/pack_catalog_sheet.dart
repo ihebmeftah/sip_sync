@@ -6,11 +6,9 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../di/app_providers.dart';
-import '../errors/app_notice.dart';
-import '../errors/error_mapper.dart';
 import '../theme/app_tokens.dart';
-import 'app_controls.dart';
 import 'app_loader.dart';
+import 'app_status_views.dart';
 
 /// Opens the public plan catalog.
 ///
@@ -99,18 +97,12 @@ class _PackCatalogSheet extends ConsumerWidget {
         Expanded(
           child: async.when(
             loading: () => const AppScreenLoader(),
-            error: (error, _) => ListView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              children: [
-                LoadFailureNotice(error: error),
-                AppErrorBanner(
-                  message: lookupError(l10n, mapError(error).l10nKey),
-                ),
-                TextButton(
-                  onPressed: () => ref.invalidate(publicPacksProvider),
-                  child: Text(l10n.retry),
-                ),
-              ],
+            error: (error, _) => SingleChildScrollView(
+              child: AppLoadErrorView(
+                error: error,
+                retrying: async.isLoading,
+                onRetry: () => ref.invalidate(publicPacksProvider),
+              ),
             ),
             data: (packs) {
               final sorted = [...packs]

@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/list_page_bar.dart';
 import '../../../core/widgets/refresh_on_appear.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../widgets/list_header.dart';
 import '../view_models/categories_view_model.dart';
 import '../widgets/category_dialog.dart';
 
@@ -42,13 +43,12 @@ class _CategoriesListViewState extends ConsumerState<CategoriesListView> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final isOwner = ref.watch(appSessionStoreProvider).isOwner;
     final async = ref.watch(categoriesViewModelProvider(widget.buildingId));
     final addLocked = packCapReached(
       max: ref.watch(buildingSelectionProvider)?.pack.maxCategories,
-      current: async.asData?.value.total ?? 0,
+      current: async.value?.total ?? 0,
     );
 
     return ColoredBox(
@@ -60,19 +60,10 @@ class _CategoriesListViewState extends ConsumerState<CategoriesListView> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.navCategories, style: text.headlineSmall),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(l10n.categoriesHint, style: text.bodyMedium),
-                      ],
-                    ),
-                  ),
+              ListHeader(
+                title: l10n.navCategories,
+                hint: l10n.categoriesHint,
+                actions: [
                   if (isOwner)
                     PackLockedAction(
                       locked: addLocked,
@@ -93,25 +84,19 @@ class _CategoriesListViewState extends ConsumerState<CategoriesListView> {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
+              // A failed refresh keeps the list; this says it failed.
+              if (async.hasValue) LoadFailureNotice(error: async.error),
               async.when(
+                skipError: true,
                 loading: () => const AppScreenLoader(),
-                error: (error, _) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LoadFailureNotice(error: error),
-                    AppErrorBanner(
-                      message: lookupError(l10n, mapError(error).l10nKey),
-                    ),
-                    TextButton(
-                      onPressed: () => ref
-                          .read(
-                            categoriesViewModelProvider(widget.buildingId)
-                                .notifier,
-                          )
-                          .refresh(),
-                      child: Text(l10n.retry),
-                    ),
-                  ],
+                error: (error, _) => AppLoadErrorView(
+                  error: error,
+                  retrying: async.isLoading,
+                  onRetry: ref
+                      .read(
+                        categoriesViewModelProvider(widget.buildingId).notifier,
+                      )
+                      .refresh,
                 ),
                 data: (page) {
                   final categories = page.items;

@@ -39,19 +39,24 @@ class AuthShell extends StatelessWidget {
           return Column(
             children: [
               SizedBox(
-                // Keep enough room for the badge + title + body on phones;
-                // never steal more than ~38% from the form.
-                height: math
-                    .min(260.0, math.max(168.0, constraints.maxHeight * 0.32))
-                    .clamp(0.0, constraints.maxHeight * 0.38)
-                    .toDouble(),
+                // Only the logo and title, so the whole sign-in form fits under
+                // them without scrolling.
+                height: math.min(
+                  MediaQuery.paddingOf(context).top + 116,
+                  constraints.maxHeight * 0.38,
+                ),
                 width: double.infinity,
                 child: _HeroPanel(l10n: l10n, expanded: false),
               ),
               Expanded(
-                child: ColoredBox(
-                  color: Theme.of(context).colorScheme.surface,
-                  child: _FormPane(form: form),
+                // The hero already covers the status bar.
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  child: ColoredBox(
+                    color: Theme.of(context).colorScheme.surface,
+                    child: _FormPane(form: form),
+                  ),
                 ),
               ),
             ],
@@ -112,12 +117,16 @@ class _HeroPanel extends StatelessWidget {
         CustomPaint(painter: _OpsPainter(scheme: scheme)),
         LayoutBuilder(
           builder: (context, constraints) {
-            final tight = !expanded && constraints.maxHeight < 200;
-            final pad = expanded
-                ? AppSpacing.xxl
-                : (tight ? AppSpacing.md : AppSpacing.xl);
+            final pad = expanded ? AppSpacing.xxl : AppSpacing.xl;
             return Padding(
-              padding: EdgeInsets.all(pad),
+              padding: expanded
+                  ? const EdgeInsets.all(AppSpacing.xxl)
+                  : EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                      AppSpacing.xl,
+                      AppSpacing.md,
+                    ),
               child: Align(
                 alignment: AlignmentDirectional.bottomStart,
                 child: FittedBox(
@@ -133,15 +142,17 @@ class _HeroPanel extends StatelessWidget {
                       children: [
                         Image.asset(
                           'assets/branding/logo.png',
-                          height: expanded ? 56 : (tight ? 36 : 44),
+                          height: expanded ? 56 : 40,
                           fit: BoxFit.contain,
                           alignment: AlignmentDirectional.centerStart,
                           semanticLabel: l10n.appTitle,
                         ),
-                        SizedBox(height: tight ? AppSpacing.sm : AppSpacing.lg),
+                        SizedBox(
+                          height: expanded ? AppSpacing.lg : AppSpacing.sm,
+                        ),
                         Text(
                           l10n.atmosphereTitle,
-                          maxLines: tight ? 2 : 3,
+                          maxLines: expanded ? 3 : 2,
                           overflow: TextOverflow.ellipsis,
                           style:
                               (expanded
@@ -149,18 +160,20 @@ class _HeroPanel extends StatelessWidget {
                                       : text.headlineSmall)
                                   ?.copyWith(color: scheme.onPrimaryContainer),
                         ),
-                        SizedBox(height: tight ? AppSpacing.xs : AppSpacing.md),
-                        Text(
-                          l10n.atmosphereBody,
-                          maxLines: tight ? 2 : 4,
-                          overflow: TextOverflow.ellipsis,
-                          style: text.bodyLarge?.copyWith(
-                            color: scheme.onPrimaryContainer.withValues(
-                              alpha: 0.82,
+                        if (expanded) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            l10n.atmosphereBody,
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyLarge?.copyWith(
+                              color: scheme.onPrimaryContainer.withValues(
+                                alpha: 0.82,
+                              ),
+                              height: 1.4,
                             ),
-                            height: 1.4,
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),

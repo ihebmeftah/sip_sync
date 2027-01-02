@@ -7,6 +7,27 @@ import '../../l10n/generated/app_localizations.dart';
 import '../theme/app_tokens.dart';
 import 'app_loader.dart';
 
+/// Validates [formKey] and scrolls to the first field that needs attention.
+///
+/// On a long form the save button is far from the field at fault, and without
+/// this a tap on it looks as if nothing happened.
+bool validateAndReveal(GlobalKey<FormState> formKey) {
+  final form = formKey.currentState;
+  if (form == null) {
+    return false;
+  }
+  final invalid = form.validateGranularly();
+  if (invalid.isEmpty) {
+    return true;
+  }
+  Scrollable.ensureVisible(
+    invalid.first.context,
+    alignment: 0.2,
+    duration: const Duration(milliseconds: 250),
+  );
+  return false;
+}
+
 class AppFilledButton extends StatelessWidget {
   const AppFilledButton({
     super.key,
@@ -55,6 +76,8 @@ class AppTextField extends StatefulWidget {
     this.inputFormatters,
     this.suffixIcon,
     this.compact = false,
+    this.errorText,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -71,6 +94,12 @@ class AppTextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final Widget? suffixIcon;
   final bool compact;
+
+  /// A server error about this field. It wins over [validator].
+  final String? errorText;
+
+  /// Runs on the keyboard's done key, so the last field can submit the form.
+  final VoidCallback? onSubmitted;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -92,12 +121,16 @@ class _AppTextFieldState extends State<AppTextField> {
         readOnly: widget.readOnly,
         onTap: widget.onTap,
         onChanged: widget.onChanged,
+        onFieldSubmitted: widget.onSubmitted == null
+            ? null
+            : (_) => widget.onSubmitted!(),
         inputFormatters: widget.inputFormatters,
         validator: widget.validator,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         decoration: InputDecoration(
           labelText: widget.label,
           helperText: widget.helperText,
+          errorText: widget.errorText,
           prefixIcon: widget.prefixIcon == null
               ? null
               : Icon(widget.prefixIcon),
@@ -233,7 +266,13 @@ class AppSurfaceCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        // On a phone the page inset and a wide card inset together would take a
+        // quarter of the width from the fields.
+        padding: EdgeInsets.all(
+          MediaQuery.sizeOf(context).width < 420
+              ? AppSpacing.lg
+              : AppSpacing.xl,
+        ),
         child: child,
       ),
     );

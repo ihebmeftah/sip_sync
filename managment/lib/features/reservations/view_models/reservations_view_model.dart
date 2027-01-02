@@ -25,23 +25,41 @@ class ReservationsViewModel extends _$ReservationsViewModel {
   late String _buildingId;
   late DateTime _day;
 
+  /// Grows with each load. Tapping through days quickly must end on the last
+  /// one, whichever answer arrives first.
+  var _request = 0;
+
+  /// Midnight UTC of the day asked for, also while it loads or after it failed.
+  DateTime get day => _day;
+
   @override
   Future<ReservationDay> build(String buildingId) async {
     _buildingId = buildingId;
     final now = DateTime.now();
     _day = DateTime.utc(now.year, now.month, now.day);
+    _request++;
     ref.watch(signedInActorIdProvider);
     return _load();
   }
 
   Future<void> refresh() async {
-    state = await AsyncValue.guard(_load);
+    final request = ++_request;
+    if (!state.hasValue || state.hasError) {
+      state = const AsyncLoading();
+    }
+    final next = await AsyncValue.guard(_load);
+    if (request == _request && ref.mounted) {
+      state = next;
+    }
   }
 
-  Future<void> shiftDay(int delta) async {
-    _day = _day.add(Duration(days: delta));
+  Future<void> shiftDay(int delta) => showDay(_day.add(Duration(days: delta)));
+
+  /// Opens the day [date] falls on. Only its calendar date is used.
+  Future<void> showDay(DateTime date) {
+    _day = DateTime.utc(date.year, date.month, date.day);
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    return refresh();
   }
 
   /// Accepts a customer request. The table is assigned afterwards.
@@ -50,7 +68,7 @@ class ReservationsViewModel extends _$ReservationsViewModel {
   Future<void> confirm(UuidValue id) async {
     final updated = await ref.read(reservationRepositoryProvider).confirm(id);
     _replace(updated);
-    await _refreshPending();
+    unawaited(_refreshPending());
   }
 
   /// Attaches tables to a confirmed reservation.
@@ -64,12 +82,12 @@ class ReservationsViewModel extends _$ReservationsViewModel {
   Future<void> cancel(UuidValue id) async {
     final updated = await ref.read(reservationRepositoryProvider).cancel(id);
     _replace(updated);
-    await _refreshPending();
+    unawaited(_refreshPending());
   }
 
   void _replace(ReservationView updated) {
-    final current = state.asData?.value;
-    if (current == null) {
+    final current = state.value;
+    if (current == null || state.isLoading) {
       return;
     }
     state = AsyncData(
@@ -93,10 +111,11 @@ class ReservationsViewModel extends _$ReservationsViewModel {
     if (_buildingId.isEmpty) {
       return Future.value(ReservationDay(day: _day, items: const []));
     }
+    final day = _day;
     return ref
         .read(reservationRepositoryProvider)
-        .listForDay(UuidValue.fromString(_buildingId), _day)
-        .then((items) => ReservationDay(day: _day, items: items));
+        .listForDay(UuidValue.fromString(_buildingId), day)
+        .then((items) => ReservationDay(day: day, items: items));
   }
 }
 

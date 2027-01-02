@@ -21,6 +21,10 @@ class EmployeesViewModel extends _$EmployeesViewModel {
   }
 
   Future<void> refresh() async {
+    if (state.hasError) {
+      // A retry must look like one.
+      state = const AsyncLoading();
+    }
     state = await AsyncValue.guard(_load);
   }
 
@@ -28,10 +32,19 @@ class EmployeesViewModel extends _$EmployeesViewModel {
 
   Future<void> nextPage() => _show(_offset + listPageSize);
 
+  /// A page that fails to load brings back the one on screen, then throws.
   Future<void> _show(int offset) async {
+    final shown = state;
+    final shownOffset = _offset;
     _offset = offset < 0 ? 0 : offset;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    try {
+      state = AsyncData(await _load());
+    } catch (_) {
+      _offset = shownOffset;
+      state = shown;
+      rethrow;
+    }
   }
 
   Future<EmployeePage> _load() async {

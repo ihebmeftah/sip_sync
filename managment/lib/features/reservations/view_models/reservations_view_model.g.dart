@@ -54,7 +54,7 @@ final class ReservationsViewModelProvider
 }
 
 String _$reservationsViewModelHash() =>
-    r'dd8b19a898db4c67a6040e82861d0379ff8a7d16';
+    r'70297b11823ddc70eff58078cba9c6a6040af95f';
 
 /// Staff list of reservations. The server enforces who may open it.
 

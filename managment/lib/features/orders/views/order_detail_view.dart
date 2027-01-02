@@ -10,6 +10,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/order_draft_view_model.dart';
 import '../view_models/order_kitchen_board_view_model.dart';
@@ -39,14 +40,25 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
   UuidValue? _busyItemId;
   var _cancellingOrder = false;
 
-  OrderView? _current(List<OrderView> orders) {
-    for (final order in orders) {
-      if (order.id.uuid == widget.orderId) {
-        return order;
+  /// Result of the last change made here. The list may have dropped the ticket
+  /// by then, because it no longer matches the chosen filter.
+  OrderView? _saved;
+
+  /// Newest copy among the live board, the list, and the server lookup.
+  OrderView? _newest(Iterable<OrderView?> copies) {
+    OrderView? newest;
+    for (final copy in copies) {
+      if (copy == null || copy.id.uuid != widget.orderId) {
+        continue;
+      }
+      if (newest == null || copy.updatedAt.isAfter(newest.updatedAt)) {
+        newest = copy;
       }
     }
-    return null;
+    return newest;
   }
+
+  void _back() => OrdersRoute(buildingId: widget.buildingId).go(context);
 
   Future<void> _advance(OrderItemView item) async {
     final building = ref.read(buildingSelectionProvider);
@@ -74,13 +86,16 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
       _errorKey = null;
     });
     try {
-      await ref
+      final saved = await ref
           .read(ordersViewModelProvider(widget.buildingId).notifier)
           .updateItemStatus(
             id: item.id,
             status: status,
             cancellationReason: reason,
           );
+      if (!mounted) return;
+      setState(() => _saved = saved);
+      if (status == OrderItemStatus.cancelled) showSavedSnackBar(context);
     } catch (error) {
       if (!mounted) return;
       setState(() => _errorKey = captureError(context, error));
@@ -109,6 +124,7 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
   }
 
   Future<void> _cancelOrder(OrderView order) async {
+    if (_cancellingOrder) return;
     final reason = await showCancellationReasonDialog(context);
     if (reason == null || !mounted) return;
     setState(() {
@@ -116,11 +132,15 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
       _errorKey = null;
     });
     try {
-      await ref
+      final saved = await ref
           .read(ordersViewModelProvider(widget.buildingId).notifier)
           .cancelOrder(order.id, reason);
       if (!mounted) return;
-      setState(() => _cancellingOrder = false);
+      setState(() {
+        _cancellingOrder = false;
+        _saved = saved;
+      });
+      showSavedSnackBar(context);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -135,15 +155,13 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
     final currency = ref.watch(buildingSelectionProvider)?.currencyCode ?? '';
-    final async = ref.watch(ordersViewModelProvider(widget.buildingId));
-    final onBoard = ref
-        .watch(orderKitchenBoardProvider(widget.buildingId))
-        .asData
-        ?.value
-        .orders
-        .where((row) => row.id.uuid == widget.orderId)
-        .firstOrNull;
-    final order = onBoard ?? _current(async.asData?.value.orders ?? const []);
+    final lookup = ref.watch(orderByIdProvider(widget.orderId));
+    final order = _newest([
+      _saved,
+      ...?ref.watch(orderKitchenBoardProvider(widget.buildingId)).value?.orders,
+      ...?ref.watch(ordersViewModelProvider(widget.buildingId)).value?.orders,
+      lookup.value,
+    ]);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -168,35 +186,19 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
           ),
         ],
         leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: const Icon(Icons.arrow_back),
-          onPressed: () =>
-              OrdersRoute(buildingId: widget.buildingId).go(context),
+          onPressed: _back,
         ),
       ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppBreakpoints.pageMax),
-          child: async.when(
-            loading: () => const AppScreenLoader(),
-            error: (error, _) => Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  LoadFailureNotice(error: error),
-                  AppErrorBanner(
-                    message: lookupError(l10n, mapError(error).l10nKey),
-                  ),
-                ],
-              ),
-            ),
-            data: (_) {
+          child: Builder(
+            builder: (context) {
               if (order == null) {
-                return Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xl),
-                  child: Text(l10n.errorNotFound),
-                );
+                return _missing(l10n, lookup);
               }
               return ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -293,6 +295,32 @@ class _OrderDetailViewState extends ConsumerState<OrderDetailView> {
       ),
     );
   }
+
+  /// No copy of the ticket anywhere: still loading, gone, or unreachable.
+  Widget _missing(AppLocalizations l10n, AsyncValue<OrderView> lookup) {
+    final error = lookup.error;
+    if (error == null) {
+      return const AppScreenLoader();
+    }
+    final key = mapError(error).l10nKey;
+    if (const {
+      'errorNotFound',
+      'errorNotAuthorized',
+      'errorOrderPermissionDenied',
+    }.contains(key)) {
+      return AppEmptyView(
+        icon: Icons.receipt_long_outlined,
+        message: lookupError(l10n, key),
+        actionLabel: l10n.backToList,
+        onAction: _back,
+      );
+    }
+    return AppLoadErrorView(
+      error: error,
+      retrying: lookup.isLoading,
+      onRetry: () => ref.invalidate(orderByIdProvider(widget.orderId)),
+    );
+  }
 }
 
 class _OrderHeaderCard extends StatelessWidget {
@@ -326,49 +354,49 @@ class _OrderHeaderCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Flexible(
-                child: Material(
-                  color: scheme.secondaryContainer,
+              Material(
+                color: scheme.secondaryContainer,
+                borderRadius: BorderRadius.circular(AppRadii.md),
+                child: InkWell(
+                  onTap: onOpenTables,
                   borderRadius: BorderRadius.circular(AppRadii.md),
-                  child: InkWell(
-                    onTap: onOpenTables,
-                    borderRadius: BorderRadius.circular(AppRadii.md),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.sm,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.table_restaurant_outlined,
-                            size: 20,
-                            color: scheme.onSecondaryContainer,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Flexible(
-                            child: Text(
-                              order.tableNumber == null
-                                  ? l10n.orderNoTable
-                                  : l10n.orderTableNumber(order.tableNumber!),
-                              style: text.titleSmall?.copyWith(
-                                color: scheme.onSecondaryContainer,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.table_restaurant_outlined,
+                          size: 20,
+                          color: scheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Flexible(
+                          child: Text(
+                            order.tableNumber == null
+                                ? l10n.orderNoTable
+                                : l10n.orderTableNumber(order.tableNumber!),
+                            style: text.titleSmall?.copyWith(
+                              color: scheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w700,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
               Text(
                 formatOrderMoney(order.totalAmount, currency),
                 style: text.titleMedium?.copyWith(
@@ -376,7 +404,6 @@ class _OrderHeaderCard extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: AppSpacing.sm),
               OrderStatusChip(status: order.status),
             ],
           ),
@@ -431,11 +458,9 @@ class _OrderHeaderCard extends StatelessWidget {
                     message: addArticlesEnabled
                         ? l10n.orderAppendArticles
                         : l10n.orderAppendArticlesDisabled,
-                    child: FilledButton.tonalIcon(
-                      style: FilledButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: const Size(0, 36),
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
                       ),
                       onPressed: cancelling || busyItem || !addArticlesEnabled
                           ? null
@@ -451,9 +476,7 @@ class _OrderHeaderCard extends StatelessWidget {
                       side: BorderSide(
                         color: scheme.error.withValues(alpha: 0.5),
                       ),
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      minimumSize: const Size(0, 36),
+                      minimumSize: const Size(0, 44),
                     ),
                     onPressed: cancelling || busyItem ? null : onCancelOrder,
                     icon: cancelling
@@ -574,10 +597,12 @@ class _OrderItemCard extends StatelessWidget {
                     children: [
                       Text(
                         item.articleName,
-                        style: text.titleSmall,
+                        style: text.titleMedium,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
+                      const SizedBox(height: AppSpacing.xs),
+                      OrderItemStatusChip(status: item.status),
                       if (item.cancellationReason != null)
                         Text(
                           orderCancellationReasonLabel(
@@ -599,108 +624,68 @@ class _OrderItemCard extends StatelessWidget {
                 ),
                 IconButton(
                   tooltip: l10n.orderItemInfo,
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(
-                    minWidth: 32,
-                    minHeight: 32,
-                  ),
-                  padding: EdgeInsets.zero,
                   onPressed: onInfo,
                   icon: const Icon(Icons.info_outline, size: 20),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
-            AppActionsWrap(
-              alignment: WrapAlignment.start,
-              children: [
-                OrderItemStatusChip(status: item.status),
-                if (showAdvance)
-                  FilledButton(
-                    onPressed: busy || actionsLocked ? null : onAdvance,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: scheme.secondaryContainer,
-                      foregroundColor: scheme.onSecondaryContainer,
-                      disabledBackgroundColor: scheme.surfaceContainerHighest,
-                      disabledForegroundColor: scheme.onSurface.withValues(
-                        alpha: 0.38,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      minimumSize: const Size(0, 34),
+            if (showCancel || showAdvance || (canAct && showPay)) ...[
+              const SizedBox(height: AppSpacing.md),
+              // Cancel sits at the far side from the step tapped all day.
+              Row(
+                children: [
+                  if (showCancel)
+                    IconButton(
+                      tooltip: l10n.cancelOrderItem,
+                      onPressed: busy || actionsLocked ? null : onCancel,
+                      color: scheme.error,
+                      icon: const Icon(Icons.cancel_outlined),
                     ),
-                    child: busy
-                        ? SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: AppBusyIndicator(
-                              color: scheme.onSecondaryContainer,
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        if (canAct && showPay)
+                          OutlinedButton(
+                            onPressed: busy || actionsLocked ? null : onPay,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 44),
                             ),
-                          )
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                orderItemStatusLabel(l10n, next!),
-                                style: text.labelMedium?.copyWith(
-                                  color: scheme.onSecondaryContainer,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.arrow_forward,
-                                size: 16,
-                                color: scheme.onSecondaryContainer,
-                              ),
-                            ],
+                            child: AppButtonLabel(l10n.orderItemPayNow),
                           ),
-                  ),
-                if (canAct && showPay)
-                  FilledButton(
-                    onPressed: busy || actionsLocked ? null : onPay,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFE8F5E9),
-                      foregroundColor: const Color(0xFF2E7D32),
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      minimumSize: const Size(0, 34),
-                    ),
-                    child: AppButtonLabel(l10n.orderItemPayNow),
-                  ),
-                if (showCancel)
-                  Tooltip(
-                    message: l10n.cancelOrderItem,
-                    child: Material(
-                      color: scheme.errorContainer,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: busy || actionsLocked ? null : onCancel,
-                        child: SizedBox(
-                          width: 34,
-                          height: 34,
-                          child: Icon(
-                            Icons.close,
-                            size: 18,
-                            color: scheme.onErrorContainer,
+                        if (showAdvance)
+                          FilledButton.icon(
+                            onPressed: busy || actionsLocked ? null : onAdvance,
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 44),
+                            ),
+                            iconAlignment: IconAlignment.end,
+                            icon: busy
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: AppBusyIndicator(),
+                                  )
+                                : Icon(
+                                    next == OrderItemStatus.payed
+                                        ? Icons.payments_outlined
+                                        : Icons.arrow_forward,
+                                    size: 18,
+                                  ),
+                            label: AppButtonLabel(
+                              next == OrderItemStatus.payed
+                                  ? l10n.orderItemPayNow
+                                  : orderItemStatusLabel(l10n, next!),
+                            ),
                           ),
-                        ),
-                      ),
+                      ],
                     ),
                   ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

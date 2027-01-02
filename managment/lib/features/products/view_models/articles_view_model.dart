@@ -10,9 +10,13 @@ part 'articles_view_model.g.dart';
 class ArticlesViewModel extends _$ArticlesViewModel {
   late String _buildingId;
 
+  /// Grows with each load, so a slow older answer never replaces a newer one.
+  var _request = 0;
+
   @override
   Future<List<MenuArticleView>> build(String buildingId) async {
     _buildingId = buildingId;
+    _request++;
     ref.watch(signedInActorIdProvider);
     if (buildingId.isEmpty) {
       return const [];
@@ -22,8 +26,13 @@ class ArticlesViewModel extends _$ArticlesViewModel {
         .list(UuidValue.fromString(buildingId));
   }
 
+  /// A failure keeps the articles already on screen.
   Future<void> refresh() async {
-    state = await AsyncValue.guard(() async {
+    final request = ++_request;
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
+    final next = await AsyncValue.guard(() async {
       if (_buildingId.isEmpty) {
         return const <MenuArticleView>[];
       }
@@ -31,6 +40,9 @@ class ArticlesViewModel extends _$ArticlesViewModel {
           .read(menuArticleRepositoryProvider)
           .list(UuidValue.fromString(_buildingId));
     });
+    if (request == _request && ref.mounted) {
+      state = next;
+    }
   }
 
   Future<MenuArticleView> createArticle({

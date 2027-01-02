@@ -113,7 +113,7 @@ class _VenueTableDialogState extends ConsumerState<_VenueTableDialog> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (_saving || !validateAndReveal(_formKey)) {
       return;
     }
     setState(() {
@@ -174,92 +174,100 @@ class _VenueTableDialogState extends ConsumerState<_VenueTableDialog> {
     final countPreview = int.tryParse(_count.text.trim()) ?? 1;
     final lastNumber = next + (countPreview < 1 ? 0 : countPreview - 1);
 
-    return AlertDialog(
-      title: Text(_isEdit ? l10n.editTable : l10n.addTable),
-      content: SizedBox(
-        width: 360,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                _isEdit ? l10n.tableEditHint : l10n.tableFormHint,
-                style: text.bodyMedium,
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              if (_isEdit)
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(_isEdit ? l10n.editTable : l10n.addTable),
+        content: SizedBox(
+          width: 360,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  _isEdit ? l10n.tableEditHint : l10n.tableFormHint,
+                  style: text.bodyMedium,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                if (_isEdit)
+                  AppTextField(
+                    controller: _lockedNumber,
+                    label: l10n.tableNumber,
+                    prefixIcon: Icons.tag,
+                    readOnly: true,
+                    helperText: l10n.tableNumberLocked,
+                  )
+                else ...[
+                  AppTextField(
+                    controller: _count,
+                    label: l10n.tableCountToAdd,
+                    prefixIcon: Icons.grid_view_outlined,
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      final n = int.tryParse(value?.trim() ?? '');
+                      if (n == null || n < 1 || n > 100) {
+                        return l10n.validationTableCount;
+                      }
+                      return null;
+                    },
+                  ),
+                  Text(
+                    l10n.tableNumberRange(
+                      next,
+                      lastNumber < next ? next : lastNumber,
+                    ),
+                    style: text.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                ],
                 AppTextField(
-                  controller: _lockedNumber,
-                  label: l10n.tableNumber,
-                  prefixIcon: Icons.tag,
-                  readOnly: true,
-                  helperText: l10n.tableNumberLocked,
-                )
-              else ...[
-                AppTextField(
-                  controller: _count,
-                  label: l10n.tableCountToAdd,
-                  prefixIcon: Icons.grid_view_outlined,
+                  controller: _seats,
+                  label: l10n.tableMaxSeats,
+                  prefixIcon: Icons.event_seat_outlined,
                   keyboardType: TextInputType.number,
                   validator: (value) {
                     final n = int.tryParse(value?.trim() ?? '');
-                    if (n == null || n < 1 || n > 100) {
-                      return l10n.validationTableCount;
+                    if (n == null || n < 1 || n > 50) {
+                      return l10n.validationTableSeats;
                     }
                     return null;
                   },
                 ),
-                Text(
-                  l10n.tableNumberRange(
-                    next,
-                    lastNumber < next ? next : lastNumber,
-                  ),
-                  style: text.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.tableActive),
+                  subtitle: Text(l10n.tableActiveHint),
+                  value: _isActive,
+                  onChanged: (value) => setState(() => _isActive = value),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                if (_errorKey != null)
+                  AppErrorBanner(message: lookupError(l10n, _errorKey!)),
               ],
-              AppTextField(
-                controller: _seats,
-                label: l10n.tableMaxSeats,
-                prefixIcon: Icons.event_seat_outlined,
-                keyboardType: TextInputType.number,
-                validator: (value) {
-                  final n = int.tryParse(value?.trim() ?? '');
-                  if (n == null || n < 1 || n > 50) {
-                    return l10n.validationTableSeats;
-                  }
-                  return null;
-                },
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.tableActive),
-                subtitle: Text(l10n.tableActiveHint),
-                value: _isActive,
-                onChanged: (value) => setState(() => _isActive = value),
-              ),
-              if (_errorKey != null)
-                AppErrorBanner(message: lookupError(l10n, _errorKey!)),
-            ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: AppBusyIndicator(),
+                  )
+                : Text(_isEdit ? l10n.saveTable : l10n.addTable),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _submit,
-          child: _saving
-              ? const SizedBox(width: 18, height: 18, child: AppBusyIndicator())
-              : Text(_isEdit ? l10n.saveTable : l10n.addTable),
-        ),
-      ],
     );
   }
 }

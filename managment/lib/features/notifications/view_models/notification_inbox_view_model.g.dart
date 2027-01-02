@@ -36,7 +36,7 @@ final class NotificationInboxProvider
   NotificationInbox create() => NotificationInbox();
 }
 
-String _$notificationInboxHash() => r'bb38022f803a887a8b7c59ee43b596f7f5bacb0c';
+String _$notificationInboxHash() => r'7e3619bcbf06976c83db6c1f3e29a7cd5bd2d94e';
 
 /// Badge count plus the list. A live stream inserts new rows.
 

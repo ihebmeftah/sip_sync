@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
-import '../../../core/di/app_providers.dart';
+import '../../auth/view_models/auth_view_model.dart';
 
 part 'notification_toasts.g.dart';
 
@@ -10,8 +10,9 @@ part 'notification_toasts.g.dart';
 class NotificationToasts extends _$NotificationToasts {
   @override
   List<AppNotificationView> build() {
-    ref.listen(appSessionStoreProvider, (previous, next) {
-      if (!next.isSignedIn && state.isNotEmpty) {
+    ref.listen(signedInActorIdProvider, (previous, next) {
+      // The next account on this device must not see them.
+      if (previous != null && state.isNotEmpty) {
         state = const [];
       }
     });

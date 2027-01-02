@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
+import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
-import '../../../core/widgets/app_loader.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../products/widgets/form_support.dart';
 import '../view_models/tables_view_model.dart';
 
 /// Full-screen create/edit table (mobile); wide layouts still use the dialog.
@@ -46,6 +49,18 @@ class _VenueTableFormViewState extends ConsumerState<VenueTableFormView> {
     _seats = TextEditingController(text: '4');
     _lockedNumber = TextEditingController();
     _isActive = true;
+    if (_isEdit) {
+      // The list may be limited to a chip this table does not match.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_filled) {
+          unawaited(
+            ref
+                .read(tablesViewModelProvider(widget.buildingId).notifier)
+                .setFilter(TableListFilter.all),
+          );
+        }
+      });
+    }
   }
 
   void _onCountChanged() {
@@ -79,7 +94,7 @@ class _VenueTableFormViewState extends ConsumerState<VenueTableFormView> {
   }
 
   Future<void> _submit(VenueTableView? existing) async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (_saving || !validateAndReveal(_formKey)) {
       return;
     }
     setState(() {
@@ -117,7 +132,10 @@ class _VenueTableFormViewState extends ConsumerState<VenueTableFormView> {
       if (!mounted) {
         return;
       }
-      popWithSnackBar(context, AppLocalizations.of(context)!.noticeSaved);
+      closeFormPage(
+        context,
+        parent: TablesRoute(buildingId: widget.buildingId),
+      );
     } catch (error) {
       if (!mounted) {
         return;
@@ -134,7 +152,7 @@ class _VenueTableFormViewState extends ConsumerState<VenueTableFormView> {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
     final async = ref.watch(tablesViewModelProvider(widget.buildingId));
-    final tables = async.asData?.value ?? const <VenueTableView>[];
+    final tables = async.value ?? const <VenueTableView>[];
     _fillFromList(tables);
 
     VenueTableView? existing;
@@ -147,6 +165,17 @@ class _VenueTableFormViewState extends ConsumerState<VenueTableFormView> {
       }
     }
 
+    if (_isEdit && !_filled) {
+      return MissingRecordView(
+        loading: async.isLoading,
+        error: async.error,
+        onRetry: () => ref
+            .read(tablesViewModelProvider(widget.buildingId).notifier)
+            .refresh(),
+        parent: TablesRoute(buildingId: widget.buildingId),
+      );
+    }
+
     final next =
         widget.suggestedNumber ??
         (tables.isEmpty
@@ -155,111 +184,108 @@ class _VenueTableFormViewState extends ConsumerState<VenueTableFormView> {
     final countPreview = int.tryParse(_count.text.trim()) ?? 1;
     final lastNumber = next + (countPreview < 1 ? 0 : countPreview - 1);
 
-    return ColoredBox(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: SizedBox.expand(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppBreakpoints.formMax),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              children: [
-                Text(
-                  _isEdit ? l10n.editTable : l10n.addTable,
-                  style: text.headlineSmall,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  _isEdit ? l10n.tableEditHint : l10n.tableFormHint,
-                  style: text.bodyMedium,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                if (_isEdit && async.isLoading && existing == null)
-                  const AppScreenLoader(),
-                if (_isEdit && async.hasError && existing == null)
-                  AppErrorBanner(
-                    message: lookupError(l10n, mapError(async.error!).l10nKey),
+    return PopScope(
+      canPop: !_saving,
+      child: ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: SizedBox.expand(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.formMax,
+              ),
+              child: ListView(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                children: [
+                  Text(
+                    _isEdit ? l10n.editTable : l10n.addTable,
+                    style: text.headlineSmall,
                   ),
-                AppSurfaceCard(
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_isEdit)
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    _isEdit ? l10n.tableEditHint : l10n.tableFormHint,
+                    style: text.bodyMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppSurfaceCard(
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_isEdit)
+                            AppTextField(
+                              controller: _lockedNumber,
+                              label: l10n.tableNumber,
+                              prefixIcon: Icons.tag,
+                              readOnly: true,
+                              helperText: l10n.tableNumberLocked,
+                            )
+                          else ...[
+                            AppTextField(
+                              controller: _count,
+                              label: l10n.tableCountToAdd,
+                              prefixIcon: Icons.grid_view_outlined,
+                              keyboardType: TextInputType.number,
+                              validator: (value) {
+                                final n = int.tryParse(value?.trim() ?? '');
+                                if (n == null || n < 1 || n > 100) {
+                                  return l10n.validationTableCount;
+                                }
+                                return null;
+                              },
+                            ),
+                            Text(
+                              l10n.tableNumberRange(
+                                next,
+                                lastNumber < next ? next : lastNumber,
+                              ),
+                              style: text.bodySmall?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
                           AppTextField(
-                            controller: _lockedNumber,
-                            label: l10n.tableNumber,
-                            prefixIcon: Icons.tag,
-                            readOnly: true,
-                            helperText: l10n.tableNumberLocked,
-                          )
-                        else ...[
-                          AppTextField(
-                            controller: _count,
-                            label: l10n.tableCountToAdd,
-                            prefixIcon: Icons.grid_view_outlined,
+                            controller: _seats,
+                            label: l10n.tableMaxSeats,
+                            prefixIcon: Icons.event_seat_outlined,
                             keyboardType: TextInputType.number,
                             validator: (value) {
                               final n = int.tryParse(value?.trim() ?? '');
-                              if (n == null || n < 1 || n > 100) {
-                                return l10n.validationTableCount;
+                              if (n == null || n < 1 || n > 50) {
+                                return l10n.validationTableSeats;
                               }
                               return null;
                             },
                           ),
-                          Text(
-                            l10n.tableNumberRange(
-                              next,
-                              lastNumber < next ? next : lastNumber,
-                            ),
-                            style: text.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.tableActive),
+                            subtitle: Text(l10n.tableActiveHint),
+                            value: _isActive,
+                            onChanged: (value) =>
+                                setState(() => _isActive = value),
                           ),
+                          if (_errorKey != null)
+                            AppErrorBanner(
+                              message: lookupError(l10n, _errorKey!),
+                            ),
                           const SizedBox(height: AppSpacing.md),
-                        ],
-                        AppTextField(
-                          controller: _seats,
-                          label: l10n.tableMaxSeats,
-                          prefixIcon: Icons.event_seat_outlined,
-                          keyboardType: TextInputType.number,
-                          validator: (value) {
-                            final n = int.tryParse(value?.trim() ?? '');
-                            if (n == null || n < 1 || n > 50) {
-                              return l10n.validationTableSeats;
-                            }
-                            return null;
-                          },
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(l10n.tableActive),
-                          subtitle: Text(l10n.tableActiveHint),
-                          value: _isActive,
-                          onChanged: (value) =>
-                              setState(() => _isActive = value),
-                        ),
-                        if (_errorKey != null)
-                          AppErrorBanner(
-                            message: lookupError(l10n, _errorKey!),
+                          AppFilledButton(
+                            label: _isEdit ? l10n.saveTable : l10n.addTable,
+                            busy: _saving,
+                            onPressed: () => _submit(existing),
                           ),
-                        const SizedBox(height: AppSpacing.md),
-                        AppFilledButton(
-                          label: _isEdit ? l10n.saveTable : l10n.addTable,
-                          busy: _saving,
-                          onPressed: (_isEdit && existing == null && !_filled)
-                              ? null
-                              : () => _submit(existing),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

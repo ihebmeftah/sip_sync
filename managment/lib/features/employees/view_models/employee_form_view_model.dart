@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
@@ -13,6 +15,7 @@ class EmployeeFormState {
     this.loading = false,
     this.saving = false,
     this.errorKey,
+    this.loadError,
   });
 
   final EmployeeView? existing;
@@ -20,11 +23,16 @@ class EmployeeFormState {
   final bool saving;
   final String? errorKey;
 
+  /// Why the employee could not be loaded. The form stays hidden meanwhile:
+  /// saving it blank would try to add someone new.
+  final Object? loadError;
+
   EmployeeFormState copyWith({
     EmployeeView? existing,
     bool? loading,
     bool? saving,
     String? errorKey,
+    Object? loadError,
     bool clearError = false,
   }) {
     return EmployeeFormState(
@@ -32,6 +40,7 @@ class EmployeeFormState {
       loading: loading ?? this.loading,
       saving: saving ?? this.saving,
       errorKey: clearError ? null : (errorKey ?? this.errorKey),
+      loadError: loadError ?? this.loadError,
     );
   }
 }
@@ -47,7 +56,10 @@ class EmployeeFormViewModel extends _$EmployeeFormViewModel {
   }
 
   Future<void> load(String employeeId) async {
-    state = state.copyWith(loading: true, clearError: true);
+    if (!ref.mounted) {
+      return;
+    }
+    state = state.copyWith(loading: true);
     try {
       final trimmed = employeeId.trim();
       if (trimmed.isEmpty) {
@@ -56,9 +68,13 @@ class EmployeeFormViewModel extends _$EmployeeFormViewModel {
       final existing = await ref
           .read(employeeRepositoryProvider)
           .get(UuidValue.fromString(trimmed));
-      state = state.copyWith(existing: existing, loading: false);
+      if (ref.mounted) {
+        state = EmployeeFormState(existing: existing);
+      }
     } catch (error) {
-      state = state.copyWith(loading: false, errorKey: mapError(error).l10nKey);
+      if (ref.mounted) {
+        state = state.copyWith(loading: false, loadError: error);
+      }
     }
   }
 
@@ -71,38 +87,42 @@ class EmployeeFormViewModel extends _$EmployeeFormViewModel {
     required UuidValue accessId,
   }) async {
     state = state.copyWith(saving: true, clearError: true);
+    // Read before the save: this screen may be gone when it finishes.
+    final repository = ref.read(employeeRepositoryProvider);
+    final list = ref.read(employeesViewModelProvider(buildingId.uuid).notifier);
     try {
       final existing = state.existing;
       late final EmployeeView saved;
       if (existing == null) {
-        saved = await ref
-            .read(employeeRepositoryProvider)
-            .add(
-              password: password,
-              phoneNumber: phoneNumber,
-              firstName: firstName,
-              lastName: lastName,
-              buildingId: buildingId,
-              accessId: accessId,
-            );
+        saved = await repository.add(
+          password: password,
+          phoneNumber: phoneNumber,
+          firstName: firstName,
+          lastName: lastName,
+          buildingId: buildingId,
+          accessId: accessId,
+        );
       } else {
-        saved = await ref
-            .read(employeeRepositoryProvider)
-            .update(
-              id: existing.id,
-              phoneNumber: phoneNumber,
-              firstName: firstName,
-              lastName: lastName,
-              accessId: accessId,
-            );
+        saved = await repository.update(
+          id: existing.id,
+          phoneNumber: phoneNumber,
+          firstName: firstName,
+          lastName: lastName,
+          accessId: accessId,
+        );
       }
-      await ref
-          .read(employeesViewModelProvider(buildingId.uuid).notifier)
-          .refresh();
-      state = state.copyWith(saving: false, existing: saved);
+      unawaited(list.refresh());
+      if (ref.mounted) {
+        state = state.copyWith(saving: false, existing: saved);
+      }
       return saved;
     } catch (error) {
-      state = state.copyWith(saving: false, errorKey: mapError(error).l10nKey);
+      if (ref.mounted) {
+        state = state.copyWith(
+          saving: false,
+          errorKey: mapError(error).l10nKey,
+        );
+      }
       return null;
     }
   }

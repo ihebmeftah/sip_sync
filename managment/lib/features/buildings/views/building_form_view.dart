@@ -11,10 +11,12 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/app_phone_field.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/phone/phone_numbers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../orders/widgets/order_item_workflow.dart';
 import '../venue_location.dart';
+import '../venue_type_label.dart';
 import '../view_models/buildings_view_model.dart';
 
 const _predefinedTypes = ['restaurant', 'lounge', 'bar', 'cafe'];
@@ -60,6 +62,7 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
   var _allowOutOfStockOrders = false;
   var _cashRegisterEnabled = false;
   String? _locationErrorKey;
+  String? _saveErrorKey;
   final _locationPicker = VenueLocationPicker();
 
   String get _id => widget.buildingId ?? '';
@@ -85,6 +88,16 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
     _facebook.dispose();
     _otherLinks.dispose();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(BuildingFormView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The router keeps this page for another id of the same route.
+    if (oldWidget.buildingId != widget.buildingId) {
+      _filled = false;
+      _saveErrorKey = null;
+    }
   }
 
   void _fill(BuildingView building) {
@@ -149,7 +162,7 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
   Future<void> _pickTime({required bool opening}) async {
     final initial = opening ? _opens : _closes;
     final picked = await showTimePicker(context: context, initialTime: initial);
-    if (picked == null) {
+    if (picked == null || !mounted) {
       return;
     }
     setState(() {
@@ -178,7 +191,6 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
         if (location.address != null && location.address!.isNotEmpty) {
           _address.text = location.address!;
         }
-        _locating = false;
       });
     } on VenueLocationException catch (error) {
       if (!mounted) {
@@ -186,8 +198,73 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
       }
       setState(() {
         _locationErrorKey = error.l10nKey;
-        _locating = false;
       });
+    } finally {
+      if (mounted) {
+        setState(() => _locating = false);
+      }
+    }
+  }
+
+  /// French keyboards type a comma. The server wants a plain finite number.
+  String _coordinate(String? raw) {
+    final text = (raw ?? '').trim().replaceAll(',', '.');
+    return double.tryParse(text)?.isFinite == true ? text : '';
+  }
+
+  Future<void> _submit() async {
+    if (_saving || !validateAndReveal(_formKey)) {
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _saveErrorKey = null;
+    });
+    try {
+      final saved = await ref
+          .read(buildingFormViewModelProvider(_id).notifier)
+          .save(
+            name: _name.text,
+            type: _resolvedType(),
+            address: _address.text,
+            latitude: double.parse(_coordinate(_latitude.text)),
+            longitude: double.parse(_coordinate(_longitude.text)),
+            openingMinutes: minutesFromTimeOfDay(_opens),
+            closingMinutes: minutesFromTimeOfDay(_closes),
+            currencyCode: _currency,
+            phoneNumber: _phoneNumber,
+            whatsapp: _whatsapp.isEmpty ? null : _whatsapp,
+            instagram: _instagram.text.trim().isEmpty
+                ? null
+                : _instagram.text.trim(),
+            facebook: _facebook.text.trim().isEmpty
+                ? null
+                : _facebook.text.trim(),
+            otherLinks: _parsedOtherLinks(),
+            tableMultiOrder: _tableMultiOrder,
+            allowAppendingItemsToOrder: _allowAppendingItemsToOrder,
+            strictMode: _strictMode,
+            strictModeSteps: _strictModeSteps,
+            reservationFee: _reservationFee,
+            customerOrderingEnabled: _customerOrderingEnabled,
+            reservationsEnabled: _reservationsEnabled,
+            allowOutOfStockOrders: _allowOutOfStockOrders,
+            cashRegisterEnabled: _cashRegisterEnabled,
+          );
+      if (!mounted) {
+        return;
+      }
+      ref.read(buildingSessionProvider).select(saved.id);
+      showSavedSnackBar(context);
+      DashboardRoute(buildingId: saved.id.uuid).go(context);
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saveErrorKey = captureError(context, error));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -200,6 +277,17 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
         _fill(building);
       }
     });
+
+    if (_isEdit && !_filled) {
+      // Never the blank form: saving it would overwrite the venue.
+      return async.hasError
+          ? AppLoadErrorView(
+              error: async.error!,
+              retrying: async.isLoading,
+              onRetry: () => ref.invalidate(buildingFormViewModelProvider(_id)),
+            )
+          : const AppScreenLoader();
+    }
 
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -217,7 +305,6 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                if (async.isLoading) const AppScreenLoader(),
                 AppSurfaceCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -245,7 +332,7 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                               children: [
                                 for (final type in _predefinedTypes)
                                   ChoiceChip(
-                                    label: Text(_typeLabel(l10n, type)),
+                                    label: Text(venueTypeLabel(l10n, type)),
                                     selected: !_otherType && _type == type,
                                     onSelected: (_) => setState(() {
                                       _otherType = false;
@@ -311,6 +398,23 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Expanded(
+                                  child: AppTextField(
+                                    controller: _latitude,
+                                    label: l10n.latitude,
+                                    compact: true,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                          signed: true,
+                                        ),
+                                    validator: (value) =>
+                                        FormValidators.latitude(
+                                          l10n,
+                                          _coordinate(value),
+                                        ),
+                                  ),
+                                ),
                                 const SizedBox(width: AppSpacing.md),
                                 Expanded(
                                   child: AppTextField(
@@ -323,22 +427,10 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                                           signed: true,
                                         ),
                                     validator: (value) =>
-                                        FormValidators.longitude(l10n, value),
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.md),
-                                Expanded(
-                                  child: AppTextField(
-                                    controller: _latitude,
-                                    label: l10n.latitude,
-                                    compact: true,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                          decimal: true,
-                                          signed: true,
+                                        FormValidators.longitude(
+                                          l10n,
+                                          _coordinate(value),
                                         ),
-                                    validator: (value) =>
-                                        FormValidators.latitude(l10n, value),
                                   ),
                                 ),
                               ],
@@ -401,8 +493,9 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                         label: l10n.buildingInstagram,
                         prefixIcon: Icons.camera_alt_outlined,
                         helperText: l10n.buildingSocialHint,
-                        validator: (value) =>
-                            FormValidators.optionalSocial(l10n, value),
+                        validator: (value) => (value ?? '').trim().length > 120
+                            ? l10n.validationSocialLink
+                            : null,
                       ),
                       AppTextField(
                         controller: _facebook,
@@ -418,7 +511,11 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                         prefixIcon: Icons.link_outlined,
                         helperText: l10n.buildingOtherLinksHint,
                         validator: (value) {
-                          for (final link in _parsedOtherLinks()) {
+                          final links = _parsedOtherLinks();
+                          if (links.length > 10) {
+                            return l10n.validationOtherLinksCount;
+                          }
+                          for (final link in links) {
                             final err = FormValidators.otherLinkUrl(l10n, link);
                             if (err != null) {
                               return err;
@@ -427,75 +524,14 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
                           return null;
                         },
                       ),
-                      if (async.hasError)
+                      if (_saveErrorKey != null)
                         AppErrorBanner(
-                          message: lookupError(
-                            l10n,
-                            mapError(async.error!).l10nKey,
-                          ),
+                          message: lookupError(l10n, _saveErrorKey!),
                         ),
                       AppFilledButton(
                         label: _isEdit ? l10n.saveBuilding : l10n.addBuilding,
                         busy: _saving,
-                        onPressed: () async {
-                          if (!(_formKey.currentState?.validate() ?? false)) {
-                            return;
-                          }
-                          if (FormValidators.venueType(l10n, _resolvedType()) !=
-                              null) {
-                            return;
-                          }
-                          setState(() => _saving = true);
-                          final saved = await ref
-                              .read(buildingFormViewModelProvider(_id).notifier)
-                              .save(
-                                name: _name.text,
-                                type: _resolvedType(),
-                                address: _address.text,
-                                latitude: double.parse(_latitude.text.trim()),
-                                longitude: double.parse(_longitude.text.trim()),
-                                openingMinutes: minutesFromTimeOfDay(_opens),
-                                closingMinutes: minutesFromTimeOfDay(_closes),
-                                currencyCode: _currency,
-                                phoneNumber: _phoneNumber,
-                                whatsapp: _whatsapp.isEmpty ? null : _whatsapp,
-                                instagram: _instagram.text.trim().isEmpty
-                                    ? null
-                                    : _instagram.text.trim(),
-                                facebook: _facebook.text.trim().isEmpty
-                                    ? null
-                                    : _facebook.text.trim(),
-                                otherLinks: _parsedOtherLinks(),
-                                tableMultiOrder: _tableMultiOrder,
-                                allowAppendingItemsToOrder:
-                                    _allowAppendingItemsToOrder,
-                                strictMode: _strictMode,
-                                strictModeSteps: _strictModeSteps,
-                                reservationFee: _reservationFee,
-                                customerOrderingEnabled:
-                                    _customerOrderingEnabled,
-                                reservationsEnabled: _reservationsEnabled,
-                                allowOutOfStockOrders: _allowOutOfStockOrders,
-                                cashRegisterEnabled: _cashRegisterEnabled,
-                              );
-                          if (!context.mounted) {
-                            return;
-                          }
-                          setState(() => _saving = false);
-                          if (saved == null) {
-                            final error = ref
-                                .read(buildingFormViewModelProvider(_id))
-                                .error;
-                            if (error != null) {
-                              captureError(context, error);
-                            }
-                            return;
-                          }
-                          ref.read(buildingSessionProvider).upsert(saved);
-                          ref.read(buildingSessionProvider).select(saved.id);
-                          showSavedSnackBar(context);
-                          DashboardRoute(buildingId: saved.id.uuid).go(context);
-                        },
+                        onPressed: _submit,
                       ),
                     ],
                   ),
@@ -506,15 +542,5 @@ class _BuildingFormViewState extends ConsumerState<BuildingFormView> {
         ),
       ),
     );
-  }
-
-  String _typeLabel(AppLocalizations l10n, String type) {
-    return switch (type) {
-      'restaurant' => l10n.buildingTypeRestaurant,
-      'lounge' => l10n.buildingTypeLounge,
-      'bar' => l10n.buildingTypeBar,
-      'cafe' => l10n.buildingTypeCafe,
-      _ => type,
-    };
   }
 }

@@ -50,7 +50,7 @@ final class OrdersViewModelProvider
   }
 }
 
-String _$ordersViewModelHash() => r'763f441fad0b4c57520593f79c0ae38be9970a7d';
+String _$ordersViewModelHash() => r'b983438c9240005920a55ff1dc40700050ee208f';
 
 final class OrdersViewModelFamily extends $Family
     with
@@ -96,4 +96,102 @@ abstract class _$OrdersViewModel extends $AsyncNotifier<OrderBoardState> {
             >;
     return element.handleCreate(ref, () => build(_$args));
   }
+}
+
+/// One ticket straight from the server.
+///
+/// The board and the list only hold the current day or shift, so a ticket
+/// opened from an alert, a link, or another filter is often in neither.
+
+@ProviderFor(orderById)
+final orderByIdProvider = OrderByIdFamily._();
+
+/// One ticket straight from the server.
+///
+/// The board and the list only hold the current day or shift, so a ticket
+/// opened from an alert, a link, or another filter is often in neither.
+
+final class OrderByIdProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<OrderView>,
+          OrderView,
+          FutureOr<OrderView>
+        >
+    with $FutureModifier<OrderView>, $FutureProvider<OrderView> {
+  /// One ticket straight from the server.
+  ///
+  /// The board and the list only hold the current day or shift, so a ticket
+  /// opened from an alert, a link, or another filter is often in neither.
+  OrderByIdProvider._({
+    required OrderByIdFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'orderByIdProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$orderByIdHash();
+
+  @override
+  String toString() {
+    return r'orderByIdProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<OrderView> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<OrderView> create(Ref ref) {
+    final argument = this.argument as String;
+    return orderById(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is OrderByIdProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$orderByIdHash() => r'edb579c62971db9a08662e4ec521686b823c3171';
+
+/// One ticket straight from the server.
+///
+/// The board and the list only hold the current day or shift, so a ticket
+/// opened from an alert, a link, or another filter is often in neither.
+
+final class OrderByIdFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<OrderView>, String> {
+  OrderByIdFamily._()
+    : super(
+        retry: null,
+        name: r'orderByIdProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// One ticket straight from the server.
+  ///
+  /// The board and the list only hold the current day or shift, so a ticket
+  /// opened from an alert, a link, or another filter is often in neither.
+
+  OrderByIdProvider call(String orderId) =>
+      OrderByIdProvider._(argument: orderId, from: this);
+
+  @override
+  String toString() => r'orderByIdProvider';
 }

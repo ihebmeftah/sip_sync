@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/list_page_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/employees_view_model.dart';
@@ -17,6 +17,19 @@ class EmployeesListView extends ConsumerWidget {
   const EmployeesListView({super.key, required this.buildingId});
 
   final String buildingId;
+
+  Future<void> _turnPage(
+    BuildContext context,
+    Future<void> Function() load,
+  ) async {
+    try {
+      await load();
+    } catch (error) {
+      if (context.mounted) {
+        showFailureSnackBar(context, error);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,40 +54,48 @@ class EmployeesListView extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.xl),
             children: [
-              Row(
+              // Wraps: the French labels do not fit beside the title on a phone.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: [
-                  Expanded(
-                    child: Text(l10n.navEmployees, style: text.headlineSmall),
-                  ),
-                  if (isOwner) ...[
-                    PackLockedAction(
-                      locked: profilesLocked,
-                      child: TextButton(
-                        onPressed: profilesLocked
-                            ? null
-                            : () =>
-                                  AccessProfilesRoute(buildingId: buildingId)
-                                      .go(context),
-                        child: Text(l10n.navAccessProfiles),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    PackLockedAction(
-                      locked: addLocked,
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 44),
+                  Text(l10n.navEmployees, style: text.headlineSmall),
+                  if (isOwner)
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        PackLockedAction(
+                          locked: profilesLocked,
+                          child: TextButton(
+                            onPressed: profilesLocked
+                                ? null
+                                : () => AccessProfilesRoute(
+                                    buildingId: buildingId,
+                                  ).go(context),
+                            child: Text(l10n.navAccessProfiles),
+                          ),
                         ),
-                        onPressed: addLocked
-                            ? null
-                            : () =>
-                                  EmployeeCreateRoute(buildingId: buildingId)
-                                      .go(context),
-                        icon: const Icon(Icons.add),
-                        label: AppButtonLabel(l10n.addEmployee),
-                      ),
+                        PackLockedAction(
+                          locked: addLocked,
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(0, 44),
+                            ),
+                            onPressed: addLocked
+                                ? null
+                                : () => EmployeeCreateRoute(
+                                    buildingId: buildingId,
+                                  ).go(context),
+                            icon: const Icon(Icons.add),
+                            label: AppButtonLabel(l10n.addEmployee),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -83,22 +104,12 @@ class EmployeesListView extends ConsumerWidget {
               else
                 async.when(
                   loading: () => const AppScreenLoader(),
-                  error: (error, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      LoadFailureNotice(error: error),
-                      AppErrorBanner(
-                        message: lookupError(l10n, mapError(error).l10nKey),
-                      ),
-                      TextButton(
-                        onPressed: () => ref
-                            .read(
-                              employeesViewModelProvider(buildingId).notifier,
-                            )
-                            .refresh(),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
+                  error: (error, _) => AppLoadErrorView(
+                    error: error,
+                    retrying: async.isLoading,
+                    onRetry: () => ref
+                        .read(employeesViewModelProvider(buildingId).notifier)
+                        .refresh(),
                   ),
                   data: (page) {
                     final employees = page.items;
@@ -128,19 +139,42 @@ class EmployeesListView extends ConsumerWidget {
                                   title: Text(
                                     '${employee.firstName} ${employee.lastName}',
                                   ),
-                                  subtitle: Text(
-                                    employee.accessName == null ||
-                                            employee.accessName!.isEmpty
-                                        ? employee.username
-                                        : '${employee.username} · ${employee.accessName}',
+                                  subtitle: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        employee.accessName == null ||
+                                                employee.accessName!.isEmpty
+                                            ? employee.username
+                                            : '${employee.username} · ${employee.accessName}',
+                                      ),
+                                      // Enabled is the normal case; only the
+                                      // exception needs a mark.
+                                      if (!employee.isEnabled)
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.block,
+                                              size: 16,
+                                              color: scheme.error,
+                                            ),
+                                            const SizedBox(
+                                              width: AppSpacing.xs,
+                                            ),
+                                            Flexible(
+                                              child: Text(
+                                                l10n.accountDisabled,
+                                                style: text.bodySmall?.copyWith(
+                                                  color: scheme.error,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                    ],
                                   ),
-                                  trailing: Chip(
-                                    label: Text(
-                                      employee.isEnabled
-                                          ? l10n.accountEnabled
-                                          : l10n.accountDisabled,
-                                    ),
-                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
                                   onTap: () => EmployeeDetailsRoute(
                                     buildingId: buildingId,
                                     employeeId: employee.id.uuid,
@@ -153,16 +187,24 @@ class EmployeesListView extends ConsumerWidget {
                           total: page.total,
                           limit: page.limit,
                           offset: page.offset,
-                          onPrevious: () => ref
-                              .read(
-                                employeesViewModelProvider(buildingId).notifier,
-                              )
-                              .previousPage(),
-                          onNext: () => ref
-                              .read(
-                                employeesViewModelProvider(buildingId).notifier,
-                              )
-                              .nextPage(),
+                          onPrevious: () => _turnPage(
+                            context,
+                            ref
+                                .read(
+                                  employeesViewModelProvider(buildingId)
+                                      .notifier,
+                                )
+                                .previousPage,
+                          ),
+                          onNext: () => _turnPage(
+                            context,
+                            ref
+                                .read(
+                                  employeesViewModelProvider(buildingId)
+                                      .notifier,
+                                )
+                                .nextPage,
+                          ),
                         ),
                       ],
                     );

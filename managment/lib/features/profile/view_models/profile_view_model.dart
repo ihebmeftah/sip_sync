@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/error_mapper.dart';
@@ -13,6 +14,7 @@ class ProfileUiState {
     this.changingPassword = false,
     this.passwordErrorKey,
     this.passwordChanged = false,
+    this.currentPasswordWrong = false,
   });
 
   final bool saving;
@@ -22,6 +24,9 @@ class ProfileUiState {
   final String? passwordErrorKey;
   final bool passwordChanged;
 
+  /// Shown on the field. The sign-in wording ("email or password") misleads here.
+  final bool currentPasswordWrong;
+
   ProfileUiState copyWith({
     bool? saving,
     String? errorKey,
@@ -29,6 +34,7 @@ class ProfileUiState {
     bool? changingPassword,
     String? passwordErrorKey,
     bool? passwordChanged,
+    bool? currentPasswordWrong,
     bool clearError = false,
     bool clearPasswordError = false,
   }) {
@@ -41,11 +47,14 @@ class ProfileUiState {
           ? null
           : (passwordErrorKey ?? this.passwordErrorKey),
       passwordChanged: passwordChanged ?? this.passwordChanged,
+      currentPasswordWrong: currentPasswordWrong ?? this.currentPasswordWrong,
     );
   }
 }
 
-@Riverpod(keepAlive: true)
+/// Kept only while the screen is open. Otherwise an old "saved" or an old error
+/// would greet the next visit, even after someone else signed in.
+@riverpod
 class ProfileViewModel extends _$ProfileViewModel {
   @override
   ProfileUiState build() => const ProfileUiState();
@@ -72,11 +81,25 @@ class ProfileViewModel extends _$ProfileViewModel {
           lastName: lastName,
         );
       }
-      state = state.copyWith(saving: false, saved: true);
+      if (ref.mounted) {
+        state = state.copyWith(saving: false, saved: true);
+      }
       return true;
     } catch (error) {
-      state = state.copyWith(saving: false, errorKey: mapError(error).l10nKey);
+      if (ref.mounted) {
+        state = state.copyWith(
+          saving: false,
+          errorKey: mapError(error).l10nKey,
+        );
+      }
       return false;
+    }
+  }
+
+  /// The user is typing it again.
+  void clearCurrentPasswordError() {
+    if (state.currentPasswordWrong) {
+      state = state.copyWith(currentPasswordWrong: false);
     }
   }
 
@@ -87,6 +110,7 @@ class ProfileViewModel extends _$ProfileViewModel {
     state = state.copyWith(
       changingPassword: true,
       passwordChanged: false,
+      currentPasswordWrong: false,
       clearPasswordError: true,
     );
     try {
@@ -96,13 +120,21 @@ class ProfileViewModel extends _$ProfileViewModel {
             currentPassword: currentPassword,
             newPassword: newPassword,
           );
-      state = state.copyWith(changingPassword: false, passwordChanged: true);
+      if (ref.mounted) {
+        state = state.copyWith(changingPassword: false, passwordChanged: true);
+      }
       return true;
     } catch (error) {
-      state = state.copyWith(
-        changingPassword: false,
-        passwordErrorKey: mapError(error).l10nKey,
-      );
+      if (ref.mounted) {
+        final wrong =
+            error is AccountException &&
+            error.code == AccountErrorCode.invalidCredentials;
+        state = state.copyWith(
+          changingPassword: false,
+          currentPasswordWrong: wrong,
+          passwordErrorKey: wrong ? null : mapError(error).l10nKey,
+        );
+      }
       return false;
     }
   }

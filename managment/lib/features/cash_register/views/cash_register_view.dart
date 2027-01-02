@@ -11,10 +11,9 @@ import '../../../core/errors/form_validators.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../dashboard/view_models/dashboard_view_model.dart';
-import '../../orders/view_models/order_kitchen_board_view_model.dart';
-import '../../orders/view_models/orders_view_model.dart';
+import '../../orders/widgets/order_item_info_sheet.dart';
 import '../view_models/cash_register_view_model.dart';
 
 /// Open shift and the history of closed ones.
@@ -31,6 +30,10 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
   var _busy = false;
   String? _errorKey;
 
+  /// Counts typed for an open or a close that failed, offered again next time.
+  String _openingTyped = '';
+  String _closingTyped = '';
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -41,21 +44,17 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
       cashRegisterViewModelProvider(widget.buildingId),
     );
     return register.when(
+      skipError: true,
       loading: () => const AppScreenLoader(),
-      error: (error, _) => Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            LoadFailureNotice(error: error),
-            AppErrorBanner(message: lookupError(l10n, mapError(error).l10nKey)),
-            AppFilledButton(
-              label: l10n.retry,
-              onPressed: () => ref.invalidate(
-                cashRegisterViewModelProvider(widget.buildingId),
-              ),
-            ),
-          ],
+      error: (error, _) => Center(
+        child: SingleChildScrollView(
+          child: AppLoadErrorView(
+            error: error,
+            retrying: register.isLoading,
+            onRetry: ref
+                .read(cashRegisterViewModelProvider(widget.buildingId).notifier)
+                .refresh,
+          ),
         ),
       ),
       data: (page) {
@@ -71,32 +70,49 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
+            LoadFailureNotice(error: register.error),
             Text(l10n.cashRegisterTitle, style: text.headlineSmall),
             const SizedBox(height: AppSpacing.md),
             if (open == null)
               Text(l10n.cashRegisterNone, style: text.bodyMedium)
             else
-              _ShiftCard(
-                shift: open,
-                open: true,
-                currency: currency,
-                showOpeningCash: isOwner,
-                showClosingCash: isOwner,
-                showPaid: true,
-                canCorrect: isOwner,
-                onCorrect: () => _correct(open),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppBreakpoints.formMax,
+                  ),
+                  child: _ShiftCard(
+                    shift: open,
+                    open: true,
+                    currency: currency,
+                    showOpeningCash: isOwner,
+                    showClosingCash: isOwner,
+                    showPaid: true,
+                    canCorrect: isOwner,
+                    onCorrect: () => _correct(open),
+                  ),
+                ),
               ),
             const SizedBox(height: AppSpacing.md),
             if (_errorKey != null) ...[
               AppErrorBanner(message: lookupError(l10n, _errorKey!)),
               const SizedBox(height: AppSpacing.md),
             ],
-            AppFilledButton(
-              label: open == null
-                  ? l10n.cashRegisterOpen
-                  : l10n.cashRegisterClose,
-              busy: _busy,
-              onPressed: () => open == null ? _open() : _close(open),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppBreakpoints.formMax,
+                ),
+                child: AppFilledButton(
+                  label: open == null
+                      ? l10n.cashRegisterOpen
+                      : l10n.cashRegisterClose,
+                  busy: _busy,
+                  onPressed: () => open == null ? _open() : _close(open),
+                ),
+              ),
             ),
             if (open != null) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -128,13 +144,18 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
             ),
             const SizedBox(height: AppSpacing.md),
             if (history.isEmpty)
-              Text(l10n.cashRegisterHistoryEmpty, style: text.bodyMedium)
+              Text(
+                page.historyDay == null
+                    ? l10n.cashRegisterHistoryEmpty
+                    : l10n.cashRegisterHistoryDayEmpty,
+                style: text.bodyMedium,
+              )
             else
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final columns = constraints.maxWidth >= 840
+                  final columns = constraints.maxWidth >= 1000
                       ? 3
-                      : constraints.maxWidth >= 340
+                      : constraints.maxWidth >= 640
                       ? 2
                       : 1;
                   const gap = AppSpacing.sm;
@@ -162,6 +183,10 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
                   );
                 },
               ),
+            if (page.moreErrorKey != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              AppErrorBanner(message: lookupError(l10n, page.moreErrorKey!)),
+            ],
             if (page.hasMore)
               TextButton(
                 onPressed: page.loadingMore
@@ -173,19 +198,17 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
                           )
                           .loadMore(),
                 child: Text(
-                  page.loadingMore ? l10n.loadingMore : l10n.nextPage,
+                  page.loadingMore
+                      ? l10n.loadingMore
+                      : page.moreErrorKey != null
+                      ? l10n.retry
+                      : l10n.nextPage,
                 ),
               ),
           ],
         );
       },
     );
-  }
-
-  void _retarget() {
-    ref.invalidate(orderKitchenBoardProvider(widget.buildingId));
-    ref.invalidate(ordersViewModelProvider(widget.buildingId));
-    ref.invalidate(dashboardViewModelProvider(widget.buildingId));
   }
 
   Future<void> _pickDay(DateTime? current) async {
@@ -207,6 +230,7 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
   }
 
   Future<void> _open() async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
     final counted = await showDialog<_CountedCash>(
       context: context,
@@ -216,20 +240,22 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
         hint: l10n.cashRegisterStartCashHint,
         confirm: l10n.cashRegisterOpen,
         requiredAmount: false,
+        initial: _openingTyped,
       ),
     );
     if (counted == null || !mounted) {
       return;
     }
+    _openingTyped = counted.text;
     await _run(() async {
       await ref
           .read(cashRegisterViewModelProvider(widget.buildingId).notifier)
           .open(startCash: counted.amount);
-      _retarget();
     });
   }
 
   Future<void> _close(CashRegisterSessionView open) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
     final requiredAmount = open.startCash != null;
     final counted = await showDialog<_CountedCash>(
@@ -245,20 +271,22 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
             : l10n.cashRegisterEndCashHint,
         confirm: l10n.cashRegisterClose,
         requiredAmount: requiredAmount,
+        initial: _closingTyped,
       ),
     );
     if (counted == null || !mounted) {
       return;
     }
+    _closingTyped = counted.text;
     await _run(() async {
       await ref
           .read(cashRegisterViewModelProvider(widget.buildingId).notifier)
           .close(open.id, endCash: counted.amount);
-      _retarget();
     });
   }
 
   Future<void> _correct(CashRegisterSessionView shift) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
     final fixed = await showDialog<_CashFix>(
       context: context,
@@ -280,12 +308,17 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
   }
 
   Future<void> _run(Future<void> Function() action) async {
+    if (_busy) {
+      return;
+    }
     setState(() {
       _busy = true;
       _errorKey = null;
     });
     try {
       await action();
+      _openingTyped = '';
+      _closingTyped = '';
       if (mounted) {
         showSavedSnackBar(context);
       }
@@ -304,9 +337,10 @@ class _CashRegisterViewState extends ConsumerState<CashRegisterView> {
 }
 
 class _CountedCash {
-  const _CountedCash(this.amount);
+  const _CountedCash(this.amount, this.text);
 
   final double? amount;
+  final String text;
 }
 
 class _CashFix {
@@ -323,6 +357,7 @@ class _CashDialog extends StatefulWidget {
     required this.hint,
     required this.confirm,
     required this.requiredAmount,
+    required this.initial,
     this.body,
   });
 
@@ -332,6 +367,7 @@ class _CashDialog extends StatefulWidget {
   final String hint;
   final String confirm;
   final bool requiredAmount;
+  final String initial;
 
   @override
   State<_CashDialog> createState() => _CashDialogState();
@@ -339,7 +375,7 @@ class _CashDialog extends StatefulWidget {
 
 class _CashDialogState extends State<_CashDialog> {
   final _formKey = GlobalKey<FormState>();
-  final _amount = TextEditingController();
+  late final _amount = TextEditingController(text: widget.initial);
 
   @override
   void dispose() {
@@ -351,6 +387,7 @@ class _CashDialogState extends State<_CashDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: Form(
         key: _formKey,
@@ -387,9 +424,12 @@ class _CashDialogState extends State<_CashDialog> {
             if (_formKey.currentState?.validate() != true) {
               return;
             }
-            Navigator.of(
-              context,
-            ).pop(_CountedCash(FormValidators.parseOptionalCash(_amount.text)));
+            Navigator.of(context).pop(
+              _CountedCash(
+                FormValidators.parseOptionalCash(_amount.text),
+                _amount.text,
+              ),
+            );
           },
           child: Text(widget.confirm),
         ),
@@ -430,6 +470,7 @@ class _CorrectCashDialogState extends State<_CorrectCashDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: Form(
         key: _formKey,
@@ -498,16 +539,8 @@ String _seed(double? amount) {
   if (amount == null) {
     return '';
   }
-  return amount == amount.roundToDouble()
-      ? '${amount.round()}'
-      : amount.toStringAsFixed(2);
-}
-
-String formatCash(double amount, String currency) {
-  final text = amount == amount.roundToDouble()
-      ? '${amount.round()}'
-      : amount.toStringAsFixed(2);
-  return currency.isEmpty ? text : '$text $currency';
+  // All decimals: the dinar has three, and a rounded amount would be saved.
+  return amount == amount.roundToDouble() ? '${amount.round()}' : '$amount';
 }
 
 /// Thousandths, so a float remainder does not flip a matching drawer.
@@ -547,7 +580,7 @@ class _ShiftCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final material = MaterialLocalizations.of(context);
     final use24 = MediaQuery.alwaysUse24HourFormatOf(context);
-    final balance = showOpeningCash && showClosingCash && showPaid
+    final balance = !open && showOpeningCash && showClosingCash && showPaid
         ? _balance(scheme)
         : null;
     String stamp(DateTime value) {
@@ -570,8 +603,9 @@ class _ShiftCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.md),
         side: BorderSide(
-          color: balance?.color ?? scheme.outlineVariant,
-          width: balance == null ? 1 : 2,
+          color: balance?.kind == _DrawerKind.short
+              ? scheme.error
+              : scheme.outlineVariant,
         ),
       ),
       child: Padding(
@@ -589,53 +623,65 @@ class _ShiftCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               _Elapsed(openedAt: shift.openedAt),
             ],
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.cashRegisterOpenedLine(
-                stamp(shift.openedAt),
-                person(shift.openedBy),
-              ),
-              style: text.bodyMedium,
+            const SizedBox(height: AppSpacing.sm),
+            _CashRow(
+              label: l10n.cashRegisterOpenedLabel,
+              value: '${stamp(shift.openedAt)}\n${person(shift.openedBy)}',
             ),
-            if (showOpeningCash && shift.startCash != null)
-              Text(
-                l10n.cashRegisterStartCashLine(
-                  formatCash(shift.startCash!, currency),
-                ),
-                style: text.bodyMedium,
-              ),
-            if (shift.closedAt != null && shift.closedBy != null)
-              Text(
-                l10n.cashRegisterClosedLine(
+            if (!open && shift.closedAt != null)
+              _CashRow(
+                label: l10n.cashRegisterClosedLabel,
+                value: [
                   stamp(shift.closedAt!),
-                  person(shift.closedBy!),
-                ),
-                style: text.bodyMedium,
+                  if (shift.closedBy != null) person(shift.closedBy!),
+                ].join('\n'),
               ),
-            if (showClosingCash && shift.endCash != null)
-              Text(
-                l10n.cashRegisterEndCashLine(
-                  formatCash(shift.endCash!, currency),
-                ),
-                style: text.bodyMedium,
+            _CashRow(label: l10n.navOrders, value: '${shift.orderCount}'),
+            const Divider(),
+            if (showOpeningCash && shift.startCash != null)
+              _CashRow(
+                label: l10n.cashRegisterStartCash,
+                value: formatOrderMoney(shift.startCash!, currency),
               ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.cashRegisterOrderCount(shift.orderCount),
-              style: text.bodySmall,
-            ),
             if (showPaid)
-              Text(
-                l10n.cashRegisterPaidTotal(
-                  formatCash(shift.paidTotal, currency),
+              _CashRow(
+                label: l10n.cashRegisterSales,
+                value: formatOrderMoney(shift.paidTotal, currency),
+              ),
+            if (showOpeningCash && showPaid && shift.startCash != null)
+              _CashRow(
+                label: l10n.cashRegisterExpected,
+                value: formatOrderMoney(
+                  shift.startCash! + shift.paidTotal,
+                  currency,
                 ),
-                style: text.bodySmall,
+                strong: true,
+              ),
+            if (!open && showClosingCash && shift.endCash != null)
+              _CashRow(
+                label: l10n.cashRegisterEndCash,
+                value: formatOrderMoney(shift.endCash!, currency),
+                strong: true,
               ),
             if (balance != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                balance.label(l10n, currency),
-                style: text.labelLarge?.copyWith(color: balance.color),
+              Row(
+                children: [
+                  Icon(
+                    balance.kind == _DrawerKind.short
+                        ? Icons.warning_amber_rounded
+                        : Icons.check_circle_outline,
+                    size: 20,
+                    color: balance.color,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      balance.label(l10n, currency),
+                      style: text.titleSmall?.copyWith(color: balance.color),
+                    ),
+                  ),
+                ],
               ),
             ],
             if (canCorrect) ...[
@@ -678,6 +724,50 @@ class _ShiftCard extends StatelessWidget {
   }
 }
 
+/// What it is at the start, how much at the end.
+class _CashRow extends StatelessWidget {
+  const _CashRow({
+    required this.label,
+    required this.value,
+    this.strong = false,
+  });
+
+  final String label;
+  final String value;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: strong ? FontWeight.w700 : null,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DrawerBalance {
   const _DrawerBalance._(this.kind, this.color, this.amount);
 
@@ -701,10 +791,10 @@ class _DrawerBalance {
     return switch (kind) {
       _DrawerKind.correct => l10n.cashRegisterBalanceCorrect,
       _DrawerKind.tips => l10n.cashRegisterBalanceTips(
-        formatCash(amount, currency),
+        formatOrderMoney(amount, currency),
       ),
       _DrawerKind.short => l10n.cashRegisterBalanceShort(
-        formatCash(amount, currency),
+        formatOrderMoney(amount, currency),
       ),
     };
   }

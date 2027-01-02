@@ -2,10 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/app_providers.dart';
+import '../../../core/access/floor_access.dart';
+import '../../../core/errors/app_notice.dart';
+import '../../../core/errors/error_mapper.dart';
 import '../../../core/errors/form_validators.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/isolated_text.dart';
+import '../../../core/widgets/pack_catalog_sheet.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../buildings/venue_type_label.dart';
 import '../../cash_register/view_models/cash_register_view_model.dart';
 import '../view_models/dashboard_view_model.dart';
 import '../widgets/dashboard_metrics.dart';
@@ -29,8 +35,17 @@ class DashboardView extends ConsumerWidget {
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: RefreshIndicator(
-        onRefresh: () =>
-            ref.read(dashboardViewModelProvider(buildingId).notifier).refresh(),
+        onRefresh: () async {
+          try {
+            await ref
+                .read(dashboardViewModelProvider(buildingId).notifier)
+                .refresh();
+          } catch (error) {
+            if (context.mounted) {
+              showFailureSnackBar(context, error);
+            }
+          }
+        },
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -100,8 +115,8 @@ class DashboardView extends ConsumerWidget {
                             ),
                             Text(
                               l10n.dashboardBuildingMeta(
-                                building.type,
-                                building.address,
+                                venueTypeLabel(l10n, building.type),
+                                isolateText(building.address),
                                 formatMinutes(building.openingMinutes),
                                 formatMinutes(building.closingMinutes),
                                 building.currencyCode,
@@ -126,7 +141,8 @@ class DashboardView extends ConsumerWidget {
                       AppSpacing.lg,
                       AppSpacing.lg,
                       AppSpacing.lg,
-                      AppSpacing.xl,
+                      // Clear of the floating "New order" button.
+                      96,
                     ),
                     child: DashboardMetrics(buildingId: buildingId),
                   ),
@@ -171,40 +187,88 @@ class _DayRange extends ConsumerWidget {
       return '$date, $time';
     }
 
+    final store = ref.watch(appSessionStoreProvider);
+    final canOpenRegister =
+        requiredRegister &&
+        (store.isOwner || FloorAccess.fromSession(store).canOperateRegister);
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          !requiredRegister
+              ? l10n.dashboardCurrentDay
+              : open != null
+              ? l10n.dashboardThisRegister
+              // "Closed" only once the server said so.
+              : register.hasValue && !register.hasError
+              ? l10n.dashboardRegisterClosed
+              : l10n.navCashRegister,
+          style: text.labelLarge?.copyWith(color: scheme.onSurface),
+        ),
+        if (requiredRegister && open != null)
+          Text(
+            '${l10n.cashRegisterOpenedLabel} '
+            '${stamp(open.openedAt.toLocal())}',
+            style: text.bodySmall?.copyWith(color: scheme.onSurface),
+          ),
+        if (requiredRegister && register.hasError)
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  lookupError(l10n, mapError(register.error!).l10nKey),
+                  style: text.bodySmall?.copyWith(color: scheme.error),
+                ),
+              ),
+              TextButton(
+                onPressed: register.isLoading
+                    ? null
+                    : () =>
+                          ref.invalidate(openCashRegisterProvider(buildingId)),
+                child: Text(l10n.retry),
+              ),
+            ],
+          ),
+        if (!requiredRegister) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.xs,
+            children: [
+              _RangeStamp(label: l10n.dashboardRangeStart, value: stamp(start)),
+              _RangeStamp(label: l10n.dashboardRangeEnd, value: stamp(end)),
+            ],
+          ),
+        ],
+      ],
+    );
     return Material(
       color: scheme.surface.withValues(alpha: 0.9),
       borderRadius: BorderRadius.circular(AppRadii.md),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              requiredRegister
-                  ? (open == null
-                        ? l10n.dashboardRegisterClosed
-                        : l10n.dashboardThisRegister)
-                  : l10n.dashboardCurrentDay,
-              style: text.labelLarge?.copyWith(color: scheme.primary),
-            ),
-            if (!requiredRegister) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Wrap(
-                spacing: AppSpacing.lg,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  _RangeStamp(
-                    label: l10n.dashboardRangeStart,
-                    value: stamp(start),
-                  ),
-                  _RangeStamp(label: l10n.dashboardRangeEnd, value: stamp(end)),
-                ],
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: canOpenRegister
+            ? () => CashRegisterRoute(buildingId: buildingId).go(context)
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                requiredRegister
+                    ? Icons.point_of_sale_outlined
+                    : Icons.today_outlined,
+                color: scheme.primary,
               ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(child: details),
+              if (canOpenRegister)
+                Icon(Icons.chevron_right, color: scheme.primary),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -252,13 +316,19 @@ class _QuickActions extends ConsumerWidget {
         .asData
         ?.value
         .pendingReservations;
+    final store = ref.watch(appSessionStoreProvider);
+    final pack = ref.watch(buildingSelectionProvider)?.pack;
+    // Same rules as the side menu: no shortcut to a page that only refuses.
     final actions = [
-      _QuickAction(
-        title: l10n.navReservations,
-        icon: Icons.event_available_outlined,
-        badge: pending,
-        onTap: () => ReservationsRoute(buildingId: buildingId).go(context),
-      ),
+      if (FloorAccess.fromSession(store).canManageReservations)
+        _QuickAction(
+          title: l10n.navReservations,
+          icon: Icons.event_available_outlined,
+          badge: pending,
+          onTap: () => pack?.reservations == false
+              ? showPackCatalog(context)
+              : ReservationsRoute(buildingId: buildingId).go(context),
+        ),
       _QuickAction(
         title: l10n.navOrders,
         icon: Icons.receipt_long_outlined,
@@ -274,11 +344,12 @@ class _QuickActions extends ConsumerWidget {
         icon: Icons.inventory_2_outlined,
         onTap: () => CategoriesRoute(buildingId: buildingId).go(context),
       ),
-      _QuickAction(
-        title: l10n.navEmployees,
-        icon: Icons.groups_outlined,
-        onTap: () => EmployeesRoute(buildingId: buildingId).go(context),
-      ),
+      if (store.isOwner)
+        _QuickAction(
+          title: l10n.navEmployees,
+          icon: Icons.groups_outlined,
+          onTap: () => EmployeesRoute(buildingId: buildingId).go(context),
+        ),
     ];
 
     return LayoutBuilder(
@@ -291,7 +362,7 @@ class _QuickActions extends ConsumerWidget {
               itemCount: actions.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (_, index) => SizedBox(
-                width: index == 0 ? 210 : 148,
+                width: actions[index].badge != null ? 210 : 148,
                 child: actions[index],
               ),
             ),

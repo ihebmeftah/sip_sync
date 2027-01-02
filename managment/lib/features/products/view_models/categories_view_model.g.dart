@@ -136,7 +136,7 @@ final class CategoriesViewModelProvider
 }
 
 String _$categoriesViewModelHash() =>
-    r'79286e700261c11b535bd67fcd70d597e49fcadc';
+    r'1a649de76b7d64af5c22c1eb8717535df33a348a';
 
 final class CategoriesViewModelFamily extends $Family
     with

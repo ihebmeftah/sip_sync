@@ -4,15 +4,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'app_tokens.dart';
 
 abstract final class AppTheme {
-  static ThemeData light() => _build(
+  static ThemeData light({bool arabic = false}) => _build(
+    arabic: arabic,
     brightness: Brightness.light,
     scheme: const ColorScheme(
       brightness: Brightness.light,
       primary: AppColors.olive,
       onPrimary: AppColors.paper,
-      secondary: AppColors.sand,
+      secondary: Color(0xFF84633F),
       onSecondary: AppColors.paper,
-      tertiary: AppColors.clay,
+      tertiary: Color(0xFF96593C),
       onTertiary: AppColors.paper,
       error: Color(0xFF9C4A3C),
       onError: AppColors.paper,
@@ -41,7 +42,8 @@ abstract final class AppTheme {
     scaffold: AppColors.parchment,
   );
 
-  static ThemeData dark() => _build(
+  static ThemeData dark({bool arabic = false}) => _build(
+    arabic: arabic,
     brightness: Brightness.dark,
     scheme: const ColorScheme(
       brightness: Brightness.dark,
@@ -79,6 +81,7 @@ abstract final class AppTheme {
   );
 
   static ThemeData _build({
+    required bool arabic,
     required Brightness brightness,
     required ColorScheme scheme,
     required Color scaffold,
@@ -87,28 +90,37 @@ abstract final class AppTheme {
         ? ThemeData.light(useMaterial3: true)
         : ThemeData.dark(useMaterial3: true);
     final body = GoogleFonts.ibmPlexSansTextTheme(base.textTheme);
-    final display = GoogleFonts.syneTextTheme(base.textTheme);
-    final text = body
-        .copyWith(
-          displayLarge: display.displayLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: -1,
-          ),
-          displayMedium: display.displayMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          headlineLarge: display.headlineLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          headlineMedium: display.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          headlineSmall: display.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          titleLarge: display.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        )
-        .apply(bodyColor: scheme.onSurface, displayColor: scheme.onSurface);
+    final latin = body.copyWith(
+      displayLarge: GoogleFonts.syne(
+        textStyle: base.textTheme.displayLarge,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -1,
+      ),
+      displayMedium: GoogleFonts.syne(
+        textStyle: base.textTheme.displayMedium,
+        fontWeight: FontWeight.w700,
+      ),
+      headlineLarge: GoogleFonts.syne(
+        textStyle: base.textTheme.headlineLarge,
+        fontWeight: FontWeight.w700,
+      ),
+      headlineMedium: GoogleFonts.syne(
+        textStyle: base.textTheme.headlineMedium,
+        fontWeight: FontWeight.w700,
+      ),
+      headlineSmall: GoogleFonts.syne(
+        textStyle: base.textTheme.headlineSmall,
+        fontWeight: FontWeight.w700,
+      ),
+      titleLarge: GoogleFonts.syne(
+        textStyle: base.textTheme.titleLarge,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+    final text = (arabic ? _arabicText(base.textTheme) : latin).apply(
+      bodyColor: scheme.onSurface,
+      displayColor: scheme.onSurface,
+    );
 
     final radius = BorderRadius.circular(AppRadii.md);
     return ThemeData(
@@ -138,7 +150,12 @@ abstract final class AppTheme {
         border: OutlineInputBorder(borderRadius: radius),
         enabledBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: scheme.outline),
+          // Dark enough (3:1) to see where a field starts in a bright room.
+          borderSide: BorderSide(
+            color: brightness == Brightness.light
+                ? const Color(0xFF8F8C82)
+                : const Color(0xFF7C8076),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius,
@@ -148,6 +165,12 @@ abstract final class AppTheme {
           borderRadius: radius,
           borderSide: BorderSide(color: scheme.error),
         ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: radius,
+          borderSide: BorderSide(color: scheme.error, width: 1.6),
+        ),
+        helperMaxLines: 3,
+        errorMaxLines: 3,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -161,6 +184,24 @@ abstract final class AppTheme {
           ),
           textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
+      ),
+      // The default "off" switch is as pale as a disabled one here.
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return null;
+          }
+          return states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : scheme.onSurfaceVariant;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled) ||
+              states.contains(WidgetState.selected)) {
+            return null;
+          }
+          return scheme.onSurfaceVariant;
+        }),
       ),
       chipTheme: ChipThemeData(
         side: BorderSide.none,
@@ -181,6 +222,35 @@ abstract final class AppTheme {
           side: BorderSide(color: scheme.outline.withValues(alpha: 0.7)),
         ),
       ),
+    );
+  }
+
+  /// The Latin fonts have no Arabic letters, and letter spacing pulls joined
+  /// Arabic letters apart. Arabic gets its own font with no added spacing.
+  static TextTheme _arabicText(TextTheme base) {
+    final text = GoogleFonts.ibmPlexSansArabicTextTheme(base);
+    TextStyle? fix(TextStyle? style, [FontWeight? weight]) => style == null
+        ? null
+        : GoogleFonts.ibmPlexSansArabic(
+            textStyle: style.copyWith(letterSpacing: 0),
+            fontWeight: weight ?? style.fontWeight,
+          );
+    return text.copyWith(
+      displayLarge: fix(text.displayLarge, FontWeight.w600),
+      displayMedium: fix(text.displayMedium, FontWeight.w600),
+      displaySmall: fix(text.displaySmall, FontWeight.w600),
+      headlineLarge: fix(text.headlineLarge, FontWeight.w600),
+      headlineMedium: fix(text.headlineMedium, FontWeight.w600),
+      headlineSmall: fix(text.headlineSmall, FontWeight.w600),
+      titleLarge: fix(text.titleLarge, FontWeight.w600),
+      titleMedium: fix(text.titleMedium, FontWeight.w600),
+      titleSmall: fix(text.titleSmall),
+      bodyLarge: fix(text.bodyLarge),
+      bodyMedium: fix(text.bodyMedium),
+      bodySmall: fix(text.bodySmall),
+      labelLarge: fix(text.labelLarge),
+      labelMedium: fix(text.labelMedium),
+      labelSmall: fix(text.labelSmall),
     );
   }
 }

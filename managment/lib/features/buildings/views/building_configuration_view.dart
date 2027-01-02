@@ -5,9 +5,11 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
 import '../../../core/errors/error_mapper.dart';
+import '../../../core/errors/form_validators.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../orders/widgets/order_item_workflow.dart';
@@ -49,6 +51,18 @@ class _BuildingConfigurationViewState
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(BuildingConfigurationView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The router keeps this page for another venue. Its switches must not be
+    // saved over that venue's own.
+    if (oldWidget.buildingId != widget.buildingId) {
+      _filled = false;
+      _saved = false;
+      _errorKey = null;
+    }
+  }
+
   void _fill(BuildingView building) {
     if (_filled) {
       return;
@@ -86,7 +100,7 @@ class _BuildingConfigurationViewState
   }
 
   double? _parsedFee() {
-    return double.tryParse(_reservationFee.text.trim().replaceAll(',', '.'));
+    return FormValidators.parseOptionalCash(_reservationFee.text);
   }
 
   @override
@@ -101,17 +115,11 @@ class _BuildingConfigurationViewState
     if (!_filled) {
       return async.when(
         loading: () => const AppScreenLoader(),
-        error: (error, _) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              LoadFailureNotice(error: error),
-              AppErrorBanner(
-                message: lookupError(l10n, mapError(error).l10nKey),
-              ),
-            ],
-          ),
+        error: (error, _) => AppLoadErrorView(
+          error: error,
+          retrying: async.isLoading,
+          onRetry: () =>
+              ref.invalidate(buildingFormViewModelProvider(widget.buildingId)),
         ),
         data: (_) => const AppScreenLoader(),
       );
@@ -120,7 +128,8 @@ class _BuildingConfigurationViewState
     final pack = async.asData?.value?.pack;
     final text = Theme.of(context).textTheme;
 
-    return ColoredBox(
+    // Material, not ColoredBox: the switches paint their ink on it.
+    return Material(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: Align(
         alignment: Alignment.topCenter,
@@ -260,10 +269,8 @@ class _BuildingConfigurationViewState
                     decimal: true,
                   ),
                   validator: (value) {
-                    final parsed = double.tryParse(
-                      (value ?? '').trim().replaceAll(',', '.'),
-                    );
-                    if (parsed == null || parsed < 0 || parsed > 1000000) {
+                    final parsed = FormValidators.parseOptionalCash(value);
+                    if (parsed == null || parsed > 1000000) {
                       return l10n.reservationPaidInvalid;
                     }
                     return null;
@@ -282,7 +289,7 @@ class _BuildingConfigurationViewState
                   label: l10n.saveConfiguration,
                   busy: _saving,
                   onPressed: () async {
-                    if (!(_formKey.currentState?.validate() ?? false)) {
+                    if (!validateAndReveal(_formKey)) {
                       return;
                     }
                     final fee = _parsedFee();

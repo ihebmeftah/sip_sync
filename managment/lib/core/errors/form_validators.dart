@@ -14,7 +14,8 @@ abstract final class FormValidators {
 
   static String? email(AppLocalizations l10n, String? value) {
     final text = value?.trim() ?? '';
-    if (!text.contains('@') || text.length < 5) {
+    // Same rule as the server.
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
       return l10n.validationEmail;
     }
     return null;

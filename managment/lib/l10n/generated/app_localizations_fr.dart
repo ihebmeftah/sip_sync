@@ -176,7 +176,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorCannotReachServer =>
-      'Impossible de joindre le serveur. Sur un appareil physique, lancez avec --dart-define=SERVER_URL=http://IP_LOCALE_DU_MAC:8080 (même Wi‑Fi).';
+      'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
 
   @override
   String get errorInvalidInput => 'Vérifiez le formulaire et réessayez.';
@@ -1204,10 +1204,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orderBoardHint =>
-      'Glissez une ligne, ou maintenez et déposez la table sur la colonne suivante.';
+      'Touchez la flèche ou glissez une ligne pour l’avancer. Maintenez et déplacez une table pour avancer toutes ses lignes.';
 
   @override
-  String get orderBoardCancel => 'Annulé';
+  String get orderBoardCancel => 'Annuler des articles';
 
   @override
   String get orderBoardCancelHint =>
@@ -1490,7 +1490,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get orderItemStatusServed => 'Servie';
 
   @override
-  String get orderItemStatusPayed => 'Payée';
+  String get orderItemStatusPayed => 'Payé';
 
   @override
   String get orderItemStatusCancelled => 'Annulée';
@@ -2148,4 +2148,85 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cashRegisterStatusClosed => 'Fermée';
+
+  @override
+  String get errorSessionExpired =>
+      'Votre session est terminée. Reconnectez-vous.';
+
+  @override
+  String get errorServer =>
+      'Le serveur a rencontré un problème. Réessayez dans un instant.';
+
+  @override
+  String get pageNotFound => 'Cette page n\'existe pas.';
+
+  @override
+  String get goHome => 'Aller à l\'accueil';
+
+  @override
+  String get orderBoardReconnecting =>
+      'Mises à jour en direct interrompues. Reconnexion…';
+
+  @override
+  String get orderSubmitUnsure =>
+      'Le serveur n\'a pas répondu, la commande est peut-être passée. Votre sélection est conservée. Vérifiez les commandes ouvertes de cette table avant de renvoyer.';
+
+  @override
+  String get tableQrCameraDenied =>
+      'L\'accès à la caméra est désactivé. Autorisez-le dans les réglages de l\'appareil, puis réessayez.';
+
+  @override
+  String get tableQrCameraUnavailable =>
+      'La caméra n\'a pas pu démarrer sur cet appareil.';
+
+  @override
+  String get tableQrPickInstead => 'Choisir une table à la place';
+
+  @override
+  String get cashRegisterHistoryDayEmpty => 'Aucune caisse ouverte ce jour-là.';
+
+  @override
+  String get validationNumberTooLarge => 'Ce nombre est trop grand.';
+
+  @override
+  String get backToList => 'Retour à la liste';
+
+  @override
+  String get reservationPickCustomer => 'Choisissez un compte client.';
+
+  @override
+  String get resendResetCode => 'Envoyer un nouveau code';
+
+  @override
+  String get resetCodeSent =>
+      'Si un compte propriétaire utilise cet e-mail, un code vous est envoyé.';
+
+  @override
+  String get useAnotherEmail => 'Utiliser un autre e-mail';
+
+  @override
+  String get errorCurrentPassword => 'Le mot de passe actuel est incorrect.';
+
+  @override
+  String get venueLoadFailed =>
+      'Les détails du lieu n\'ont pas pu être chargés. La devise et les réglages peuvent manquer.';
+
+  @override
+  String get notificationsFilterEmpty =>
+      'Aucune alerte ne correspond à ce filtre.';
+
+  @override
+  String get validationOtherLinksCount => 'Ajoutez 10 liens au maximum.';
+
+  @override
+  String get cashRegisterSales => 'Commandes payées';
+
+  @override
+  String get cashRegisterExpected => 'Attendu en caisse';
+
+  @override
+  String get cashRegisterOpenedLabel => 'Ouverte';
+
+  @override
+  String get cashRegisterClosedLabel => 'Fermée';
 }

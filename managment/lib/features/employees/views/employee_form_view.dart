@@ -9,6 +9,7 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/app_phone_field.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../employee_access/view_models/access_profiles_view_model.dart';
@@ -51,6 +52,15 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(EmployeeFormView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The router keeps this page for another id of the same route.
+    if (oldWidget.employeeId != widget.employeeId) {
+      _filled = false;
+    }
+  }
+
   void _fill(EmployeeFormState ui) {
     final existing = ui.existing;
     if (existing == null || _filled) {
@@ -77,6 +87,18 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
     final profilesAsync = ref.watch(accessCatalogProvider(widget.buildingId));
     _fill(ui);
     final text = Theme.of(context).textTheme;
+    if (_isEdit && ui.existing == null) {
+      final failure = ui.loadError;
+      return failure == null
+          ? const AppScreenLoader()
+          : AppLoadErrorView(
+              error: failure,
+              retrying: ui.loading,
+              onRetry: () => ref
+                  .read(employeeFormViewModelProvider(_employeeKey).notifier)
+                  .load(_employeeKey),
+            );
+    }
 
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -93,7 +115,6 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                   style: text.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                if (ui.loading) const AppScreenLoader(),
                 AppSurfaceCard(
                   child: Form(
                     key: _formKey,
@@ -104,6 +125,7 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                           controller: _first,
                           label: l10n.firstName,
                           prefixIcon: Icons.person_outline,
+                          textInputAction: TextInputAction.next,
                           validator: (value) =>
                               FormValidators.requiredName(l10n, value),
                         ),
@@ -111,6 +133,7 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                           controller: _last,
                           label: l10n.lastName,
                           prefixIcon: Icons.badge_outlined,
+                          textInputAction: TextInputAction.next,
                           validator: (value) =>
                               FormValidators.requiredName(l10n, value),
                         ),
@@ -147,12 +170,22 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                           error: (error, _) => Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              LoadFailureNotice(error: error),
                               AppErrorBanner(
                                 message: lookupError(
                                   l10n,
                                   mapError(error).l10nKey,
                                 ),
+                              ),
+                              // Without a profile the form cannot be saved.
+                              TextButton(
+                                onPressed: profilesAsync.isLoading
+                                    ? null
+                                    : () => ref.invalidate(
+                                        accessCatalogProvider(
+                                          widget.buildingId,
+                                        ),
+                                      ),
+                                child: Text(l10n.retry),
                               ),
                             ],
                           ),
@@ -184,6 +217,7 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                               value: profiles.any((p) => p.id == _accessId)
                                   ? _accessId
                                   : null,
+                              isExpanded: true,
                               decoration: InputDecoration(
                                 labelText: l10n.accessProfile,
                                 prefixIcon: const Icon(Icons.lock_outline),
@@ -192,7 +226,10 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                                 for (final profile in profiles)
                                   DropdownMenuItem(
                                     value: profile.id,
-                                    child: Text(profile.name),
+                                    child: Text(
+                                      profile.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                               ],
                               onChanged: (value) =>
@@ -212,7 +249,7 @@ class _EmployeeFormViewState extends ConsumerState<EmployeeFormView> {
                           label: _isEdit ? l10n.saveEmployee : l10n.addEmployee,
                           busy: ui.saving,
                           onPressed: () async {
-                            if (!(_formKey.currentState?.validate() ?? false)) {
+                            if (!validateAndReveal(_formKey)) {
                               return;
                             }
                             final accessId = _accessId;

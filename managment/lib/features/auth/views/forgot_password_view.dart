@@ -29,6 +29,14 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
   String? _debugCode;
 
   @override
+  void initState() {
+    super.initState();
+    // Not during the build: Riverpod refuses a change while the tree builds.
+    final auth = ref.read(authViewModelProvider.notifier);
+    Future<void>.microtask(auth.clearError);
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _code.dispose();
@@ -38,9 +46,15 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
   }
 
   Future<void> _requestCode() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (ref.read(authViewModelProvider).isLoading ||
+        !validateAndReveal(_formKey)) {
       return;
     }
+    await _sendCode();
+  }
+
+  /// Also resends, when the new password may still be blank.
+  Future<void> _sendCode() async {
     final debug = await ref
         .read(authViewModelProvider.notifier)
         .requestPasswordReset(_email.text);
@@ -57,10 +71,26 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
         _code.text = debug;
       }
     });
+    showAppSnackBar(
+      context,
+      AppLocalizations.of(context)!.resetCodeSent,
+      kind: AppNoticeKind.success,
+    );
+  }
+
+  /// Back to step one, for a mistyped address.
+  void _changeEmail() {
+    ref.read(authViewModelProvider.notifier).clearError();
+    setState(() {
+      _codeSent = false;
+      _debugCode = null;
+      _code.clear();
+    });
   }
 
   Future<void> _confirmReset() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (ref.read(authViewModelProvider).isLoading ||
+        !validateAndReveal(_formKey)) {
       return;
     }
     final ok = await ref
@@ -104,7 +134,10 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
               label: l10n.email,
               keyboardType: TextInputType.emailAddress,
               prefixIcon: Icons.mail_outline,
-              textInputAction: TextInputAction.next,
+              textInputAction: _codeSent
+                  ? TextInputAction.next
+                  : TextInputAction.done,
+              onSubmitted: _codeSent ? null : _requestCode,
               readOnly: _codeSent,
               validator: (value) => FormValidators.email(l10n, value),
             ),
@@ -142,6 +175,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                 obscure: true,
                 prefixIcon: Icons.lock_outline,
                 textInputAction: TextInputAction.done,
+                onSubmitted: _confirmReset,
                 validator: (value) {
                   if (value != _password.text) {
                     return l10n.validationPasswordMatch;
@@ -158,6 +192,16 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
               onPressed: _codeSent ? _confirmReset : _requestCode,
             ),
             const SizedBox(height: AppSpacing.sm),
+            if (_codeSent) ...[
+              TextButton(
+                onPressed: auth.isLoading ? null : _sendCode,
+                child: Text(l10n.resendResetCode),
+              ),
+              TextButton(
+                onPressed: auth.isLoading ? null : _changeEmail,
+                child: Text(l10n.useAnotherEmail),
+              ),
+            ],
             TextButton(
               onPressed: () => const SignInRoute().go(context),
               child: Text(l10n.backToSignIn),

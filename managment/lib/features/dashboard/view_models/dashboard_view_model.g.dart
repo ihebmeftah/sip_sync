@@ -63,7 +63,7 @@ final class DashboardViewModelProvider
 }
 
 String _$dashboardViewModelHash() =>
-    r'c3aeec75dd6b9a34dcf2ed5fc2aa0ffd1eeadb83';
+    r'858e80dd654458127c069ee56ff35128497409cc';
 
 /// Today's house counts for one building.
 ///

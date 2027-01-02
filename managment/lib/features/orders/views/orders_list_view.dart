@@ -11,6 +11,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/paging/list_paging.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/refresh_on_appear.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../order_list_day.dart';
@@ -65,7 +66,10 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
           constraints: const BoxConstraints(maxWidth: AppBreakpoints.pageMax),
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
-              if (nearListEnd(notification)) {
+              // After a failed page only the button asks again. Scrolling would
+              // repeat the same failing request on every move.
+              if (nearListEnd(notification) &&
+                  ordersVm.value?.moreErrorKey == null) {
                 ref
                     .read(ordersViewModelProvider(widget.buildingId).notifier)
                     .loadMore();
@@ -173,25 +177,15 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
+                // A failed refresh keeps the tickets; this says it failed.
+                if (ordersVm.hasValue) LoadFailureNotice(error: ordersVm.error),
                 ordersVm.when(
+                  skipError: true,
                   loading: () => const AppScreenLoader(),
-                  error: (error, _) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      LoadFailureNotice(error: error),
-                      AppErrorBanner(
-                        message: lookupError(l10n, mapError(error).l10nKey),
-                      ),
-                      TextButton(
-                        onPressed: () => ref
-                            .read(
-                              ordersViewModelProvider(widget.buildingId)
-                                  .notifier,
-                            )
-                            .refresh(),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
+                  error: (error, _) => AppLoadErrorView(
+                    error: error,
+                    retrying: ordersVm.isLoading,
+                    onRetry: notifier.refresh,
                   ),
                   data: (board) {
                     final orders = board.orders;
@@ -255,13 +249,14 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                                             style: text.titleSmall,
                                           ),
                                           const SizedBox(height: 6),
-                                          Row(
+                                          Wrap(
+                                            spacing: AppSpacing.sm,
+                                            runSpacing: AppSpacing.xs,
+                                            crossAxisAlignment:
+                                                WrapCrossAlignment.center,
                                             children: [
                                               OrderStatusChip(
                                                 status: order.status,
-                                              ),
-                                              const SizedBox(
-                                                width: AppSpacing.sm,
                                               ),
                                               Text(
                                                 '${order.items.length} ${l10n.orderItemsLabel}',
@@ -294,7 +289,10 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                         ],
                         if (board.loadingMore)
                           const AppScreenLoader(compact: true),
-                        if (board.moreErrorKey != null)
+                        if (board.moreErrorKey != null) ...[
+                          AppErrorBanner(
+                            message: lookupError(l10n, board.moreErrorKey!),
+                          ),
                           TextButton(
                             onPressed: () => ref
                                 .read(
@@ -304,6 +302,7 @@ class _OrdersListViewState extends ConsumerState<OrdersListView> {
                                 .loadMore(),
                             child: Text(l10n.retry),
                           ),
+                        ],
                       ],
                     );
                   },

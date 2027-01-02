@@ -3,9 +3,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../di/app_session_store.dart';
 import '../di/app_providers.dart';
+import '../widgets/app_status_views.dart';
 import 'app_routes.dart';
+import 'route_ids.dart';
 
 part 'app_router.g.dart';
+
+/// Pages the server refuses to an employee.
+const _ownerOnly = ['/configuration', '/employees', '/access'];
 
 String? _employeeHome(AppSessionStore store) {
   final id = store.employeeBuildingId;
@@ -37,6 +42,9 @@ GoRouter appRouter(Ref ref) {
       if (!signedIn && !onAuth) {
         return const SignInRoute().location;
       }
+      if (signedIn && !hasValidRouteIds(state.pathParameters)) {
+        return employeeHome ?? const BuildingsRoute().location;
+      }
       if (signedIn && onAuth) {
         return employeeHome ?? const BuildingsRoute().location;
       }
@@ -55,7 +63,7 @@ GoRouter appRouter(Ref ref) {
         if (homeId != null && buildingId != homeId.uuid) {
           return employeeHome;
         }
-        if (store.isEmployee && location.contains('/configuration')) {
+        if (store.isEmployee && _ownerOnly.any(location.contains)) {
           return employeeHome;
         }
         if (store.isEmployee &&
@@ -74,6 +82,13 @@ GoRouter appRouter(Ref ref) {
       }
       return null;
     },
+    errorBuilder: (context, state) => AppRouteErrorView(
+      onHome: () => context.go(
+        store.isSignedIn
+            ? _employeeHome(store) ?? const BuildingsRoute().location
+            : const SignInRoute().location,
+      ),
+    ),
     routes: $appRoutes,
   );
 }

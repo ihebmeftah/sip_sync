@@ -237,7 +237,7 @@ final class IngredientsViewModelProvider
 }
 
 String _$ingredientsViewModelHash() =>
-    r'248d9af7cbaba8962192644559c93c9f399de231';
+    r'787ad1b9f83332f9d283808cf2bfc7122b25a7f9';
 
 final class IngredientsViewModelFamily extends $Family
     with

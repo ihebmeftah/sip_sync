@@ -9,14 +9,20 @@ part of 'order_kitchen_board_view_model.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Floor board for one building. History is the stream, not a poll.
+///
+/// A dropped stream keeps the tickets on screen and reconnects by itself.
 
 @ProviderFor(OrderKitchenBoard)
 final orderKitchenBoardProvider = OrderKitchenBoardFamily._();
 
 /// Floor board for one building. History is the stream, not a poll.
+///
+/// A dropped stream keeps the tickets on screen and reconnects by itself.
 final class OrderKitchenBoardProvider
     extends $AsyncNotifierProvider<OrderKitchenBoard, KitchenBoardState> {
   /// Floor board for one building. History is the stream, not a poll.
+  ///
+  /// A dropped stream keeps the tickets on screen and reconnects by itself.
   OrderKitchenBoardProvider._({
     required OrderKitchenBoardFamily super.from,
     required String super.argument,
@@ -53,9 +59,11 @@ final class OrderKitchenBoardProvider
   }
 }
 
-String _$orderKitchenBoardHash() => r'f9888bcb54dc3fdb40b3fb83baecba334bcf5d9c';
+String _$orderKitchenBoardHash() => r'7391f815cc3da5b433daa012801253c62338607a';
 
 /// Floor board for one building. History is the stream, not a poll.
+///
+/// A dropped stream keeps the tickets on screen and reconnects by itself.
 
 final class OrderKitchenBoardFamily extends $Family
     with
@@ -76,6 +84,8 @@ final class OrderKitchenBoardFamily extends $Family
       );
 
   /// Floor board for one building. History is the stream, not a poll.
+  ///
+  /// A dropped stream keeps the tickets on screen and reconnects by itself.
 
   OrderKitchenBoardProvider call(String buildingId) =>
       OrderKitchenBoardProvider._(argument: buildingId, from: this);
@@ -85,6 +95,8 @@ final class OrderKitchenBoardFamily extends $Family
 }
 
 /// Floor board for one building. History is the stream, not a poll.
+///
+/// A dropped stream keeps the tickets on screen and reconnects by itself.
 
 abstract class _$OrderKitchenBoard extends $AsyncNotifier<KitchenBoardState> {
   late final _$args = ref.$arg as String;

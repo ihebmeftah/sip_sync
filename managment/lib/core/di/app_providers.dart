@@ -117,7 +117,9 @@ Future<List<PackPublicView>> publicPacks(Ref ref) {
 @Riverpod(keepAlive: true)
 AppSessionStore appSessionStore(Ref ref) {
   final store = ref.watch(sessionStoreProvider);
-  void listener() => ref.invalidateSelf();
+  // The store is always the same object, so rebuilding would compare equal and
+  // tell nobody.
+  void listener() => ref.notifyListeners();
   store.addListener(listener);
   ref.onDispose(() => store.removeListener(listener));
   return store;

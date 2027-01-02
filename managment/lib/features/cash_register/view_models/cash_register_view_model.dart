@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
+import '../../../core/errors/error_mapper.dart';
 import '../../../core/paging/list_paging.dart';
+import '../../dashboard/view_models/dashboard_view_model.dart';
+import '../../orders/view_models/order_kitchen_board_view_model.dart';
+import '../../orders/view_models/orders_view_model.dart';
 
 part 'cash_register_view_model.g.dart';
 
@@ -35,6 +41,7 @@ class CashRegisterScreenState {
     required this.total,
     this.historyDay,
     this.loadingMore = false,
+    this.moreErrorKey,
   });
 
   final CashRegisterSessionView? current;
@@ -45,23 +52,26 @@ class CashRegisterScreenState {
   final DateTime? historyDay;
   final bool loadingMore;
 
+  /// Why the next page is missing. The shifts already loaded stay.
+  final String? moreErrorKey;
+
   bool get hasMore => history.length < total;
 
   CashRegisterScreenState copyWith({
     CashRegisterSessionView? current,
     List<CashRegisterSessionView>? history,
     int? total,
-    DateTime? historyDay,
     bool? loadingMore,
+    String? moreErrorKey,
     bool clearCurrent = false,
-    bool clearHistoryDay = false,
   }) {
     return CashRegisterScreenState(
       current: clearCurrent ? null : (current ?? this.current),
       history: history ?? this.history,
       total: total ?? this.total,
-      historyDay: clearHistoryDay ? null : (historyDay ?? this.historyDay),
+      historyDay: historyDay,
       loadingMore: loadingMore ?? this.loadingMore,
+      moreErrorKey: moreErrorKey,
     );
   }
 }
@@ -69,58 +79,118 @@ class CashRegisterScreenState {
 /// Open, close, and history for the venue register.
 @riverpod
 class CashRegisterViewModel extends _$CashRegisterViewModel {
+  /// Grows with each load, so a slow answer for another day is dropped.
+  var _request = 0;
+
   @override
   Future<CashRegisterScreenState> build(String buildingId) {
+    _request++;
     return _load(buildingId);
   }
 
-  Future<void> refresh() async {
-    final day = state.asData?.value.historyDay;
-    state = await AsyncValue.guard(() => _load(buildingId, historyDay: day));
-  }
+  Future<void> refresh() => _reload(state.value?.historyDay);
 
   /// Limits history to shifts that started on [day]. Null lists every shift.
-  Future<void> setHistoryDay(DateTime? day) async {
-    final next = day == null ? null : DateTime(day.year, day.month, day.day);
-    state = await AsyncValue.guard(() => _load(buildingId, historyDay: next));
+  Future<void> setHistoryDay(DateTime? day) {
+    state = const AsyncLoading();
+    return _reload(day == null ? null : DateTime(day.year, day.month, day.day));
   }
 
-  Future<void> open({double? startCash}) async {
-    await ref
+  /// A failure keeps the page on screen, with the day it belongs to.
+  Future<void> _reload(DateTime? day) async {
+    final request = ++_request;
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
+    final next = await AsyncValue.guard(
+      () => _load(buildingId, historyDay: day),
+    );
+    if (request == _request && ref.mounted) {
+      state = next;
+    }
+  }
+
+  Future<void> open({double? startCash}) => _change(
+    () => ref
         .read(cashRegisterRepositoryProvider)
-        .open(UuidValue.fromString(buildingId), startCash: startCash);
-    ref.invalidate(openCashRegisterProvider(buildingId));
-    await refresh();
-  }
+        .open(UuidValue.fromString(buildingId), startCash: startCash),
+  );
 
-  Future<void> close(UuidValue id, {double? endCash}) async {
-    await ref.read(cashRegisterRepositoryProvider).close(id, endCash: endCash);
-    ref.invalidate(openCashRegisterProvider(buildingId));
-    await refresh();
-  }
+  Future<void> close(UuidValue id, {double? endCash}) => _change(
+    () => ref.read(cashRegisterRepositoryProvider).close(id, endCash: endCash),
+  );
 
   /// Owner-only correction of the counted drawer.
-  Future<void> correct(
-    UuidValue id, {
-    double? startCash,
-    double? endCash,
-  }) async {
-    await ref
-        .read(cashRegisterRepositoryProvider)
-        .correct(id, startCash: startCash, endCash: endCash);
+  Future<void> correct(UuidValue id, {double? startCash, double? endCash}) =>
+      _change(
+        () => ref
+            .read(cashRegisterRepositoryProvider)
+            .correct(id, startCash: startCash, endCash: endCash),
+      );
+
+  Future<void> _change(Future<CashRegisterSessionView> Function() send) async {
+    // Held until done. Leaving the screen mid-request would otherwise skip the
+    // steps below, and orders would go on as if the register had not changed.
+    final link = ref.keepAlive();
+    try {
+      final CashRegisterSessionView saved;
+      try {
+        saved = await send();
+      } on CashRegisterException {
+        // Opened or closed on another device: show what is true now.
+        unawaited(refresh());
+        rethrow;
+      }
+      _apply(saved);
+      _retarget();
+      // Saved already, so a failed reload must not read as a failed save.
+      await refresh();
+    } finally {
+      link.close();
+    }
+  }
+
+  /// Puts the answer on screen at once, even when the reload then fails.
+  void _apply(CashRegisterSessionView saved) {
+    final page = state.value;
+    if (page == null) {
+      return;
+    }
+    final isOpen = saved.status != CashRegisterStatus.closed;
+    final known = page.history.any((row) => row.id == saved.id);
+    state = AsyncData(
+      page.copyWith(
+        current: isOpen ? saved : null,
+        clearCurrent: !isOpen && page.current?.id == saved.id,
+        history: [
+          if (!known && page.historyDay == null) saved,
+          for (final row in page.history) row.id == saved.id ? saved : row,
+        ],
+      ),
+    );
+  }
+
+  /// Orders, the board and the dashboard all follow the open shift.
+  void _retarget() {
     ref.invalidate(openCashRegisterProvider(buildingId));
-    await refresh();
+    ref.invalidate(orderKitchenBoardProvider(buildingId));
+    ref.invalidate(ordersViewModelProvider(buildingId));
+    ref.invalidate(dashboardViewModelProvider(buildingId));
   }
 
   Future<void> loadMore() async {
-    final current = state.asData?.value;
-    if (current == null || current.loadingMore || !current.hasMore) {
+    final current = state.value;
+    if (state.isLoading ||
+        current == null ||
+        current.loadingMore ||
+        !current.hasMore) {
       return;
     }
+    final request = _request;
     state = AsyncData(current.copyWith(loadingMore: true));
-    try {
-      final bounds = _dayBounds(current.historyDay);
-      final page = await ref
+    final bounds = _dayBounds(current.historyDay);
+    final next = await AsyncValue.guard(
+      () => ref
           .read(cashRegisterRepositoryProvider)
           .list(
             UuidValue.fromString(buildingId),
@@ -128,22 +198,33 @@ class CashRegisterViewModel extends _$CashRegisterViewModel {
             openedTo: bounds?.to,
             limit: listPageSize,
             offset: current.history.length,
-          );
-      final seen = {for (final row in current.history) row.id};
+          ),
+    );
+    if (request != _request || !ref.mounted) {
+      return;
+    }
+    final page = next.value;
+    if (page == null) {
       state = AsyncData(
         current.copyWith(
-          history: [
-            ...current.history,
-            for (final row in page.items)
-              if (!seen.contains(row.id)) row,
-          ],
-          total: page.total,
           loadingMore: false,
+          moreErrorKey: mapError(next.error!).l10nKey,
         ),
       );
-    } catch (error, stack) {
-      state = AsyncError(error, stack);
+      return;
     }
+    final seen = {for (final row in current.history) row.id};
+    state = AsyncData(
+      current.copyWith(
+        history: [
+          ...current.history,
+          for (final row in page.items)
+            if (!seen.contains(row.id)) row,
+        ],
+        total: page.total,
+        loadingMore: false,
+      ),
+    );
   }
 
   Future<CashRegisterScreenState> _load(

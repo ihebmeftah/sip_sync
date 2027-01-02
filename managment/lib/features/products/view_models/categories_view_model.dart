@@ -24,17 +24,39 @@ class CategoriesViewModel extends _$CategoriesViewModel {
   late String _buildingId;
   var _offset = 0;
 
+  /// Grows with each load. Only the last one may fill the list.
+  var _request = 0;
+
   @override
   Future<MenuCategoryPage> build(String buildingId) async {
     _buildingId = buildingId;
     _offset = 0;
+    _request++;
     ref.watch(signedInActorIdProvider);
     return _load();
   }
 
   Future<void> refresh() async {
     ref.invalidate(categoryCatalogProvider(_buildingId));
-    state = await AsyncValue.guard(_load);
+    if (!state.hasValue) {
+      state = const AsyncLoading();
+    }
+    await _reload();
+  }
+
+  /// A failure keeps the page on screen and goes back to its offset, so the
+  /// next tap asks for the same page again instead of skipping it.
+  Future<void> _reload() async {
+    final request = ++_request;
+    final next = await AsyncValue.guard(_load);
+    if (request != _request || !ref.mounted) {
+      return;
+    }
+    final shown = state.value;
+    if (next.hasError && shown != null) {
+      _offset = shown.offset;
+    }
+    state = next;
   }
 
   Future<void> previousPage() => _show(_offset - listPageSize);
@@ -44,7 +66,7 @@ class CategoriesViewModel extends _$CategoriesViewModel {
   Future<void> _show(int offset) async {
     _offset = offset < 0 ? 0 : offset;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(_load);
+    await _reload();
   }
 
   Future<MenuCategoryPage> _load() async {

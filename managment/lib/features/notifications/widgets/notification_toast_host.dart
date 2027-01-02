@@ -8,7 +8,6 @@ import '../../../core/routing/app_router.dart';
 import '../../../core/routing/app_routes.dart';
 
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../notification_copy.dart';
 import '../view_models/notification_inbox_view_model.dart';
@@ -137,8 +136,7 @@ class _NotificationToastHostState extends ConsumerState<NotificationToastHost> {
       if (!mounted) {
         return;
       }
-      final l10n = AppLocalizations.of(context)!;
-      showAppSnackBar(context, lookupError(l10n, mapError(error).l10nKey));
+      showFailureSnackBar(context, error);
     } finally {
       _busyId = null;
       _entry?.markNeedsBuild();
@@ -161,8 +159,7 @@ class _NotificationToastHostState extends ConsumerState<NotificationToastHost> {
       if (!mounted) {
         return;
       }
-      final l10n = AppLocalizations.of(context)!;
-      showAppSnackBar(context, lookupError(l10n, mapError(error).l10nKey));
+      showFailureSnackBar(context, error);
     } finally {
       _busyId = null;
       _entry?.markNeedsBuild();

@@ -11,6 +11,7 @@ import '../../../core/widgets/app_loader.dart';
 import '../../../core/widgets/form_presentation.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/categories_view_model.dart';
+import 'form_support.dart';
 
 /// Opens category create/edit — full screen on mobile, dialog on wide layouts.
 Future<bool> openCategoryForm(
@@ -83,7 +84,7 @@ class _CategoryDialogState extends ConsumerState<_CategoryDialog> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (_saving || !validateAndReveal(_formKey)) {
       return;
     }
     setState(() {
@@ -127,61 +128,66 @@ class _CategoryDialogState extends ConsumerState<_CategoryDialog> {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
 
-    return AlertDialog(
-      title: Text(_isEdit ? l10n.editCategory : l10n.addCategory),
-      content: SizedBox(
-        width: 360,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.categoryFormHint, style: text.bodyMedium),
-              const SizedBox(height: AppSpacing.lg),
-              AppTextField(
-                controller: _name,
-                label: l10n.categoryName,
-                prefixIcon: Icons.category_outlined,
-                validator: (value) {
-                  final n = value?.trim() ?? '';
-                  if (n.isEmpty || n.length > 80) {
-                    return l10n.validationCategoryName;
-                  }
-                  return null;
-                },
-              ),
-              AppTextField(
-                controller: _description,
-                label: l10n.categoryDescription,
-                prefixIcon: Icons.notes_outlined,
-                helperText: l10n.optionalFieldHint,
-                validator: (value) {
-                  final n = value?.trim() ?? '';
-                  if (n.length > 500) {
-                    return l10n.validationDescription;
-                  }
-                  return null;
-                },
-              ),
-              if (_errorKey != null)
-                AppErrorBanner(message: lookupError(l10n, _errorKey!)),
-            ],
+    return PopScope(
+      canPop: !_saving,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(_isEdit ? l10n.editCategory : l10n.addCategory),
+        content: SizedBox(
+          width: 360,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.categoryFormHint, style: text.bodyMedium),
+                const SizedBox(height: AppSpacing.lg),
+                AppTextField(
+                  controller: _name,
+                  label: l10n.categoryName,
+                  prefixIcon: Icons.category_outlined,
+                  validator: (value) => ProductValidators.text(
+                    value,
+                    max: 80,
+                    message: l10n.validationCategoryName,
+                  ),
+                ),
+                AppTextField(
+                  controller: _description,
+                  label: l10n.categoryDescription,
+                  prefixIcon: Icons.notes_outlined,
+                  helperText: l10n.optionalFieldHint,
+                  validator: (value) => ProductValidators.text(
+                    value,
+                    max: 500,
+                    required: false,
+                    message: l10n.validationDescription,
+                  ),
+                ),
+                if (_errorKey != null)
+                  AppErrorBanner(message: lookupError(l10n, _errorKey!)),
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: _saving ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: AppBusyIndicator(),
+                  )
+                : Text(_isEdit ? l10n.saveCategory : l10n.addCategory),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _saving ? null : _submit,
-          child: _saving
-              ? const SizedBox(width: 18, height: 18, child: AppBusyIndicator())
-              : Text(_isEdit ? l10n.saveCategory : l10n.addCategory),
-        ),
-      ],
     );
   }
 }

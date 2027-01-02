@@ -10,19 +10,28 @@ import '../../../data/repositories/owner_auth_repository.dart';
 part 'auth_view_model.g.dart';
 
 class AuthState {
-  const AuthState({this.isLoading = false, this.errorKey});
+  const AuthState({
+    this.isLoading = false,
+    this.errorKey,
+    this.sessionEnded = false,
+  });
 
   final bool isLoading;
   final String? errorKey;
 
+  /// [errorKey] says why the user was signed out, so sign-in must show it.
+  final bool sessionEnded;
+
   AuthState copyWith({
     bool? isLoading,
     String? errorKey,
+    bool? sessionEnded,
     bool clearError = false,
   }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
       errorKey: clearError ? null : (errorKey ?? this.errorKey),
+      sessionEnded: !clearError && (sessionEnded ?? this.sessionEnded),
     );
   }
 }
@@ -52,6 +61,21 @@ class AuthViewModel extends _$AuthViewModel {
   void _onStoreChanged() {
     // Force dependents that read the store directly to rebuild when needed.
     ref.invalidate(signedInActorIdProvider);
+    if (!_store.isSignedIn && _store.isExpired) {
+      _buildings.clear();
+      state = const AuthState(
+        errorKey: 'errorSessionExpired',
+        sessionEnded: true,
+      );
+    }
+  }
+
+  /// Drops the last message. The auth pages share this state, so each one calls
+  /// it on the way in; otherwise "wrong password" would greet a new sign-up.
+  void clearError() {
+    if (ref.mounted && state.errorKey != null) {
+      state = state.copyWith(clearError: true);
+    }
   }
 
   Future<void> restore() async {
@@ -77,10 +101,21 @@ class AuthViewModel extends _$AuthViewModel {
       }
       state = state.copyWith(isLoading: false);
     } catch (error) {
+      if (!endsSavedSession(error)) {
+        // Offline or a server fault: keep the saved session. Each screen shows
+        // its own error with a retry.
+        final employee = _store.employee;
+        if (employee != null) {
+          _buildings.select(employee.buildingId);
+        }
+        state = state.copyWith(isLoading: false);
+        return;
+      }
       await _store.clear();
       _buildings.clear();
       state = state.copyWith(
         isLoading: false,
+        sessionEnded: true,
         errorKey: mapError(error).l10nKey,
       );
     }

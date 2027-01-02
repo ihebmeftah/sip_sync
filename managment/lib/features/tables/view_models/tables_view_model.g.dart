@@ -50,7 +50,7 @@ final class TablesViewModelProvider
   }
 }
 
-String _$tablesViewModelHash() => r'a2f0d917faa8a85be5dac07eca070a1449a9f5d4';
+String _$tablesViewModelHash() => r'83ecbe0ca27aa62817b0d542d55539fb29deeb51';
 
 final class TablesViewModelFamily extends $Family
     with

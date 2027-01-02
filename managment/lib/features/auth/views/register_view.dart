@@ -27,12 +27,36 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
   var _phone = '';
 
   @override
+  void initState() {
+    super.initState();
+    // Not during the build: Riverpod refuses a change while the tree builds.
+    final auth = ref.read(authViewModelProvider.notifier);
+    Future<void>.microtask(auth.clearError);
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
     _first.dispose();
     _last.dispose();
     super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (ref.read(authViewModelProvider).isLoading ||
+        !validateAndReveal(_formKey)) {
+      return;
+    }
+    await ref
+        .read(authViewModelProvider.notifier)
+        .registerOwner(
+          email: _email.text,
+          password: _password.text,
+          phoneNumber: _phone,
+          firstName: _first.text,
+          lastName: _last.text,
+        );
   }
 
   @override
@@ -83,6 +107,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
               obscure: true,
               prefixIcon: Icons.lock_outline,
               textInputAction: TextInputAction.done,
+              onSubmitted: _submit,
               validator: (value) => FormValidators.password(l10n, value),
             ),
             if (auth.errorKey != null)
@@ -90,20 +115,7 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
             AppFilledButton(
               label: l10n.register,
               busy: auth.isLoading,
-              onPressed: () async {
-                if (!(_formKey.currentState?.validate() ?? false)) {
-                  return;
-                }
-                await ref
-                    .read(authViewModelProvider.notifier)
-                    .registerOwner(
-                      email: _email.text,
-                      password: _password.text,
-                      phoneNumber: _phone,
-                      firstName: _first.text,
-                      lastName: _last.text,
-                    );
-              },
+              onPressed: _submit,
             ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(

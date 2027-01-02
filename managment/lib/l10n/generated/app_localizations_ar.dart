@@ -170,7 +170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorCannotReachServer =>
-      'تعذّر الوصول إلى الخادم. على جهاز حقيقي شغّل التطبيق بـ --dart-define=SERVER_URL=http://IP_جهازك:8080 (نفس شبكة الواي فاي).';
+      'تعذّر الوصول إلى الخادم. تحقّق من الاتصال وأعد المحاولة.';
 
   @override
   String get errorInvalidInput => 'تحقق من النموذج وحاول مجدداً.';
@@ -1164,10 +1164,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orderBoardHint =>
-      'اسحب الصنف، أو اضغط مطولاً واسحب الطاولة إلى العمود التالي.';
+      'اضغط السهم أو اسحب الصنف لنقله إلى الخطوة التالية. اضغط مطولاً واسحب الطاولة لنقل كل أصنافها.';
 
   @override
-  String get orderBoardCancel => 'ملغى';
+  String get orderBoardCancel => 'إلغاء أصناف';
 
   @override
   String get orderBoardCancelHint => 'اختر أصنافاً أو الطلب كاملاً، ثم أكّد.';
@@ -2074,4 +2074,81 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cashRegisterStatusClosed => 'مغلق';
+
+  @override
+  String get errorSessionExpired => 'انتهت جلستك. سجّل الدخول من جديد.';
+
+  @override
+  String get errorServer => 'حدثت مشكلة في الخادم. أعد المحاولة بعد قليل.';
+
+  @override
+  String get pageNotFound => 'هذه الصفحة غير موجودة.';
+
+  @override
+  String get goHome => 'الذهاب إلى الصفحة الرئيسية';
+
+  @override
+  String get orderBoardReconnecting =>
+      'توقفت التحديثات المباشرة. جارٍ إعادة الاتصال…';
+
+  @override
+  String get orderSubmitUnsure =>
+      'لم يرد الخادم، وقد يكون الطلب قد أُرسل. تم الاحتفاظ باختيارك. تحقق من الطلبات المفتوحة لهذه الطاولة قبل الإرسال مرة أخرى.';
+
+  @override
+  String get tableQrCameraDenied =>
+      'الوصول إلى الكاميرا معطل. اسمح به من إعدادات الجهاز ثم حاول مرة أخرى.';
+
+  @override
+  String get tableQrCameraUnavailable => 'تعذر تشغيل الكاميرا على هذا الجهاز.';
+
+  @override
+  String get tableQrPickInstead => 'اختر طاولة بدلاً من ذلك';
+
+  @override
+  String get cashRegisterHistoryDayEmpty => 'لم تبدأ أي وردية في هذا اليوم.';
+
+  @override
+  String get validationNumberTooLarge => 'هذا الرقم كبير جدًا.';
+
+  @override
+  String get backToList => 'العودة إلى القائمة';
+
+  @override
+  String get reservationPickCustomer => 'اختر حساب عميل.';
+
+  @override
+  String get resendResetCode => 'إرسال رمز جديد';
+
+  @override
+  String get resetCodeSent =>
+      'إذا كان هذا البريد مرتبطًا بحساب مالك، فسيصلك رمز.';
+
+  @override
+  String get useAnotherEmail => 'استخدام بريد إلكتروني آخر';
+
+  @override
+  String get errorCurrentPassword => 'كلمة المرور الحالية غير صحيحة.';
+
+  @override
+  String get venueLoadFailed =>
+      'تعذّر تحميل بيانات المكان. قد تغيب العملة وإعدادات المكان.';
+
+  @override
+  String get notificationsFilterEmpty => 'لا توجد تنبيهات تطابق هذا الفلتر.';
+
+  @override
+  String get validationOtherLinksCount => 'أضف 10 روابط كحد أقصى.';
+
+  @override
+  String get cashRegisterSales => 'الطلبات المدفوعة';
+
+  @override
+  String get cashRegisterExpected => 'المتوقع في الدرج';
+
+  @override
+  String get cashRegisterOpenedLabel => 'فُتح';
+
+  @override
+  String get cashRegisterClosedLabel => 'أُغلق';
 }

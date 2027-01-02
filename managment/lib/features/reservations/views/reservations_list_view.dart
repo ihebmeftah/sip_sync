@@ -5,14 +5,16 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 import '../../../core/access/floor_access.dart';
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
+import '../../../core/widgets/isolated_text.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../core/widgets/refresh_on_appear.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../orders/widgets/order_item_info_sheet.dart';
 import '../../tables/view_models/tables_view_model.dart';
 import '../view_models/reservations_view_model.dart';
 
@@ -60,12 +62,16 @@ class _ReservationsListViewState extends ConsumerState<ReservationsListView> {
     final packOn = building?.pack.reservations == true;
     final venueReservations = building?.reservationsEnabled ?? true;
     final cap = building?.pack.maxReservationsPerDay;
-    final tables = ref.watch(tablesViewModelProvider(widget.buildingId));
-    final activeTables =
-        tables.asData?.value.where((row) => row.isActive).toList() ??
-        const <VenueTableView>[];
-    final items = day.asData?.value.items ?? const <ReservationView>[];
-    final showingToday = _isToday(day.asData?.value.day);
+    final notifier = ref.read(
+      reservationsViewModelProvider(widget.buildingId).notifier,
+    );
+    // The day asked for, not the day last loaded: a day that failed must not
+    // show the previous day's bookings under its date.
+    final shownDay = notifier.day;
+    final loaded = day.value;
+    final value = loaded != null && loaded.day == shownDay ? loaded : null;
+    final items = value?.items ?? const <ReservationView>[];
+    final showingToday = _isToday(shownDay);
     final usedToday = items
         .where((row) => row.status != ReservationStatus.cancelled)
         .length;
@@ -74,126 +80,136 @@ class _ReservationsListViewState extends ConsumerState<ReservationsListView> {
 
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
-      child: day.when(
-        loading: () => const AppScreenLoader(),
-        error: (error, _) => ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          children: [
-            LoadFailureNotice(error: error),
-            AppErrorBanner(message: lookupError(l10n, mapError(error).l10nKey)),
-          ],
-        ),
-        data: (value) => Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppBreakpoints.pageMax),
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        l10n.reservationsTitle,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
-                    if (pending > 0) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      Tooltip(
-                        message: l10n.reservationPendingCount(pending),
-                        child: Badge(
-                          backgroundColor: scheme.primary,
-                          textColor: scheme.onPrimary,
-                          label: Text(pending > 99 ? '99+' : '$pending'),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (access.canManageReservations)
-                  PackLockedAction(
-                    locked: !packOn || capped,
-                    child: AppFilledButton(
-                      label: l10n.reservationNew,
-                      onPressed: packOn && venueReservations && !capped
-                          ? () => ReservationCreateRoute(
-                              buildingId: widget.buildingId,
-                            ).go(context)
-                          : null,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppBreakpoints.pageMax),
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      l10n.reservationsTitle,
+                      style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: l10n.reservationPreviousDay,
-                      onPressed: () => ref
-                          .read(
-                            reservationsViewModelProvider(widget.buildingId)
-                                .notifier,
-                          )
-                          .shiftDay(-1),
-                      icon: const Icon(Icons.chevron_left),
-                    ),
-                    Expanded(
-                      child: Text(
-                        MaterialLocalizations.of(context).formatMediumDate(
-                          DateTime(
-                            value.day.year,
-                            value.day.month,
-                            value.day.day,
-                          ),
-                        ),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.titleMedium,
+                  if (pending > 0) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Tooltip(
+                      message: l10n.reservationPendingCount(pending),
+                      child: Badge(
+                        backgroundColor: scheme.primary,
+                        textColor: scheme.onPrimary,
+                        label: Text(pending > 99 ? '99+' : '$pending'),
                       ),
                     ),
-                    IconButton(
-                      tooltip: l10n.reservationNextDay,
-                      onPressed: () => ref
-                          .read(
-                            reservationsViewModelProvider(widget.buildingId)
-                                .notifier,
-                          )
-                          .shiftDay(1),
-                      icon: const Icon(Icons.chevron_right),
-                    ),
                   ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                if (value.items.isEmpty)
-                  Text(l10n.reservationEmpty)
-                else
-                  for (final row in value.items)
-                    _ReservationCard(
-                      key: ValueKey(row.id.uuid),
-                      row: row,
-                      currency: building?.currencyCode ?? '',
-                      busy: _busyId == row.id,
-                      onConfirm:
-                          row.status == ReservationStatus.requested &&
-                              access.canManageReservations &&
-                              _busyId == null
-                          ? () => _confirm(row)
-                          : null,
-                      onAssign:
-                          row.status == ReservationStatus.confirmed &&
-                              access.canManageReservations &&
-                              _busyId == null
-                          ? () => _assign(row, activeTables)
-                          : null,
-                      onCancel:
-                          (row.status == ReservationStatus.requested ||
-                                  row.status == ReservationStatus.confirmed) &&
-                              access.canManageReservations &&
-                              _busyId == null
-                          ? () => _cancel(row)
-                          : null,
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (access.canManageReservations)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppBreakpoints.formMax,
                     ),
+                    child: PackLockedAction(
+                      locked: !packOn || capped,
+                      child: AppFilledButton(
+                        label: l10n.reservationNew,
+                        onPressed: packOn && venueReservations && !capped
+                            ? () => ReservationCreateRoute(
+                                buildingId: widget.buildingId,
+                              ).push<bool>(context)
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+              if (packOn && !venueReservations) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  l10n.errorReservationsDisabled,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               ],
-            ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: l10n.reservationPreviousDay,
+                    onPressed: () => ref
+                        .read(
+                          reservationsViewModelProvider(widget.buildingId)
+                              .notifier,
+                        )
+                        .shiftDay(-1),
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Expanded(
+                    child: Text(
+                      MaterialLocalizations.of(context).formatMediumDate(
+                        DateTime(shownDay.year, shownDay.month, shownDay.day),
+                      ),
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.reservationNextDay,
+                    onPressed: () => ref
+                        .read(
+                          reservationsViewModelProvider(widget.buildingId)
+                              .notifier,
+                        )
+                        .shiftDay(1),
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
+              if (value != null) LoadFailureNotice(error: day.error),
+              if (value == null && day.hasError)
+                AppLoadErrorView(
+                  error: day.error!,
+                  retrying: day.isLoading,
+                  onRetry: notifier.refresh,
+                )
+              else if (value == null)
+                const AppScreenLoader()
+              else if (value.items.isEmpty)
+                Text(l10n.reservationEmpty)
+              else
+                for (final row in value.items)
+                  _ReservationCard(
+                    key: ValueKey(row.id.uuid),
+                    row: row,
+                    currency: building?.currencyCode ?? '',
+                    busy: _busyId == row.id,
+                    onConfirm:
+                        row.status == ReservationStatus.requested &&
+                            access.canManageReservations &&
+                            _busyId == null
+                        ? () => _confirm(row)
+                        : null,
+                    onAssign:
+                        row.status == ReservationStatus.confirmed &&
+                            access.canManageReservations &&
+                            _busyId == null
+                        ? () => _assign(row)
+                        : null,
+                    onCancel:
+                        (row.status == ReservationStatus.requested ||
+                                row.status == ReservationStatus.confirmed) &&
+                            access.canManageReservations &&
+                            _busyId == null
+                        ? () => _cancel(row)
+                        : null,
+                  ),
+            ],
           ),
         ),
       ),
@@ -218,6 +234,9 @@ class _ReservationsListViewState extends ConsumerState<ReservationsListView> {
   }
 
   Future<void> _run(UuidValue id, Future<void> Function() action) async {
+    if (_busyId != null) {
+      return;
+    }
     setState(() => _busyId = id);
     try {
       await action();
@@ -235,7 +254,35 @@ class _ReservationsListViewState extends ConsumerState<ReservationsListView> {
     }
   }
 
-  Future<void> _assign(ReservationView row, List<VenueTableView> tables) async {
+  Future<void> _assign(ReservationView row) async {
+    if (_busyId != null) {
+      return;
+    }
+    // Asked fresh and unfiltered: the floor screen may be showing one chip,
+    // and then most tables would be missing here.
+    final List<VenueTableView> tables;
+    setState(() => _busyId = row.id);
+    try {
+      final all = await ref
+          .read(tablesViewModelProvider(widget.buildingId).notifier)
+          .listAllForExport();
+      tables = [
+        for (final table in all)
+          if (table.isActive) table,
+      ];
+    } catch (error) {
+      if (mounted) {
+        showFailureSnackBar(context, error);
+      }
+      return;
+    } finally {
+      if (mounted) {
+        setState(() => _busyId = null);
+      }
+    }
+    if (!mounted) {
+      return;
+    }
     final selected = await showDialog<List<UuidValue>>(
       context: context,
       builder: (context) =>
@@ -310,9 +357,7 @@ class _ReservationCard extends StatelessWidget {
     final tables = row.tableNumbers.isEmpty
         ? l10n.reservationNoTable
         : '${l10n.reservationTables} ${row.tableNumbers.join(', ')}';
-    final amount = currency.isEmpty
-        ? '${row.paidAmount}'
-        : '${row.paidAmount} $currency';
+    final amount = formatOrderMoney(row.paidAmount, currency);
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
       color: scheme.surfaceContainerLowest,
@@ -329,43 +374,60 @@ class _ReservationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                _StatusChip(status: row.status),
-                const Spacer(),
-                Text(_range(context, row), style: text.titleMedium),
-              ],
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  Text(_range(context, row), style: text.titleMedium),
+                  _StatusChip(status: row.status),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(row.guestName, style: text.titleLarge),
             const SizedBox(height: AppSpacing.xs),
-            Text(tables, style: text.bodyMedium),
+            Text(row.guestName, style: text.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            _Fact(icon: Icons.table_restaurant_outlined, label: tables),
             if (row.guestPhone != null)
-              Text(row.guestPhone!, style: text.bodyMedium),
-            Text(
-              '${l10n.reservationPaidAmount} · $amount',
-              style: text.bodyMedium,
+              _Fact(
+                icon: Icons.phone_outlined,
+                label: isolateNumber(row.guestPhone!),
+              ),
+            _Fact(
+              icon: Icons.payments_outlined,
+              label: '${l10n.reservationPaidAmount} · $amount',
             ),
             const SizedBox(height: AppSpacing.sm),
             if (busy)
               const SizedBox(width: 18, height: 18, child: AppBusyIndicator())
             else
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
+              AppActionsWrap(
                 children: [
                   if (onConfirm != null)
                     FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                      ),
                       onPressed: onConfirm,
                       child: Text(l10n.reservationConfirm),
                     ),
                   if (onAssign != null)
-                    FilledButton.tonal(
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                      ),
                       onPressed: onAssign,
                       child: Text(l10n.reservationAssignTable),
                     ),
                   if (onCancel != null)
                     TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: scheme.error,
+                        minimumSize: const Size(0, 44),
+                      ),
                       onPressed: onCancel,
                       child: Text(l10n.reservationCancel),
                     ),
@@ -386,6 +448,29 @@ class _ReservationCard extends StatelessWidget {
     }
 
     return '${clock(row.startsAt)} – ${clock(row.endsAt)}';
+  }
+}
+
+/// One line of a booking, with an icon so it is found at a glance.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+        ],
+      ),
+    );
   }
 }
 
@@ -457,20 +542,27 @@ class _AssignTablesDialog extends StatefulWidget {
 }
 
 class _AssignTablesDialogState extends State<_AssignTablesDialog> {
-  late final Set<UuidValue> _selected = {...widget.initial};
+  /// A table switched off since has no chip to clear, and the server refuses it.
+  late final Set<UuidValue> _selected = {
+    for (final table in widget.tables)
+      if (widget.initial.contains(table.id)) table.id,
+  };
   var _showError = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.reservationAssignTable),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (widget.tables.isEmpty) Text(l10n.tablesEmpty),
           Wrap(
             spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: [
               for (final table in widget.tables)
                 FilterChip(
@@ -502,13 +594,15 @@ class _AssignTablesDialogState extends State<_AssignTablesDialog> {
           child: Text(l10n.close),
         ),
         FilledButton(
-          onPressed: () {
-            if (_selected.isEmpty) {
-              setState(() => _showError = true);
-              return;
-            }
-            Navigator.of(context).pop(_selected.toList());
-          },
+          onPressed: widget.tables.isEmpty
+              ? null
+              : () {
+                  if (_selected.isEmpty) {
+                    setState(() => _showError = true);
+                    return;
+                  }
+                  Navigator.of(context).pop(_selected.toList());
+                },
           child: Text(l10n.reservationAssignTable),
         ),
       ],

@@ -10,9 +10,11 @@ import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../view_models/order_kitchen_board_view_model.dart';
 import '../widgets/cancellation_reason_dialog.dart';
+import '../widgets/order_item_info_sheet.dart';
 import '../widgets/order_item_workflow.dart';
 import '../widgets/order_status_labels.dart';
 import '../widgets/order_view_switch.dart';
@@ -31,6 +33,27 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
   var _selecting = false;
   var _busy = false;
   final _selected = <String>{};
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // A phone that slept, or a board left for another screen, may have missed
+    // a dropped stream or a register opened on another device.
+    _lifecycle = AppLifecycleListener(onResume: _resume);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _resume();
+    });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _resume() =>
+      ref.read(orderKitchenBoardProvider(widget.buildingId).notifier).resume();
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +61,7 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
     final l10n = AppLocalizations.of(context)!;
     final text = Theme.of(context).textTheme;
     final board = ref.watch(orderKitchenBoardProvider(buildingId));
+    final notifier = ref.read(orderKitchenBoardProvider(buildingId).notifier);
     final building = ref.watch(buildingSelectionProvider);
     final session = ref.watch(appSessionStoreProvider);
     final access = FloorAccess.fromSession(session);
@@ -58,22 +82,28 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: board.when(
+        // A refused refresh keeps the tickets, with the reason above them.
+        skipError: true,
         loading: () => const AppScreenLoader(),
-        error: (error, _) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              LoadFailureNotice(error: error),
-              AppErrorBanner(
-                message: lookupError(l10n, mapError(error).l10nKey),
+        error: (error, _) => Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: OrderViewSwitch(),
               ),
-              AppFilledButton(
-                label: l10n.retry,
-                onPressed: () =>
-                    ref.invalidate(orderKitchenBoardProvider(buildingId)),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: AppLoadErrorView(
+                  error: error,
+                  retrying: board.isLoading,
+                  onRetry: notifier.retry,
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         data: (page) {
           final shown = boardColumnsIncludingOpenLines(
@@ -107,23 +137,25 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
                     ),
                     if (access.canCancel) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      Row(
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
                         children: [
                           _BoardAction(
-                            label: l10n.orderBoardCancel,
-                            filled: _selecting,
+                            label: _selecting
+                                ? l10n.close
+                                : l10n.orderBoardCancel,
+                            filled: false,
                             onPressed: _busy ? null : _toggleSelecting,
                           ),
-                          if (_selecting) ...[
-                            const SizedBox(width: AppSpacing.sm),
+                          if (_selecting)
                             _BoardAction(
                               label: l10n.orderBoardCancelConfirm,
                               filled: true,
                               onPressed: _selected.isEmpty || _busy
                                   ? null
-                                  : () => _confirm(page.orders),
+                                  : _confirm,
                             ),
-                          ],
                         ],
                       ),
                     ],
@@ -136,6 +168,25 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
                           : l10n.orderBoardHint,
                       style: text.bodyMedium,
                     ),
+                    if (page.registerClosed)
+                      TextButton.icon(
+                        onPressed: notifier.retry,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(l10n.retry),
+                      )
+                    else if (board.hasError)
+                      _BoardNotice(
+                        message: lookupError(
+                          l10n,
+                          mapError(board.error!).l10nKey,
+                        ),
+                        onRetry: notifier.retry,
+                      )
+                    else if (!page.live)
+                      _BoardNotice(
+                        message: l10n.orderBoardReconnecting,
+                        onRetry: notifier.reconnect,
+                      ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       l10n.ordersFilterToday,
@@ -147,60 +198,67 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
                 ),
               ),
               Expanded(
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.xl,
-                  ),
-                  itemCount: shown.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: AppSpacing.md),
-                  itemBuilder: (context, index) {
-                    final status = shown[index];
-                    return _StatusColumn(
-                      buildingId: buildingId,
-                      status: status,
-                      orders: page.orders,
-                      newOrderIds: page.newOrderIds,
-                      addedItemIds: page.addedItemIds,
-                      currency: currency,
-                      showPrice: access.canPay,
-                      strictMode: strictMode,
-                      steps: steps,
-                      access: access,
-                      seesAll: seesAll,
-                      isOwner: session.isOwner,
-                      actorType: session.actorType,
-                      actorId: session.actorId,
-                      selecting: _selecting,
-                      selectedIds: _selected,
-                      onToggleItem: _toggleItem,
-                      onToggleOrder: (order) => _toggleOrder(
-                        order,
-                        shown,
-                        steps,
-                        access,
-                        seesAll,
-                        session.isOwner,
-                        session.actorType,
-                        session.actorId,
+                child: shown.isEmpty
+                    ? SingleChildScrollView(
+                        child: AppEmptyView(
+                          icon: Icons.lock_outline,
+                          message: l10n.errorOrderPermissionDenied,
+                        ),
+                      )
+                    : ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.sm,
+                          AppSpacing.lg,
+                          AppSpacing.xl,
+                        ),
+                        itemCount: shown.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: AppSpacing.md),
+                        itemBuilder: (context, index) {
+                          final status = shown[index];
+                          return _StatusColumn(
+                            buildingId: buildingId,
+                            status: status,
+                            orders: page.orders,
+                            newOrderIds: page.newOrderIds,
+                            addedItemIds: page.addedItemIds,
+                            currency: currency,
+                            showPrice: access.canPay,
+                            strictMode: strictMode,
+                            steps: steps,
+                            access: access,
+                            seesAll: seesAll,
+                            isOwner: session.isOwner,
+                            actorType: session.actorType,
+                            actorId: session.actorId,
+                            selecting: _selecting,
+                            selectedIds: _selected,
+                            onToggleItem: _toggleItem,
+                            onToggleOrder: (order) => _toggleOrder(
+                              order,
+                              shown,
+                              steps,
+                              access,
+                              seesAll,
+                              session.isOwner,
+                              session.actorType,
+                              session.actorId,
+                            ),
+                            orderSelection: (order) => _orderSelection(
+                              order,
+                              shown,
+                              steps,
+                              access,
+                              seesAll,
+                              session.isOwner,
+                              session.actorType,
+                              session.actorId,
+                            ),
+                          );
+                        },
                       ),
-                      orderSelection: (order) => _orderSelection(
-                        order,
-                        shown,
-                        steps,
-                        access,
-                        seesAll,
-                        session.isOwner,
-                        session.actorType,
-                        session.actorId,
-                      ),
-                    );
-                  },
-                ),
               ),
             ],
           );
@@ -256,20 +314,23 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
     });
   }
 
-  Future<void> _confirm(List<OrderView> orders) async {
+  Future<void> _confirm() async {
     final reason = await showCancellationReasonDialog(context);
-    if (reason == null || !mounted) {
+    if (reason == null || !mounted || _busy) {
       return;
     }
     setState(() => _busy = true);
-    final board = ref.read(
-      orderKitchenBoardProvider(widget.buildingId).notifier,
-    );
+    final provider = orderKitchenBoardProvider(widget.buildingId);
+    final board = ref.read(provider.notifier);
+    // Read now: tickets may have moved on while the dialog was open, or during
+    // an earlier attempt that stopped half way.
+    final orders = ref.read(provider).value?.orders ?? const <OrderView>[];
     try {
       for (final order in orders) {
         final chosen = [
           for (final item in order.items)
-            if (_selected.contains(item.id.uuid)) item,
+            if (_selected.contains(item.id.uuid) && !lineCancelLocked(item))
+              item,
         ];
         if (chosen.isEmpty) {
           continue;
@@ -284,9 +345,6 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
           await board.cancelOrder(order.id, reason);
         } else {
           for (final item in chosen) {
-            if (lineCancelLocked(item)) {
-              continue;
-            }
             await board.cancelItem(item.id, reason);
           }
         }
@@ -296,11 +354,11 @@ class _OrderBoardViewState extends ConsumerState<OrderBoardView> {
           _selecting = false;
           _selected.clear();
         });
+        showSavedSnackBar(context);
       }
     } catch (error) {
       if (mounted) {
-        final l10n = AppLocalizations.of(context)!;
-        showAppSnackBar(context, lookupError(l10n, mapError(error).l10nKey));
+        showFailureSnackBar(context, error);
       }
     } finally {
       if (mounted) {
@@ -497,42 +555,53 @@ class _StatusColumn extends ConsumerWidget {
                   ),
                 ),
                 Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.sm,
-                      AppSpacing.sm,
-                      AppSpacing.sm,
-                      AppSpacing.md,
-                    ),
-                    itemCount: groups.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (context, index) {
-                      final group = groups[index];
-                      return _TicketGroupCard(
-                        buildingId: buildingId,
-                        order: group.order,
-                        items: group.items,
-                        isNewOrder: newOrderIds.contains(group.order.id.uuid),
-                        addedItemIds: addedItemIds,
-                        currency: currency,
-                        showPrice: showPrice,
-                        accent: colors.foreground,
-                        strictMode: strictMode,
-                        steps: steps,
-                        access: access,
-                        seesAll: seesAll,
-                        isOwner: isOwner,
-                        actorType: actorType,
-                        actorId: actorId,
-                        selecting: selecting,
-                        selectedIds: selectedIds,
-                        onToggleItem: onToggleItem,
-                        onToggleOrder: () => onToggleOrder(group.order),
-                        orderSelected: orderSelection(group.order),
-                      );
-                    },
-                  ),
+                  child: groups.isEmpty
+                      ? Center(
+                          child: Text(
+                            l10n.orderBoardColumnEmpty,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.sm,
+                            AppSpacing.sm,
+                            AppSpacing.sm,
+                            // Clears the floating "New order" button.
+                            80,
+                          ),
+                          itemCount: groups.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.sm),
+                          itemBuilder: (context, index) {
+                            final group = groups[index];
+                            return _TicketGroupCard(
+                              buildingId: buildingId,
+                              order: group.order,
+                              items: group.items,
+                              isNewOrder: newOrderIds.contains(
+                                group.order.id.uuid,
+                              ),
+                              addedItemIds: addedItemIds,
+                              currency: currency,
+                              showPrice: showPrice,
+                              accent: colors.foreground,
+                              strictMode: strictMode,
+                              steps: steps,
+                              access: access,
+                              seesAll: seesAll,
+                              isOwner: isOwner,
+                              actorType: actorType,
+                              actorId: actorId,
+                              selecting: selecting,
+                              selectedIds: selectedIds,
+                              onToggleItem: onToggleItem,
+                              onToggleOrder: () => onToggleOrder(group.order),
+                              orderSelected: orderSelection(group.order),
+                            );
+                          },
+                        ),
                 ),
               ],
             ),
@@ -554,8 +623,7 @@ class _StatusColumn extends ConsumerWidget {
             .advance(id, drag.next);
       } catch (error) {
         if (context.mounted) {
-          final l10n = AppLocalizations.of(context)!;
-          showAppSnackBar(context, lookupError(l10n, mapError(error).l10nKey));
+          showFailureSnackBar(context, error);
         }
         return;
       }
@@ -827,15 +895,14 @@ class _TicketGroupCard extends ConsumerWidget {
       return true;
     } catch (error) {
       if (context.mounted) {
-        final l10n = AppLocalizations.of(context)!;
-        showAppSnackBar(context, lookupError(l10n, mapError(error).l10nKey));
+        showFailureSnackBar(context, error);
       }
       return false;
     }
   }
 }
 
-class _Line extends StatelessWidget {
+class _Line extends StatefulWidget {
   const _Line({
     required this.item,
     required this.added,
@@ -859,13 +926,42 @@ class _Line extends StatelessWidget {
   final Future<bool> Function(OrderItemStatus next) onAdvance;
 
   @override
+  State<_Line> createState() => _LineState();
+}
+
+class _LineState extends State<_Line> {
+  var _moving = false;
+
+  /// One step at a time: a second tap would skip a step or be refused.
+  Future<void> _move(OrderItemStatus next) async {
+    if (_moving) return;
+    setState(() => _moving = true);
+    try {
+      await widget.onAdvance(next);
+    } finally {
+      if (mounted) {
+        setState(() => _moving = false);
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final _Line(
+      :item,
+      :added,
+      :currency,
+      :showPrice,
+      :selected,
+      :onToggle,
+      :next,
+      :canAdvance,
+    ) = widget;
+    final step = onToggle == null && canAdvance ? next : null;
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final price = currency.isEmpty
-        ? item.unitPrice.toStringAsFixed(2)
-        : '${item.unitPrice.toStringAsFixed(2)} $currency';
+    final price = formatOrderMoney(item.unitPrice, currency);
     final row = Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
@@ -894,21 +990,35 @@ class _Line extends StatelessWidget {
               background: scheme.secondaryContainer,
               foreground: scheme.onSecondaryContainer,
             ),
+          if (step != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            IconButton.filledTonal(
+              tooltip: orderItemStatusLabel(l10n, step),
+              onPressed: _moving ? null : () => _move(step),
+              icon: _moving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: AppBusyIndicator(),
+                    )
+                  : const Icon(Icons.arrow_forward, size: 20),
+            ),
+          ],
         ],
       ),
     );
     if (onToggle != null) {
       return InkWell(onTap: onToggle, child: row);
     }
-    if (next == null || !canAdvance) {
+    if (step == null) {
       return row;
     }
-    final nextColors = orderItemStatusColors(scheme, next!);
+    final nextColors = orderItemStatusColors(scheme, step);
     return Dismissible(
       key: ValueKey('${item.id.uuid}-${item.status.name}'),
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) async {
-        await onAdvance(next!);
+        await _move(step);
         return false;
       },
       background: const SizedBox.shrink(),
@@ -919,7 +1029,7 @@ class _Line extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
             child: Text(
-              orderItemStatusLabel(l10n, next!),
+              orderItemStatusLabel(l10n, step),
               style: text.labelLarge?.copyWith(
                 color: nextColors.background,
                 fontWeight: FontWeight.w700,
@@ -929,6 +1039,37 @@ class _Line extends StatelessWidget {
         ),
       ),
       child: row,
+    );
+  }
+}
+
+/// Thin line above the columns while the board is not live.
+class _BoardNotice extends StatelessWidget {
+  const _BoardNotice({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Icon(Icons.cloud_off_outlined, size: 18, color: scheme.error),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.error),
+            ),
+          ),
+        ),
+        TextButton(onPressed: onRetry, child: Text(l10n.retry)),
+      ],
     );
   }
 }
@@ -946,7 +1087,7 @@ class _TableDrag {
   final List<UuidValue> itemIds;
 }
 
-/// Cancel and confirm share one width and height on the item board.
+/// Outlined to start or leave the selection, filled to cancel what is picked.
 class _BoardAction extends StatelessWidget {
   const _BoardAction({
     required this.label,
@@ -958,28 +1099,29 @@ class _BoardAction extends StatelessWidget {
   final bool filled;
   final VoidCallback? onPressed;
 
-  static const _size = Size(168, 44);
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return FilledButton(
-      style: FilledButton.styleFrom(
-        fixedSize: _size,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        backgroundColor: filled ? scheme.error : scheme.errorContainer,
-        foregroundColor: filled ? scheme.onError : scheme.onErrorContainer,
-        disabledBackgroundColor: scheme.error.withValues(alpha: 0.38),
-        disabledForegroundColor: scheme.onError.withValues(alpha: 0.7),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.sm),
-        ),
-        textStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
-      ),
-      onPressed: onPressed,
-      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-    );
+    const size = Size(0, 44);
+    return filled
+        ? FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: size,
+              backgroundColor: scheme.error,
+              foregroundColor: scheme.onError,
+            ),
+            onPressed: onPressed,
+            child: AppButtonLabel(label),
+          )
+        : OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              minimumSize: size,
+              foregroundColor: scheme.error,
+              side: BorderSide(color: scheme.error.withValues(alpha: 0.5)),
+            ),
+            onPressed: onPressed,
+            child: AppButtonLabel(label),
+          );
   }
 }
 

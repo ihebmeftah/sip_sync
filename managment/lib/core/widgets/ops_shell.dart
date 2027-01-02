@@ -13,9 +13,12 @@ import '../access/floor_access.dart';
 import '../di/app_providers.dart';
 import '../di/building_session.dart';
 import '../di/theme_controller.dart';
+import '../errors/error_mapper.dart';
 import '../routing/app_routes.dart';
 import '../theme/app_tokens.dart';
 import 'app_controls.dart';
+import 'app_loader.dart';
+import 'app_status_views.dart';
 import 'pack_banner.dart';
 import 'pack_catalog_sheet.dart';
 import 'pack_locked_action.dart';
@@ -59,6 +62,11 @@ class _OpsShellState extends ConsumerState<OpsShell> {
   /// Id currently being fetched — prevents duplicate [building.get] calls.
   UuidValue? _hydratingId;
 
+  /// Why the venue's details are missing. Cleared by a retry that works.
+  Object? _venueError;
+
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
   /// Last primary tab while visiting drawer-only screens (employees, products…).
   var _lastBottomIndex = 0;
 
@@ -73,6 +81,7 @@ class _OpsShellState extends ConsumerState<OpsShell> {
   void didUpdateWidget(covariant OpsShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.buildingId != widget.buildingId) {
+      _venueError = null;
       _syncBuilding();
       _scopeNotifications();
     }
@@ -105,40 +114,48 @@ class _OpsShellState extends ConsumerState<OpsShell> {
       return;
     }
     final id = UuidValue.fromString(raw);
-    final session = ref.read(buildingSessionProvider);
-    if (session.selectedId != id) {
-      session.select(id);
-    }
-    if (session.selected != null) {
-      return;
-    }
     if (_hydratingId == id) {
       return;
     }
     final token = Object();
     _hydrateToken = token;
     _hydratingId = id;
-    Future<void>(() async {
+    final session = ref.read(buildingSessionProvider);
+    // This runs while the tree builds, when Riverpod refuses the change. The
+    // previous venue's currency and plan would then stay on screen.
+    Future<void>.microtask(() async {
+      bool current() => mounted && identical(_hydrateToken, token);
+      Object? failure;
       try {
-        final building = await ref.read(buildingRepositoryProvider).get(id);
-        if (!mounted || !identical(_hydrateToken, token)) {
+        if (!current()) {
           return;
         }
-        if (widget.buildingId != raw) {
+        if (session.selectedId != id) {
+          session.select(id);
+        }
+        if (session.selected != null) {
+          return;
+        }
+        final building = await ref.read(buildingRepositoryProvider).get(id);
+        if (!current()) {
           return;
         }
         session.upsert(building);
-        session.select(building.id);
-      } catch (_) {
-        // Leave selection as id-only; screens degrade until user re-picks.
+      } catch (error) {
+        failure = error;
       } finally {
-        if (identical(_hydrateToken, token)) {
-          _hydrateToken = null;
-          _hydratingId = null;
+        if (current()) {
+          setState(() {
+            _hydrateToken = null;
+            _hydratingId = null;
+            _venueError = failure;
+          });
         }
       }
     });
   }
+
+  void _retryVenue() => setState(_syncBuilding);
 
   int? _bottomIndexFor(
     String location, {
@@ -250,6 +267,66 @@ class _OpsShellState extends ConsumerState<OpsShell> {
     TablesRoute(buildingId: buildingId).go(context);
   }
 
+  /// The list a form or detail page belongs to. Null on a top-level page.
+  GoRouteData? _parentOf(String buildingId, String location) {
+    final parts = location.split('/').skip(3).toList();
+    return switch (parts) {
+      ['employees', final id, 'edit'] => EmployeeDetailsRoute(
+        buildingId: buildingId,
+        employeeId: id,
+      ),
+      ['employees', _] || ['access'] => EmployeesRoute(buildingId: buildingId),
+      ['access', _, ...] => AccessProfilesRoute(buildingId: buildingId),
+      ['orders', 'new', ...] ||
+      ['tables', _, ...] => TablesRoute(buildingId: buildingId),
+      ['orders', _] => OrdersRoute(buildingId: buildingId),
+      ['reservations', _] => ReservationsRoute(buildingId: buildingId),
+      ['products', 'categories', _, ...] => CategoriesRoute(
+        buildingId: buildingId,
+      ),
+      ['products', 'articles', _, ...] => ArticlesRoute(buildingId: buildingId),
+      ['products', 'ingredients', _] => IngredientsRoute(
+        buildingId: buildingId,
+      ),
+      _ => null,
+    };
+  }
+
+  /// Where the system back button leads. Null lets it leave the app.
+  ///
+  /// The pages replace each other, so there is nothing to pop and back would
+  /// close the app from every screen.
+  GoRouteData? _backTarget(
+    String buildingId,
+    String location, {
+    required bool isEmployee,
+    required bool employeeDashboard,
+  }) {
+    final parent = _parentOf(buildingId, location);
+    if (parent != null) {
+      return parent;
+    }
+    final onTables = isEmployee && !employeeDashboard;
+    if (!location.endsWith(onTables ? '/tables' : '/dashboard')) {
+      return onTables
+          ? TablesRoute(buildingId: buildingId)
+          : DashboardRoute(buildingId: buildingId);
+    }
+    return isEmployee ? null : const BuildingsRoute();
+  }
+
+  void _onSystemBack(String buildingId, String location, GoRouteData? target) {
+    final scaffold = _scaffoldKey.currentState;
+    if (scaffold?.isDrawerOpen ?? false) {
+      scaffold!.closeDrawer();
+      return;
+    }
+    if (location.contains('/orders/new')) {
+      ref.read(orderDraftViewModelProvider(buildingId).notifier).clear();
+    }
+    target?.go(context);
+  }
+
   /// Article picker, order detail, or QR scan — focused flows that own chrome.
   bool _isImmersiveOrderScreen(String location) =>
       RegExp(r'/orders/[^/]+').hasMatch(location) ||
@@ -264,8 +341,13 @@ class _OpsShellState extends ConsumerState<OpsShell> {
     required bool isEmployee,
     required bool compactFab,
   }) {
-    // Employees start orders by tapping a table on the floor map.
-    if (buildingId.isEmpty || isEmployee || _isImmersiveOrderScreen(location)) {
+    // Employees start orders by tapping a table on the floor map. Elsewhere the
+    // button would cover the page's own controls.
+    final startsOrders =
+        location.endsWith('/dashboard') ||
+        location.endsWith('/tables') ||
+        location.endsWith('/orders');
+    if (buildingId.isEmpty || isEmployee || !startsOrders) {
       return null;
     }
     // Toggle: start table pick, or cancel pick while still on the floor map.
@@ -337,25 +419,66 @@ class _OpsShellState extends ConsumerState<OpsShell> {
           compactFab: compactFab,
         );
 
+        final immersive = _isImmersiveOrderScreen(location);
+        final parent = immersive ? null : _parentOf(buildingId, location);
+        final back = _backTarget(
+          buildingId,
+          location,
+          isEmployee: isEmployee,
+          employeeDashboard: employeeDashboard,
+        );
+        final venue = ref.watch(buildingSelectionProvider);
+        final venueMissing = _venueError != null && venue == null;
+        final title = Text(
+          venue?.name ?? l10n.appTitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+        final showPack = location.endsWith('/dashboard');
+        Widget backScope(Widget child) => PopScope<Object?>(
+          canPop: back == null,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) {
+              _onSystemBack(buildingId, location, back);
+            }
+          },
+          child: child,
+        );
+
         if (wide) {
-          return Scaffold(
-            floatingActionButton: fab,
-            body: Row(
-              children: [
-                OpsSideBar(buildingId: buildingId),
-                Expanded(
-                  child: Column(
-                    children: [
-                      AppBar(
-                        automaticallyImplyLeading: false,
-                        title: Text(l10n.appTitle),
-                        actions: [_NotificationButton(buildingId: buildingId)],
-                      ),
-                      Expanded(child: _withPackBanner(widget.child)),
-                    ],
+          return backScope(
+            Scaffold(
+              key: _scaffoldKey,
+              floatingActionButton: fab,
+              body: Row(
+                children: [
+                  OpsSideBar(buildingId: buildingId),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        AppBar(
+                          automaticallyImplyLeading: false,
+                          leading: parent == null
+                              ? null
+                              : BackButton(onPressed: () => parent.go(context)),
+                          title: title,
+                          actions: [
+                            _NotificationButton(buildingId: buildingId),
+                          ],
+                        ),
+                        Expanded(
+                          child: _withBanners(
+                            widget.child,
+                            showPack: showPack,
+                            venueMissing: venueMissing,
+                            isEmployee: isEmployee,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         }
@@ -451,66 +574,163 @@ class _OpsShellState extends ConsumerState<OpsShell> {
             : rawIndex;
         // Article picker / order detail / QR scan: drop shell chrome so the
         // screen's own AppBar owns the viewport (FAB already hidden via [_buildFab]).
-        final immersiveOrderScreen = _isImmersiveOrderScreen(location);
-
-        return Scaffold(
-          appBar: immersiveOrderScreen
-              ? null
-              : AppBar(
-                  leading: Builder(
-                    builder: (context) => IconButton(
-                      tooltip: MaterialLocalizations.of(context)
-                          .openAppDrawerTooltip,
-                      onPressed: () => Scaffold.of(context).openDrawer(),
-                      icon: Badge(
-                        isLabelVisible: pendingReservations > 0,
-                        label: Text(
-                          pendingReservations > 99
-                              ? '99+'
-                              : '$pendingReservations',
-                        ),
-                        child: const Icon(Icons.menu),
-                      ),
+        return backScope(
+          Scaffold(
+            key: _scaffoldKey,
+            appBar: immersive
+                ? null
+                : AppBar(
+                    leading: parent != null
+                        ? BackButton(onPressed: () => parent.go(context))
+                        : Builder(
+                            builder: (context) => IconButton(
+                              tooltip: MaterialLocalizations.of(context)
+                                  .openAppDrawerTooltip,
+                              onPressed: () =>
+                                  Scaffold.of(context).openDrawer(),
+                              icon: Badge(
+                                isLabelVisible: pendingReservations > 0,
+                                label: Text(
+                                  pendingReservations > 99
+                                      ? '99+'
+                                      : '$pendingReservations',
+                                ),
+                                child: const Icon(Icons.menu),
+                              ),
+                            ),
+                          ),
+                    title: title,
+                    actions: [_NotificationButton(buildingId: buildingId)],
+                  ),
+            drawer: immersive
+                ? null
+                : Drawer(
+                    child: OpsSideBar(buildingId: buildingId, inDrawer: true),
+                  ),
+            floatingActionButton: fab,
+            bottomNavigationBar: immersive
+                ? null
+                : NavigationBar(
+                    selectedIndex: bottomIndex,
+                    onDestinationSelected: (index) => _onBottomNavSelected(
+                      buildingId,
+                      index,
+                      isEmployee: isEmployee,
+                      employeeDashboard: employeeDashboard,
+                      scanLocked: scanLocked,
                     ),
+                    destinations: destinations,
                   ),
-                  title: Text(l10n.appTitle),
-                  actions: [_NotificationButton(buildingId: buildingId)],
-                ),
-          drawer: immersiveOrderScreen
-              ? null
-              : Drawer(
-                  child: OpsSideBar(buildingId: buildingId, inDrawer: true),
-                ),
-          floatingActionButton: fab,
-          bottomNavigationBar: immersiveOrderScreen
-              ? null
-              : NavigationBar(
-                  selectedIndex: bottomIndex,
-                  onDestinationSelected: (index) => _onBottomNavSelected(
-                    buildingId,
-                    index,
-                    isEmployee: isEmployee,
-                    employeeDashboard: employeeDashboard,
-                    scanLocked: scanLocked,
-                  ),
-                  destinations: destinations,
-                ),
-          body: _withPackBanner(widget.child, show: !immersiveOrderScreen),
+            body: _withBanners(
+              widget.child,
+              showPack: showPack,
+              fullScreen: immersive,
+              venueMissing: venueMissing,
+              isEmployee: isEmployee,
+            ),
+          ),
         );
       },
     );
   }
 
-  Widget _withPackBanner(Widget child, {bool show = true}) {
-    if (!show) {
-      return child;
+  /// The plan banner, or a notice with a retry while the venue is missing.
+  ///
+  /// Lists still work without the venue's details, so the page stays usable.
+  /// Only a venue this account cannot open replaces it: every call would fail.
+  Widget _withBanners(
+    Widget child, {
+    required bool showPack,
+    bool fullScreen = false,
+    required bool venueMissing,
+    required bool isEmployee,
+  }) {
+    if (!venueMissing) {
+      if (!showPack) {
+        return child;
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const PackBanner(),
+          Expanded(child: child),
+        ],
+      );
+    }
+    final key = mapError(_venueError!).l10nKey;
+    if (!isEmployee &&
+        (key == 'errorNotFound' || key == 'errorNotAuthorized')) {
+      final l10n = AppLocalizations.of(context)!;
+      return AppEmptyView(
+        icon: Icons.storefront_outlined,
+        message: lookupError(l10n, key),
+        actionLabel: l10n.navBuildings,
+        onAction: () => const BuildingsRoute().go(context),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const PackBanner(),
-        Expanded(child: child),
+        _VenueErrorBanner(busy: _hydratingId != null, onRetry: _retryVenue),
+        Expanded(
+          // The banner already took the status bar's space.
+          child: fullScreen
+              ? MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  child: child,
+                )
+              : child,
+        ),
       ],
+    );
+  }
+}
+
+/// Says the venue's details are missing and loads them again.
+class _VenueErrorBanner extends StatelessWidget {
+  const _VenueErrorBanner({required this.busy, required this.onRetry});
+
+  final bool busy;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.errorContainer,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.xs,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.venueLoadFailed,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: scheme.onErrorContainer),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              TextButton(
+                onPressed: busy ? null : onRetry,
+                child: busy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: AppBusyIndicator(),
+                      )
+                    : Text(l10n.retry),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -560,6 +780,231 @@ class OpsSideBar extends ConsumerWidget {
         location.endsWith('/products/articles') ||
         location.endsWith('/products/ingredients');
 
+    // The shell keeps its Scaffold between pages, so an open drawer would stay
+    // over the page that was just picked.
+    void open(GoRouteData route) {
+      if (inDrawer) {
+        Scaffold.of(context).closeDrawer();
+      }
+      route.go(context);
+    }
+
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Image.asset(
+            'assets/branding/logo.png',
+            height: 40,
+            fit: BoxFit.contain,
+            alignment: AlignmentDirectional.centerStart,
+            semanticLabel: l10n.appTitle,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.opsRailTagline,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: scheme.onSurface.withValues(alpha: 0.7)),
+          ),
+          if (selected != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              selected.name,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(color: scheme.primary),
+            ),
+          ],
+        ],
+      ),
+    );
+    final destinations = <Widget>[
+      if (isOwner)
+        _NavTile(
+          icon: Icons.storefront_outlined,
+          label: l10n.navBuildings,
+          selected: false,
+          onTap: () => open(const BuildingsRoute()),
+        ),
+      if (isOwner)
+        _NavTile(
+          icon: Icons.tune_outlined,
+          label: l10n.navConfiguration,
+          selected: location.endsWith('/configuration'),
+          onTap: () => open(BuildingConfigurationRoute(buildingId: buildingId)),
+        ),
+      if (isOwner || FloorAccess.fromSession(store).canConsultAll)
+        _NavTile(
+          icon: Icons.grid_view_rounded,
+          label: l10n.navDashboard,
+          selected: location.endsWith('/dashboard'),
+          onTap: () => open(DashboardRoute(buildingId: buildingId)),
+        ),
+      if (isOwner)
+        _NavTile(
+          icon: Icons.groups_outlined,
+          label: l10n.navEmployees,
+          selected: location.contains('/employees'),
+          onTap: () => open(EmployeesRoute(buildingId: buildingId)),
+        ),
+      _ProductsNav(
+        key: ValueKey(productsOpen),
+        initiallyExpanded: productsOpen,
+        label: l10n.navProducts,
+        badgeCount: outOfStock,
+        children: [
+          _NavTile(
+            icon: Icons.category_outlined,
+            label: l10n.navCategories,
+            indent: true,
+            selected: location.endsWith('/products/categories'),
+            onTap: () => open(CategoriesRoute(buildingId: buildingId)),
+          ),
+          _NavTile(
+            icon: Icons.restaurant_menu_outlined,
+            label: l10n.navArticles,
+            indent: true,
+            selected: location.endsWith('/products/articles'),
+            onTap: () => open(ArticlesRoute(buildingId: buildingId)),
+          ),
+          _NavTile(
+            icon: Icons.science_outlined,
+            label: l10n.navIngredients,
+            badgeCount: outOfStock,
+            indent: true,
+            upgradeLocked: selected?.pack.inventory == false,
+            selected: location.endsWith('/products/ingredients'),
+            onTap: () {
+              if (selected?.pack.inventory == false) {
+                showPackCatalog(context, closeDrawer: inDrawer);
+                return;
+              }
+              ref
+                  .read(ingredientListFilterProvider(buildingId).notifier)
+                  .setOutOfStockOnly(false);
+              open(IngredientsRoute(buildingId: buildingId));
+            },
+          ),
+        ],
+      ),
+      _NavTile(
+        icon: Icons.receipt_long_outlined,
+        label: l10n.navOrders,
+        selected: location.contains('/orders'),
+        onTap: () => open(OrdersRoute(buildingId: buildingId)),
+      ),
+      _NavTile(
+        icon: Icons.table_restaurant_outlined,
+        label: l10n.navTables,
+        selected:
+            location.endsWith('/tables') ||
+            (location.contains('/tables/') &&
+                !location.contains('/tables/scan')),
+        onTap: () => open(TablesRoute(buildingId: buildingId)),
+      ),
+      if (isOwner || FloorAccess.fromSession(store).canOperateRegister)
+        _NavTile(
+          icon: Icons.point_of_sale_outlined,
+          label: l10n.navCashRegister,
+          upgradeLocked: selected?.pack.cashRegister == false,
+          selected: location.contains('/cash-register'),
+          onTap: () {
+            if (selected?.pack.cashRegister == false) {
+              showPackCatalog(context, closeDrawer: inDrawer);
+              return;
+            }
+            open(CashRegisterRoute(buildingId: buildingId));
+          },
+        ),
+      if (canReserve)
+        _NavTile(
+          icon: Icons.event_available_outlined,
+          label: l10n.navReservations,
+          badgeCount: pendingReservations,
+          upgradeLocked: selected?.pack.reservations == false,
+          selected: location.contains('/reservations'),
+          onTap: () {
+            if (selected?.pack.reservations == false) {
+              showPackCatalog(context, closeDrawer: inDrawer);
+              return;
+            }
+            open(ReservationsRoute(buildingId: buildingId));
+          },
+        ),
+      if (isEmployee)
+        _NavTile(
+          icon: Icons.qr_code_scanner_outlined,
+          label: l10n.navScanTable,
+          upgradeLocked: selected?.pack.tableQr == false,
+          selected: location.contains('/tables/scan'),
+          onTap: () {
+            if (selected?.pack.tableQr == false) {
+              showPackCatalog(context, closeDrawer: inDrawer);
+              return;
+            }
+            open(TableQrScanRoute(buildingId: buildingId));
+          },
+        ),
+    ];
+    final footer = Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: IconTheme(
+        data: IconThemeData(color: scheme.onSurface),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                ),
+                leading: Icon(Icons.logout, color: scheme.onSurface),
+                title: Text(
+                  l10n.signOut,
+                  style: TextStyle(color: scheme.onSurface),
+                ),
+                onTap: () => ref.read(authViewModelProvider.notifier).signOut(),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Material(
+              color: scheme.onSurface.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                onTap: () => open(ProfileRoute(buildingId: buildingId)),
+                leading: CircleAvatar(
+                  backgroundColor: scheme.secondary,
+                  foregroundColor: scheme.onSecondary,
+                  child: Text(
+                    firstName.isNotEmpty ? firstName.characters.first : '?',
+                  ),
+                ),
+                title: Text(
+                  '$firstName $lastName'.trim(),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: scheme.onSurface),
+                ),
+                subtitle: Text(
+                  subtitle,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurface.withValues(alpha: 0.7),
+                  ),
+                ),
+              ),
+            ),
+            const _AppearanceControls(),
+          ],
+        ),
+      ),
+    );
+    const inset = EdgeInsets.symmetric(horizontal: AppSpacing.sm);
     // Material (not ColoredBox): ExpansionTile/ListTile ink must paint on a
     // Material ancestor without an intervening opaque ColoredBox.
     return Material(
@@ -567,270 +1012,33 @@ class OpsSideBar extends ConsumerWidget {
       child: SafeArea(
         child: SizedBox(
           width: inDrawer ? null : 272,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.xl,
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // On a phone held sideways the pinned header and footer alone are
+              // taller than the screen, so everything scrolls together.
+              if (constraints.maxHeight < 560) {
+                return ListView(
                   children: [
-                    Image.asset(
-                      'assets/branding/logo.png',
-                      height: 40,
-                      fit: BoxFit.contain,
-                      alignment: AlignmentDirectional.centerStart,
-                      semanticLabel: l10n.appTitle,
+                    header,
+                    Padding(
+                      padding: inset,
+                      child: Column(children: destinations),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      l10n.opsRailTagline,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurface.withValues(alpha: 0.7),
-                      ),
-                    ),
-                    if (selected != null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        selected.name,
-                        style: Theme.of(context).textTheme.titleSmall
-                            ?.copyWith(color: scheme.primary),
-                      ),
-                    ],
+                    footer,
                   ],
-                ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  Expanded(
+                    child: ListView(padding: inset, children: destinations),
                   ),
-                  children: [
-                    if (isOwner)
-                      _NavTile(
-                        icon: Icons.storefront_outlined,
-                        label: l10n.navBuildings,
-                        selected: false,
-                        onTap: () => const BuildingsRoute().go(context),
-                      ),
-                    if (isOwner)
-                      _NavTile(
-                        icon: Icons.tune_outlined,
-                        label: l10n.navConfiguration,
-                        selected: location.endsWith('/configuration'),
-                        onTap: () =>
-                            BuildingConfigurationRoute(buildingId: buildingId)
-                                .go(context),
-                      ),
-                    if (isOwner || FloorAccess.fromSession(store).canConsultAll)
-                      _NavTile(
-                        icon: Icons.grid_view_rounded,
-                        label: l10n.navDashboard,
-                        selected: location.endsWith('/dashboard'),
-                        onTap: () =>
-                            DashboardRoute(buildingId: buildingId).go(context),
-                      ),
-                    if (isOwner)
-                      _NavTile(
-                        icon: Icons.groups_outlined,
-                        label: l10n.navEmployees,
-                        selected: location.contains('/employees'),
-                        onTap: () =>
-                            EmployeesRoute(buildingId: buildingId).go(context),
-                      ),
-                    _ProductsNav(
-                      key: ValueKey(productsOpen),
-                      initiallyExpanded: productsOpen,
-                      label: l10n.navProducts,
-                      badgeCount: outOfStock,
-                      children: [
-                        _NavTile(
-                          icon: Icons.category_outlined,
-                          label: l10n.navCategories,
-                          indent: true,
-                          selected: location.endsWith('/products/categories'),
-                          onTap: () =>
-                              CategoriesRoute(buildingId: buildingId)
-                                  .go(context),
-                        ),
-                        _NavTile(
-                          icon: Icons.restaurant_menu_outlined,
-                          label: l10n.navArticles,
-                          indent: true,
-                          selected: location.endsWith('/products/articles'),
-                          onTap: () =>
-                              ArticlesRoute(buildingId: buildingId).go(context),
-                        ),
-                        _NavTile(
-                          icon: Icons.science_outlined,
-                          label: l10n.navIngredients,
-                          badgeCount: outOfStock,
-                          indent: true,
-                          upgradeLocked: selected?.pack.inventory == false,
-                          selected: location.endsWith('/products/ingredients'),
-                          onTap: () {
-                            if (selected?.pack.inventory == false) {
-                              showPackCatalog(context, closeDrawer: inDrawer);
-                              return;
-                            }
-                            ref
-                                .read(
-                                  ingredientListFilterProvider(buildingId)
-                                      .notifier,
-                                )
-                                .setOutOfStockOnly(false);
-                            IngredientsRoute(buildingId: buildingId)
-                                .go(context);
-                          },
-                        ),
-                      ],
-                    ),
-                    _NavTile(
-                      icon: Icons.receipt_long_outlined,
-                      label: l10n.navOrders,
-                      selected: location.contains('/orders'),
-                      onTap: () =>
-                          OrdersRoute(buildingId: buildingId).go(context),
-                    ),
-                    _NavTile(
-                      icon: Icons.table_restaurant_outlined,
-                      label: l10n.navTables,
-                      selected:
-                          location.endsWith('/tables') ||
-                          (location.contains('/tables/') &&
-                              !location.contains('/tables/scan')),
-                      onTap: () =>
-                          TablesRoute(buildingId: buildingId).go(context),
-                    ),
-                    if (isOwner ||
-                        FloorAccess.fromSession(store).canOperateRegister)
-                      _NavTile(
-                        icon: Icons.point_of_sale_outlined,
-                        label: l10n.navCashRegister,
-                        upgradeLocked: selected?.pack.cashRegister == false,
-                        selected: location.contains('/cash-register'),
-                        onTap: () {
-                          if (selected?.pack.cashRegister == false) {
-                            showPackCatalog(context, closeDrawer: inDrawer);
-                            return;
-                          }
-                          CashRegisterRoute(buildingId: buildingId).go(context);
-                        },
-                      ),
-                    if (canReserve)
-                      _NavTile(
-                        icon: Icons.event_available_outlined,
-                        label: l10n.navReservations,
-                        badgeCount: pendingReservations,
-                        upgradeLocked: selected?.pack.reservations == false,
-                        selected: location.contains('/reservations'),
-                        onTap: () {
-                          if (selected?.pack.reservations == false) {
-                            showPackCatalog(context, closeDrawer: inDrawer);
-                            return;
-                          }
-                          ReservationsRoute(buildingId: buildingId).go(context);
-                        },
-                      ),
-                    if (isEmployee)
-                      _NavTile(
-                        icon: Icons.qr_code_scanner_outlined,
-                        label: l10n.navScanTable,
-                        upgradeLocked: selected?.pack.tableQr == false,
-                        selected: location.contains('/tables/scan'),
-                        onTap: () {
-                          if (selected?.pack.tableQr == false) {
-                            showPackCatalog(context, closeDrawer: inDrawer);
-                            return;
-                          }
-                          TableQrScanRoute(buildingId: buildingId).go(context);
-                        },
-                      ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: IconTheme(
-                  data: IconThemeData(color: scheme.onSurface),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (!inDrawer)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: IconButton(
-                            tooltip: l10n.signOut,
-                            onPressed: () => ref
-                                .read(authViewModelProvider.notifier)
-                                .signOut(),
-                            icon: Icon(Icons.logout, color: scheme.onSurface),
-                          ),
-                        ),
-                      if (inDrawer)
-                        Material(
-                          type: MaterialType.transparency,
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                            ),
-                            leading: Icon(
-                              Icons.logout,
-                              color: scheme.onSurface,
-                            ),
-                            title: Text(
-                              l10n.signOut,
-                              style: TextStyle(color: scheme.onSurface),
-                            ),
-                            onTap: () => ref
-                                .read(authViewModelProvider.notifier)
-                                .signOut(),
-                          ),
-                        ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Material(
-                        color: scheme.onSurface.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(AppRadii.md),
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          onTap: () =>
-                              ProfileRoute(buildingId: buildingId).go(context),
-                          leading: CircleAvatar(
-                            backgroundColor: scheme.secondary,
-                            foregroundColor: scheme.onSecondary,
-                            child: Text(
-                              firstName.isNotEmpty
-                                  ? firstName.characters.first
-                                  : '?',
-                            ),
-                          ),
-                          title: Text(
-                            '$firstName $lastName'.trim(),
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(color: scheme.onSurface),
-                          ),
-                          subtitle: Text(
-                            subtitle,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: scheme.onSurface.withValues(
-                                    alpha: 0.7,
-                                  ),
-                                ),
-                          ),
-                        ),
-                      ),
-                      const _AppearanceControls(),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+                  footer,
+                ],
+              );
+            },
           ),
         ),
       ),

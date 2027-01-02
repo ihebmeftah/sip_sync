@@ -66,7 +66,7 @@ class _AccessProfileFormViewState extends ConsumerState<AccessProfileFormView> {
   }
 
   Future<void> _submit() async {
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    if (!validateAndReveal(_formKey)) {
       return;
     }
     setState(() {

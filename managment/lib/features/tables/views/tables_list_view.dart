@@ -6,16 +6,17 @@ import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
 import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/pack_catalog_sheet.dart';
 import '../../../core/widgets/pack_locked_action.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/refresh_on_appear.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../orders/view_models/order_draft_view_model.dart';
+import '../../products/widgets/list_header.dart';
 import '../table_qr_pdf_service.dart';
 import '../view_models/tables_view_model.dart';
 import '../widgets/table_actions_sheet.dart';
@@ -38,6 +39,7 @@ class TablesListView extends ConsumerStatefulWidget {
 
 class _TablesListViewState extends ConsumerState<TablesListView> {
   var _exportingQr = false;
+  var _adding = false;
 
   @override
   void initState() {
@@ -100,6 +102,35 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
     );
   }
 
+  /// Counts every table first, because the chips may be hiding some.
+  Future<void> _addTable() async {
+    if (_adding) return;
+    setState(() => _adding = true);
+    try {
+      final all = await ref
+          .read(tablesViewModelProvider(widget.buildingId).notifier)
+          .listAllForExport();
+      if (!mounted) return;
+      final cap = ref.read(buildingSelectionProvider)?.pack.maxTables;
+      if (packCapReached(max: cap, current: all.length)) {
+        showPackCatalog(context);
+        return;
+      }
+      final nextNumber = all.isEmpty
+          ? 1
+          : all.map((t) => t.number).reduce(math.max) + 1;
+      await _openForm(suggestedNumber: nextNumber);
+    } catch (error) {
+      if (mounted) {
+        showFailureSnackBar(context, error);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _adding = false);
+      }
+    }
+  }
+
   bool _canStartOrderOn(VenueTableView table) {
     final l10n = AppLocalizations.of(context)!;
     if (!table.isActive) {
@@ -160,7 +191,7 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
     final filter = ref
         .watch(tablesViewModelProvider(widget.buildingId).notifier)
         .filter;
-    final tables = async.asData?.value ?? const <VenueTableView>[];
+    final tables = async.value ?? const <VenueTableView>[];
     final pack = ref.watch(buildingSelectionProvider)?.pack;
     final qrLocked = pack != null && !pack.tableQr;
     final addLocked =
@@ -187,105 +218,49 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
                 96,
               ),
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.navTables, style: text.headlineSmall),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            hint,
-                            style: text.bodyMedium,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
+                // Cancelling the pick is the shell's floating button.
+                ListHeader(
+                  title: l10n.navTables,
+                  hint: hint,
+                  actions: [
+                    if (isOwner && !picking) ...[
+                      PackLockedAction(
+                        locked: addLocked,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 44),
                           ),
-                        ],
+                          onPressed: addLocked || _adding ? null : _addTable,
+                          icon: _adding
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: AppBusyIndicator(),
+                                )
+                              : const Icon(Icons.add),
+                          label: AppButtonLabel(l10n.addTable),
+                        ),
                       ),
-                    ),
-                    if (picking)
-                      TextButton(
-                        onPressed: () {
-                          ref
-                              .read(
-                                orderDraftViewModelProvider(widget.buildingId)
-                                    .notifier,
-                              )
-                              .cancelPicking();
-                        },
-                        child: Text(l10n.cancel),
-                      )
-                    else if (isOwner)
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.sm,
-                        alignment: WrapAlignment.end,
-                        children: [
-                          PackLockedAction(
-                            locked: qrLocked,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                minimumSize: const Size(0, 44),
-                              ),
-                              onPressed: qrLocked || _exportingQr
-                                  ? null
-                                  : _exportQrPdf,
-                              icon: _exportingQr
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: AppBusyIndicator(),
-                                    )
-                                  : const Icon(Icons.qr_code_2_outlined),
-                              label: AppButtonLabel(l10n.tableQrExportPdf),
-                            ),
+                      PackLockedAction(
+                        locked: qrLocked,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 44),
                           ),
-                          PackLockedAction(
-                            locked: addLocked,
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(0, 44),
-                              ),
-                              onPressed: addLocked
-                                  ? null
-                                  : () async {
-                                      final all = await ref
-                                          .read(
-                                            tablesViewModelProvider(
-                                              widget.buildingId,
-                                            ).notifier,
-                                          )
-                                          .listAllForExport();
-                                      if (!context.mounted) return;
-                                      final cap = ref
-                                          .read(buildingSelectionProvider)
-                                          ?.pack
-                                          .maxTables;
-                                      if (packCapReached(
-                                        max: cap,
-                                        current: all.length,
-                                      )) {
-                                        showPackCatalog(context);
-                                        return;
-                                      }
-                                      final nextNumber = all.isEmpty
-                                          ? 1
-                                          : all
-                                                    .map((t) => t.number)
-                                                    .reduce(math.max) +
-                                                1;
-                                      await _openForm(
-                                        suggestedNumber: nextNumber,
-                                      );
-                                    },
-                              icon: const Icon(Icons.add),
-                              label: AppButtonLabel(l10n.addTable),
-                            ),
-                          ),
-                        ],
+                          onPressed: qrLocked || _exportingQr
+                              ? null
+                              : _exportQrPdf,
+                          icon: _exportingQr
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: AppBusyIndicator(),
+                                )
+                              : const Icon(Icons.qr_code_2_outlined),
+                          label: AppButtonLabel(l10n.tableQrExportPdf),
+                        ),
                       ),
+                    ],
                   ],
                 ),
                 if (picking) ...[
@@ -330,29 +305,20 @@ class _TablesListViewState extends ConsumerState<TablesListView> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                if (async.isLoading && async.asData == null)
+                // A failed refresh keeps the floor; this says it failed.
+                if (async.hasValue) LoadFailureNotice(error: async.error),
+                // Reloading: the chip is new, the tables are still the old ones.
+                if (async.isReloading || (!async.hasValue && !async.hasError))
                   const AppScreenLoader()
-                else if (async.hasError && async.asData == null)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      LoadFailureNotice(error: async.error),
-                      AppErrorBanner(
-                        message: lookupError(
-                          l10n,
-                          mapError(async.error!).l10nKey,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => ref
-                            .read(
-                              tablesViewModelProvider(widget.buildingId)
-                                  .notifier,
-                            )
-                            .refresh(),
-                        child: Text(l10n.retry),
-                      ),
-                    ],
+                else if (!async.hasValue)
+                  AppLoadErrorView(
+                    error: async.error!,
+                    retrying: async.isLoading,
+                    onRetry: () => ref
+                        .read(
+                          tablesViewModelProvider(widget.buildingId).notifier,
+                        )
+                        .refresh(),
                   )
                 else if (tables.isEmpty)
                   AppSurfaceCard(

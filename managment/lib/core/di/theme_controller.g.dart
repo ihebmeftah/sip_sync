@@ -44,7 +44,7 @@ final class ThemeControllerProvider
   }
 }
 
-String _$themeControllerHash() => r'9b4f45db5ae593adafbd154c2a5d3543d5be25cd';
+String _$themeControllerHash() => r'897914ab3a8916740038cb3205d7e00eff7475a6';
 
 /// Light/dark for the operations shell. Default follows the platform.
 

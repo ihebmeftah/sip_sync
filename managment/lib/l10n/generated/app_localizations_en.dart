@@ -173,7 +173,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCannotReachServer =>
-      'Cannot reach the server. On a physical device, run with --dart-define=SERVER_URL=http://YOUR_COMPUTER_LAN_IP:8080 (same Wi‑Fi as the phone).';
+      'Can\'t reach the server. Check your connection and try again.';
 
   @override
   String get errorInvalidInput => 'Check the form and try again.';
@@ -571,7 +571,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buildingStrictModeHint =>
-      'When on, each order line must follow enabled steps in order. When off, picked, ready, and served stay off, and a line goes from in progress to payed or is cancelled.';
+      'When on, each order line must follow enabled steps in order. When off, picked, ready, and served stay off, and a line goes from in progress to paid or is cancelled.';
 
   @override
   String get buildingStrictModeStepsTitle => 'Workflow steps';
@@ -1185,10 +1185,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderBoardHint =>
-      'Swipe a line, or press and drag the table onto the next column.';
+      'Tap the arrow or swipe a line to move it on. Press and drag a table to move all its lines.';
 
   @override
-  String get orderBoardCancel => 'Canceled';
+  String get orderBoardCancel => 'Cancel items';
 
   @override
   String get orderBoardCancelHint =>
@@ -1449,13 +1449,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderStatusProgress => 'In progress';
 
   @override
-  String get orderStatusPayed => 'Payed';
+  String get orderStatusPayed => 'Paid';
 
   @override
   String get orderStatusCancelled => 'Cancelled';
 
   @override
-  String get orderItemStatusProgress => 'Progress';
+  String get orderItemStatusProgress => 'In progress';
 
   @override
   String get orderItemStatusPicked => 'Picked';
@@ -1467,7 +1467,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderItemStatusServed => 'Served';
 
   @override
-  String get orderItemStatusPayed => 'Payed';
+  String get orderItemStatusPayed => 'Paid';
 
   @override
   String get orderItemStatusCancelled => 'Cancelled';
@@ -2120,4 +2120,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cashRegisterStatusClosed => 'Closed';
+
+  @override
+  String get errorSessionExpired => 'Your session has ended. Sign in again.';
+
+  @override
+  String get errorServer => 'The server had a problem. Try again in a moment.';
+
+  @override
+  String get pageNotFound => 'This page doesn\'t exist.';
+
+  @override
+  String get goHome => 'Go to home';
+
+  @override
+  String get orderBoardReconnecting => 'Live updates stopped. Reconnecting…';
+
+  @override
+  String get orderSubmitUnsure =>
+      'No answer from the server, so the order may have gone through. Your selection is kept. Check this table\'s open orders before you send it again.';
+
+  @override
+  String get tableQrCameraDenied =>
+      'Camera access is off. Allow it in your device settings, then try again.';
+
+  @override
+  String get tableQrCameraUnavailable =>
+      'The camera could not be started on this device.';
+
+  @override
+  String get tableQrPickInstead => 'Choose a table instead';
+
+  @override
+  String get cashRegisterHistoryDayEmpty => 'No shifts started on this day.';
+
+  @override
+  String get validationNumberTooLarge => 'That number is too large.';
+
+  @override
+  String get backToList => 'Back to the list';
+
+  @override
+  String get reservationPickCustomer => 'Choose a customer account.';
+
+  @override
+  String get resendResetCode => 'Send a new code';
+
+  @override
+  String get resetCodeSent =>
+      'If an owner account uses this email, a code is on its way.';
+
+  @override
+  String get useAnotherEmail => 'Use another email';
+
+  @override
+  String get errorCurrentPassword => 'Current password is incorrect.';
+
+  @override
+  String get venueLoadFailed =>
+      'Venue details did not load. Currency and venue settings may be missing.';
+
+  @override
+  String get notificationsFilterEmpty => 'No alerts match this filter.';
+
+  @override
+  String get validationOtherLinksCount => 'Add at most 10 links.';
+
+  @override
+  String get cashRegisterSales => 'Paid orders';
+
+  @override
+  String get cashRegisterExpected => 'Expected in drawer';
+
+  @override
+  String get cashRegisterOpenedLabel => 'Opened';
+
+  @override
+  String get cashRegisterClosedLabel => 'Closed';
 }

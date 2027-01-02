@@ -59,7 +59,7 @@ final class OrderDraftViewModelProvider
 }
 
 String _$orderDraftViewModelHash() =>
-    r'43c36fbb09315fe4395d98ff73c51b6887589f5f';
+    r'10d3d6cb7fb2545ff9ac637088ec07105d6f95c0';
 
 final class OrderDraftViewModelFamily extends $Family
     with

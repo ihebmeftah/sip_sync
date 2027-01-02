@@ -3,12 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import '../../../core/di/app_providers.dart';
-import '../../../core/errors/app_notice.dart';
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/app_controls.dart';
 import '../../../core/widgets/app_loader.dart';
+import '../../../core/widgets/app_status_views.dart';
 import '../../../core/widgets/pack_catalog_sheet.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../products/view_models/ingredients_view_model.dart';
@@ -22,25 +20,16 @@ class DashboardMetrics extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
     final summary = ref.watch(dashboardViewModelProvider(buildingId));
     return summary.when(
       loading: () => const Padding(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: AppScreenLoader(compact: true),
       ),
-      error: (error, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          LoadFailureNotice(error: error),
-          AppErrorBanner(message: lookupError(l10n, mapError(error).l10nKey)),
-          TextButton(
-            onPressed: () => ref
-                .read(dashboardViewModelProvider(buildingId).notifier)
-                .refresh(),
-            child: Text(l10n.retry),
-          ),
-        ],
+      error: (error, _) => AppLoadErrorView(
+        error: error,
+        retrying: summary.isLoading,
+        onRetry: () => ref.invalidate(dashboardViewModelProvider(buildingId)),
       ),
       data: (data) {
         final pack = ref.watch(buildingSelectionProvider)?.pack;
@@ -261,7 +250,13 @@ class _SpotlightCard extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Icon(icon, color: ink, size: 22),
+                  child: Icon(
+                    icon,
+                    color: alert
+                        ? scheme.onErrorContainer
+                        : scheme.onPrimaryContainer,
+                    size: 22,
+                  ),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),

@@ -55,7 +55,7 @@ final class EmployeeDetailsViewModelProvider
 }
 
 String _$employeeDetailsViewModelHash() =>
-    r'4d3977bf787bc8f722156c85b26ff17780f79c25';
+    r'84b5e22347ccb49af1199ece1521223bd9ff6bff';
 
 /// Loads a single employee; keeps prior data while toggling enabled.
 

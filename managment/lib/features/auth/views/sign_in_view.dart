@@ -26,10 +26,36 @@ class _SignInViewState extends ConsumerState<SignInView> {
   var _mode = _LoginMode.owner;
 
   @override
+  void initState() {
+    super.initState();
+    // Not during the build: Riverpod refuses a change while the tree builds.
+    final auth = ref.read(authViewModelProvider.notifier);
+    Future<void>.microtask(() {
+      if (mounted && !ref.read(authViewModelProvider).sessionEnded) {
+        auth.clearError();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _identifier.dispose();
     _password.dispose();
     super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final auth = ref.read(authViewModelProvider.notifier);
+    if (ref.read(authViewModelProvider).isLoading ||
+        !validateAndReveal(_formKey)) {
+      return;
+    }
+    // The router leaves this page once the session is stored.
+    if (_mode == _LoginMode.owner) {
+      await auth.loginOwner(_identifier.text, _password.text);
+    } else {
+      await auth.loginEmployee(_identifier.text, _password.text);
+    }
   }
 
   @override
@@ -59,7 +85,10 @@ class _SignInViewState extends ConsumerState<SignInView> {
                 ),
               ],
               selected: {_mode},
-              onSelectionChanged: (next) => setState(() => _mode = next.first),
+              onSelectionChanged: (next) {
+                ref.read(authViewModelProvider.notifier).clearError();
+                setState(() => _mode = next.first);
+              },
             ),
             const SizedBox(height: AppSpacing.lg),
             AppTextField(
@@ -71,6 +100,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
               prefixIcon: _mode == _LoginMode.owner
                   ? Icons.email_outlined
                   : Icons.badge_outlined,
+              keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: (value) => _mode == _LoginMode.owner
                   ? FormValidators.email(l10n, value)
@@ -82,6 +112,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
               obscure: true,
               prefixIcon: Icons.lock_outline,
               textInputAction: TextInputAction.done,
+              onSubmitted: _submit,
               validator: (value) => FormValidators.password(l10n, value),
             ),
             Align(
@@ -114,21 +145,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
             AppFilledButton(
               label: l10n.signIn,
               busy: auth.isLoading,
-              onPressed: () async {
-                if (!(_formKey.currentState?.validate() ?? false)) {
-                  return;
-                }
-                final ok = _mode == _LoginMode.owner
-                    ? await ref
-                          .read(authViewModelProvider.notifier)
-                          .loginOwner(_identifier.text, _password.text)
-                    : await ref
-                          .read(authViewModelProvider.notifier)
-                          .loginEmployee(_identifier.text, _password.text);
-                if (!context.mounted || !ok) {
-                  return;
-                }
-              },
+              onPressed: _submit,
             ),
             const SizedBox(height: AppSpacing.sm),
             TextButton(

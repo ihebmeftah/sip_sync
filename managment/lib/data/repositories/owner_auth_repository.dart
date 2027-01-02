@@ -9,6 +9,9 @@ class OwnerAuthRepository {
   final Client _client;
   final AppSessionStore _store;
 
+  /// Signing out must work offline, so the server gets only a short chance.
+  static const _signOutWait = Duration(seconds: 3);
+
   Future<AuthTokenResult> registerOwner({
     required String email,
     required String password,
@@ -90,9 +93,9 @@ class OwnerAuthRepository {
   Future<void> signOut() async {
     try {
       if (_store.isOwner) {
-        await _client.ownerAuth.logout();
+        await _client.ownerAuth.logout().timeout(_signOutWait);
       } else if (_store.isEmployee) {
-        await _client.employeeAuth.logout();
+        await _client.employeeAuth.logout().timeout(_signOutWait);
       }
     } catch (_) {
       // Clear local session anyway.

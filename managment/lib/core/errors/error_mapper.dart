@@ -1,9 +1,43 @@
+import 'dart:async';
+
 import 'package:sip_sync_client/sip_sync_client.dart';
 
 import 'failure.dart';
 
+/// True when the server no longer accepts this session's token.
+bool isSessionRejected(Object error) => error is ServerpodClientUnauthorized;
+
+/// True when a failed `me()` means the saved session is over.
+///
+/// Anything else (offline, a timeout, a server fault) says nothing about the
+/// session, so the user must stay signed in.
+bool endsSavedSession(Object error) =>
+    isSessionRejected(error) ||
+    error is ServerpodClientForbidden ||
+    (error is AccountException &&
+        const {
+          AccountErrorCode.notAuthorized,
+          AccountErrorCode.notFound,
+          AccountErrorCode.accountDisabled,
+          AccountErrorCode.appAccessDenied,
+        }.contains(error.code));
+
 Failure mapError(Object error) {
-  if (error is ServerpodClientNetworkException) {
+  if (error is ServerpodClientException) {
+    return Failure(switch (error) {
+      ServerpodClientNetworkException() => 'errorCannotReachServer',
+      ServerpodClientUnauthorized() => 'errorSessionExpired',
+      ServerpodClientForbidden() => 'errorNotAuthorized',
+      ServerpodClientNotFound() => 'errorNotFound',
+      ServerpodClientBadRequest() => 'errorInvalidInput',
+      ServerpodClientInternalServerError() => 'errorServer',
+      ServerpodClientUnknownHttpException(:final statusCode)
+          when statusCode >= 500 =>
+        'errorServer',
+      _ => 'errorGeneric',
+    });
+  }
+  if (error is MethodStreamException || error is TimeoutException) {
     return const Failure('errorCannotReachServer');
   }
   if (error is AccountException) {
@@ -173,6 +207,9 @@ String _packFailureKey(PackException error) {
 
 String lookupError(dynamic l10n, String key) {
   return switch (key) {
+    'errorCannotReachServer' => l10n.errorCannotReachServer,
+    'errorSessionExpired' => l10n.errorSessionExpired,
+    'errorServer' => l10n.errorServer,
     'errorInvalidInput' => l10n.errorInvalidInput,
     'errorEmailTaken' => l10n.errorEmailTaken,
     'errorUsernameTaken' => l10n.errorUsernameTaken,
@@ -204,7 +241,6 @@ String lookupError(dynamic l10n, String key) {
     'errorOrderCancelLocked' => l10n.errorOrderCancelLocked,
     'errorAccessNameTaken' => l10n.errorAccessNameTaken,
     'errorAccessInUse' => l10n.errorAccessInUse,
-    'errorCannotReachServer' => l10n.errorCannotReachServer,
     'errorPackLimit' => l10n.errorPackLimit,
     'errorPackLimitEmployees' => l10n.errorPackLimitEmployees,
     'errorPackLimitTables' => l10n.errorPackLimitTables,
